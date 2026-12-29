@@ -12,8 +12,9 @@ It was extracted from [multicultural-dress-designs](https://github.com/sanromd/m
 | `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
 | `webapp/` | Static web app: chart sizes or own measurements (Pyodide), fit checks, 1:1 SVG downloads, projector mode with four-corner calibration. `webapp/data/` holds the precomputed example sizes. See `webapp/README.md`. |
 | `tests/` | Seam-matching, fit and safety tests (pytest) and the projector geometry test (Node). |
-| `.claude/skills/` | `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
+| `.claude/skills/` | `design-brief`, `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
 | `.claude/agents/` | `costume-researcher`, `pattern-drafter`, `embroidery-designer`, `render-artist`, `design-critic`. |
+| `templates/brief.md` | Design brief template: the client's own input for one design (see below). |
 | `docs/decisions.md` | Judgement calls behind the engine defaults and the example designs. |
 | `docs/research/references.md` | Museum and heritage sources for the traditions in the motif library. |
 | `docs/render_prompt_template.md` | Prompt template for watercolour fashion-plate illustrations. |
@@ -44,6 +45,19 @@ python -m dressgen.printclean D1    # remove debris and voids from the STL
 ```
 
 Or `make all`. Patterns for one child's own measurements: `python -m dressgen.custom D3 --height 116 --chest 62 ... --out out/child_d3`. The web app: serve the repository root (`python -m http.server 8000`) and open `http://localhost:8000/webapp/`.
+
+## Your own input: the design brief
+
+Each design has one brief, `designs/<slug>/brief.md`, with the client's files in `designs/<slug>/brief/`. It holds the wearer and measurements, occasion, traditions, palette (hex codes or a swatch photo), the client's own embroidery motifs, hand-drawn sketches and placements, what must be kept or avoided, and how much freedom the designer has. Input given in the chat is written into the same brief, tagged as the client's. Every skill and agent reads the brief first. Client items win over research defaults; safety rules win over client items, with a flag and the reason. The researcher and the seamstress consultant flag problems in client items but do not change them.
+
+```bash
+python -m dressgen.brief new d5-my-dress --title "My dress"   # brief.md + brief/ from templates/brief.md
+python -m dressgen.brief check d5-my-dress                    # items, measurements, flags (safety, missing files, tags)
+python -m dressgen.brief trace d5-my-dress                    # motif images -> 1:1 transfers per size; sketches -> SVG
+python -m dressgen.brief palette d5-my-dress                  # swatch photo -> proposed colours with nearest threads
+```
+
+Traced files are approximations of the client's images (colours merge, fine lines break, details under about 1 mm drop out). Each carries a warning and needs the client's check against the original. Thread numbers are the nearest recalled DMC colours; check them on a colour card.
 
 ## Use as a submodule in a design repository
 

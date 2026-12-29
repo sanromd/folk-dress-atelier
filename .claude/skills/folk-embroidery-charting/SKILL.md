@@ -5,7 +5,10 @@ description: Design and chart folk embroidery (Polish Łowicz/Kraków, Mexican T
 
 # Folk embroidery charting
 
+Read the design brief first (`designs/<slug>/brief.md`, see the design-brief skill). Client items win over research defaults; safety rules win over client items, with a flag and the reason.
+
 ## Principles (authenticity)
+- Client motifs, charts and placements from the brief come first. Trace their images with `python -m dressgen.brief trace <slug>`, compare each trace with the original, and redraw as an `embroidery.Motif` when a stitched preview or numbered transfer is needed. Credit the client; never call their motif traditional unless they or a source say so.
 - Start from documented conventions, then draw original motifs. Write the source in `Motif.source` and the booklet.
 - Respect each tradition's structure:
   - Łowicz late period: large flowers in flat satin, shaded in tonal bands dark (centre) → light (edge); leaves split along the midrib in two greens. Earlier: tiny geometric cross stitch (polskie szycie), then small floral cross stitch (ruskie szycie).

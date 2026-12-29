@@ -5,9 +5,12 @@ description: Assemble the per-dress A4 PDF booklet for a seamstress (concept, pa
 
 # Seamstress booklet
 
+Read the design brief first (`designs/<slug>/brief.md`, see the design-brief skill). Client items win over research defaults; safety rules win over client items, with a flag and the reason.
+
 Run `python -m dressgen.booklet Dn` after build, textures, flats and illustrations exist. Booklet layout: cover, contents and shopping list, concept, illustrations, flats with callouts, sizes and fitting, fabrics and settings, pieces, layouts, construction, one page per motif (stitched art, placement, threads), figurine, safety, decisions, sources. Seamstress text lives in dressgen/seamstress.py.
 
 Content rules:
+- List the client's brief items with their status, and every open flag, under "Decisions to review". The booklet code does not read the brief yet: add them to `DESIGN_FLAGS` in `dressgen/booklet.py`.
 - Procedures in Simplified Technical English (one instruction per line, imperative, ≤ 20 words). Edit `dressgen/text.py` → `SEWING`.
 - Keep numbers with units and conditions. Say which values are verified, recalled or inferred.
 - Every design has a "Decisions to review" list (`DESIGN_FLAGS`) and the global list (`GLOBAL_FLAGS`).
