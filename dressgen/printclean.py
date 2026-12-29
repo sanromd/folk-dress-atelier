@@ -10,7 +10,7 @@ import sys
 import numpy as np
 import trimesh
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 SLUG = {"D1": "d1-dos-chinas", "D2": "d2-pampa-i-lowicz", "D3": "d3-wianek-tehuano", "D4": "d4-tres-patrias"}
 
 

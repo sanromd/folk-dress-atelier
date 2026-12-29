@@ -32,7 +32,7 @@ from .blocks import skirt_length
 from .designs import DESIGNS, PALETTE, D2_STRIPES
 from .sizes import SIZES, ORDER
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 FONTS = "/usr/share/fonts/truetype/dejavu/"
 pdfmetrics.registerFont(TTFont("DV", FONTS + "DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DVB", FONTS + "DejaVuSans-Bold.ttf"))

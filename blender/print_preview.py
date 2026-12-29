@@ -2,9 +2,10 @@
 import math, os, sys
 import bpy
 from mathutils import Vector
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "blender"))
+ENGINE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ENGINE_ROOT, "blender"))
 import scene as S
+ROOT = S.ROOT  # designs/<slug>/ outputs (DRESSGEN_PROJECT or this repository)
 
 for did in (sys.argv[1:] or list(S.SLUG)):
     sc = S.reset()

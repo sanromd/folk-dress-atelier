@@ -18,7 +18,7 @@ from .blocks import bodice, skirt_length
 from .designs import DESIGNS, PALETTE
 from .sizes import SIZES
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 INK = "#2b2522"
 
 
