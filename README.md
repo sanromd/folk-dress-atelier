@@ -1,1 +1,63 @@
 # folk-dress-atelier
+
+A toolkit to design children's festival dresses that combine folk-dress traditions, and to hand them to a seamstress: a parametric pattern engine (`dressgen`), folk embroidery charting, seamstress booklets, a web app with projector mode, and Claude Code skills and agents that run the whole workflow.
+
+It was extracted from [multicultural-dress-designs](https://github.com/sanromd/multicultural-dress-designs), where it built four dresses that combine Polish, Mexican and Argentine dress. Those four designs stay in the engine as worked examples (D1 to D4).
+
+## What is inside
+
+| Path | What it is |
+|---|---|
+| `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are defined in `designs.py`, `compositions.py` and `text.py`. |
+| `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
+| `webapp/` | Static web app: chart sizes or own measurements (Pyodide), fit checks, 1:1 SVG downloads, projector mode with four-corner calibration. `webapp/data/` holds the precomputed example sizes. See `webapp/README.md`. |
+| `tests/` | Seam-matching, fit and safety tests (pytest) and the projector geometry test (Node). |
+| `.claude/skills/` | `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
+| `.claude/agents/` | `costume-researcher`, `pattern-drafter`, `embroidery-designer`, `render-artist`, `design-critic`. |
+| `docs/decisions.md` | Judgement calls behind the engine defaults and the example designs. |
+| `docs/research/references.md` | Museum and heritage sources for the traditions in the motif library. |
+| `docs/render_prompt_template.md` | Prompt template for watercolour fashion-plate illustrations. |
+| `docs/references/style/` | Empty: put your own style reference images here. |
+| `designs/` | Build output, one folder per design (not tracked). |
+
+## Build
+
+```bash
+micromamba create -n dress -c conda-forge python=3.12 -y && micromamba activate dress
+pip install -r requirements.txt
+python -m dressgen.build            # patterns + embroidery for D1-D4 (or: python -m dressgen.build D2)
+python -m dressgen.textures         # render textures
+python -m dressgen.flats            # technical flats
+python -m dressgen.prompts          # illustration prompts (designs/<slug>/render_prompts.md)
+python -m dressgen.booklet          # seamstress booklets (illustrations are optional)
+python -m dressgen.web              # web-app data
+python -m pytest -q tests           # tests
+```
+
+Renders and the print mesh need bpy, which needs Python 3.11:
+
+```bash
+micromamba create -n dressrender -c conda-forge python=3.11 -y && micromamba activate dressrender
+pip install bpy==5.0.1 numpy pillow scipy trimesh
+python blender/scene.py D1          # renders to designs/<slug>/renders/blender/ and STL; RES_PCT=40 for quick tests
+python -m dressgen.printclean D1    # remove debris and voids from the STL
+```
+
+Or `make all`. Patterns for one child's own measurements: `python -m dressgen.custom D3 --height 116 --chest 62 ... --out out/child_d3`. The web app: serve the repository root (`python -m http.server 8000`) and open `http://localhost:8000/webapp/`.
+
+## Use with Claude Code
+
+Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent. The rules for every session are in `CLAUDE.md`.
+
+## Licences
+
+This repository has two licences.
+
+- **MIT** (`LICENSE`) covers the code: `dressgen/`, `blender/`, `webapp/` (except `webapp/data/`), `tests/`, the `Makefile`, `requirements.txt` and `environment.yml`.
+- **CC BY 4.0** (`LICENSE-CC-BY-4.0.txt`) covers the patterns, embroidery charts, transfers and documents: everything in `docs/`, the skills and agents in `.claude/`, this README and the other markdown files, the pattern data in `webapp/data/`, and the patterns, charts, transfers, flats and booklets that the engine generates for the example designs D1 to D4. Attribute as: "folk-dress-atelier by Damian San Roman Alerigi, CC BY 4.0", with a link to this repository.
+
+Notes on these licences (not legal advice):
+
+- Traditional motifs, stitches and garment forms (for example Łowicz flowers, Tehuana roses, the guarda pampa or the china poblana skirt) belong to the communities that made them and are not owned by this project. The licences cover only the original drawings, charts, patterns, code and text made here, not the traditions they draw on. Credit the tradition and its makers when you use them.
+- Illustrations made with an image-generation model may not be protected by copyright in every country, because some laws protect only works with a human author. This repository contains no generated illustrations. If you add some, say how they were made and do not rely on copyright in them.
+- The outputs that you generate for your own designs are yours. These licences do not claim them.

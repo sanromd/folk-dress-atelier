@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+/tmp/
+*.blend1
+.pytest_cache/
+
+# Generated output: build your designs here, keep them in your own design repo
+/designs/*/
+/out/
+
+# Style reference images: add your own, they are not part of this repo
+/docs/references/style/*
+!/docs/references/style/README.md
