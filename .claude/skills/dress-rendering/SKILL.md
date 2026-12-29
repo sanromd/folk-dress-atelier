@@ -5,6 +5,8 @@ description: Render designs on a procedural 110 cm child mannequin with Blender 
 
 # Rendering and print export
 
+Read the design brief first (`designs/<slug>/brief.md`, see the design-brief skill). Client items win over research defaults; safety rules win over client items, with a flag and the reason.
+
 ## Setup (Fedora + micromamba)
 ```bash
 micromamba create -n dressrender -c conda-forge python=3.11 -y

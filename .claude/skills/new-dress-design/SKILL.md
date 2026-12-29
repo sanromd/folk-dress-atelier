@@ -8,6 +8,7 @@ description: End-to-end workflow to design a new multicultural child's festival 
 Goal: a seamstress-ready package (booklet PDF, vector patterns for 3 sizes, embroidery transfers and charts, renders, printable figurine) that combines real garment traditions without faking them.
 
 ## Rules
+0. Brief first. Start or read `designs/<slug>/brief.md` (design-brief skill). Write the client's input from files and chat into it, tagged as theirs. Client items win over research defaults and your choices; safety rules win over client items, with a flag and the reason; the freedom level says how much you may fill in.
 1. Research before drawing. Find at least one museum or institutional reference per tradition used. Record each in `docs/research/references.md` with URL, what it shows, and what you took from it. Prefer Google Arts & Culture museum assets, national museum pages, peer-reviewed or heritage-body pages.
 2. Never present an invented motif as traditional. Label every element: documented (with source), adapted (documented convention + original drawing), or new idea.
 3. Never copy a copyrighted designer piece. Draw motifs from structure (how the tradition builds a rose, a border, a stepped cross), not by tracing a photo.
@@ -17,6 +18,7 @@ Goal: a seamstress-ready package (booklet PDF, vector patterns for 3 sizes, embr
 7. Flag every judgement call in the booklet (`DESIGN_FLAGS` in `dressgen/booklet.py`) and in `docs/decisions.md`. Do not stop to ask unless the user asked for questions.
 
 ## Steps
+0. Brief: `python -m dressgen.brief new <slug>` (or read the existing brief), fill it from the client's files and chat, run `python -m dressgen.brief check <slug>` and `trace <slug>`, and ask the open questions.
 1. Research: run the `costume-researcher` agent (or do it yourself) for each country/region. Look at images with the remote browser on museum pages; zoom in on embroidery and construction.
 2. Concept: add an entry to `DESIGNS` in `dressgen/designs.py` (copy an existing one). Fill story, palette, garments, fabrics, notions, embroidery keys, render recipe.
 3. Patterns: add or reuse garment generators in `dressgen/garments.py` (see `pattern-drafting` skill). Add the piece list in `designs.pieces()`.

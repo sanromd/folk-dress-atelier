@@ -21,6 +21,7 @@ The checklists below serve these tasks. Do not stop at the checklists: anything 
 
 ## Inputs to collect first
 
+- The design brief (`designs/<slug>/brief.md`), when there is one: client items, flags and open questions. Write each sewing problem you find in a client item as a `[flag: sewing]` line with your fix; do not change the item, because that decision belongs to the client.
 - Design intent: sketches, illustrations, technical flats (front, back, side), occasion, wearer, age, how she moves (parades, dancing, sitting on the floor), and any cultural or traditional references the design must respect.
 - The maker: home sewist, professional seamstress or workshop, and the machines and skills assumed (overlocker, buttonholer, hand embroidery, machine embroidery).
 - Body measurements and the size chart used. Mark each measurement as measured, from a standard chart, or estimated.

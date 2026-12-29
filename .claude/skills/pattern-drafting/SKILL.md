@@ -5,6 +5,8 @@ description: Draft, grade, check and export children's sewing patterns with the 
 
 # Pattern drafting with dressgen
 
+Read the design brief first (`designs/<slug>/brief.md`, see the design-brief skill). Client items win over research defaults; safety rules win over client items, with a flag and the reason.
+
 ## Model
 - Units: cm. x right, y down. Bodice halves: centre line at x = 0, neck-point level at y = 0.
 - `dressgen/sizes.py`: body measurements per size (Ottobre charts, verified) plus derived neck/upper arm/wrist/head (inferred). Add a size by adding a `Size` row and its code to `ORDER`.

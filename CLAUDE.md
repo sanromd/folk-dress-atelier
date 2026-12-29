@@ -9,5 +9,6 @@
 - Child safety: EN 14682 (no neck cords under 7), no small hard parts at size 110, ribbons <= 35 cm, hem clearance >= 15 cm.
 - Fibres: cotton, linen, wool, silk; list exceptions.
 - Run `python -m pytest -q tests` after pattern changes; inspect preview PNGs after any visual change.
+- Read the design brief (designs/<slug>/brief.md) before any design work. Client items win over research defaults; safety rules win over client items, with a flag and the reason. Never delete a client item.
 - Use the skills in .claude/skills and agents in .claude/agents.
 - Licences: code under MIT (LICENSE), patterns, charts, documents, skills and agents under CC BY 4.0 (LICENSE-CC-BY-4.0.txt). See README.md.
