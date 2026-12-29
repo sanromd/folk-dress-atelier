@@ -109,9 +109,12 @@ ENGINE_FILES = ["__init__.py", "sizes.py", "geom.py", "blocks.py", "garments.py"
                 "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "web.py"]
 
 
-def write_webapp_data(out_dir="webapp/data"):
-    """Precompute the three standard sizes for the web app (instant, no Pyodide needed)."""
+def write_webapp_data(out_dir=None):
+    """Precompute the three standard sizes for the web app (instant, no Pyodide needed).
+    Writes to the atelier's webapp/data/ unless out_dir is given."""
     import os
+    from .paths import ENGINE_ROOT  # not in ENGINE_FILES: the browser never calls this function
+    out_dir = out_dir or os.path.join(ENGINE_ROOT, "webapp", "data")
     os.makedirs(out_dir, exist_ok=True)
     for did in DZ.DESIGNS:
         for s in SIZES:
@@ -124,5 +127,7 @@ def write_webapp_data(out_dir="webapp/data"):
 
 
 if __name__ == "__main__":
+    import os
+    from .paths import ENGINE_ROOT
     write_webapp_data()
-    print("wrote webapp/data")
+    print("wrote", os.path.join(ENGINE_ROOT, "webapp", "data"))

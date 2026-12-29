@@ -6,6 +6,8 @@
   // Pyodide release used for own measurements. Override with ?pyodide=<url of pyodide.js>.
   const PYODIDE_URL = new URLSearchParams(location.search).get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js";
   const ENGINE_DIR = "../dressgen/";
+  // Folder that holds designs/<slug>/ outputs. Override with ?designs=<path>, e.g. ../../designs/ when the atelier is a submodule.
+  const DESIGNS_DIR = (new URLSearchParams(location.search).get("designs") || "../designs").replace(/\/?$/, "/");
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -124,12 +126,12 @@
   async function downloadTransfer(pl) {
     const d = state.data;
     if (d.size !== "custom" && !(Math.abs(pl.scale - 1) > 0.005 || pl.key === "d1_skirt_band")) {
-      window.open(`../designs/${d.slug}/embroidery/${pl.key}_transfer_1to1.pdf`, "_blank");
+      window.open(`${DESIGNS_DIR}${d.slug}/embroidery/${pl.key}_transfer_1to1.pdf`, "_blank");
       return;
     }
     if (d.size !== "custom") {
       const f = pl.key === "d1_skirt_band" ? `d1_skirt_band_quarter_${d.size}_transfer_1to1.pdf` : `${pl.key}_transfer_${d.size}_1to1.pdf`;
-      window.open(`../designs/${d.slug}/embroidery/${f}`, "_blank");
+      window.open(`${DESIGNS_DIR}${d.slug}/embroidery/${f}`, "_blank");
       return;
     }
     try {

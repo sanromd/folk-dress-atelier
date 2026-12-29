@@ -16,7 +16,7 @@ from . import charts as C
 from . import compositions as K
 from .designs import DESIGNS, D2_STRIPES, PALETTE
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 PXMM = 10  # pixels per mm
 
 

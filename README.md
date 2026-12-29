@@ -45,6 +45,17 @@ python -m dressgen.printclean D1    # remove debris and voids from the STL
 
 Or `make all`. Patterns for one child's own measurements: `python -m dressgen.custom D3 --height 116 --chest 62 ... --out out/child_d3`. The web app: serve the repository root (`python -m http.server 8000`) and open `http://localhost:8000/webapp/`.
 
+## Use as a submodule in a design repository
+
+A design repository can keep the atelier as a git submodule and its own outputs beside it:
+
+```bash
+git submodule add https://github.com/sanromd/folk-dress-atelier atelier
+DRESSGEN_PROJECT=$PWD PYTHONPATH=atelier python -m dressgen.build D1   # writes ./designs/<slug>/
+```
+
+`DRESSGEN_PROJECT` names the folder that holds `designs/<slug>/`; without it, outputs go to the atelier's own `designs/`. The Blender scripts read the same variable. The web app takes `?designs=<path>` for the folder of built designs, for example `atelier/webapp/?designs=../../designs/` when the design repository root is served. Claude Code loads skills and agents only from the project's own `.claude/`, so link them, for example `ln -s ../atelier/.claude/skills .claude/skills` (same for agents).
+
 ## Use with Claude Code
 
 Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent. The rules for every session are in `CLAUDE.md`.

@@ -33,7 +33,7 @@ from .blocks import skirt_length
 from .placement import placements, _motif_shape
 from .sizes import SIZES
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 INK = "#1f1b19"
 PAL = {k: v[0] for k, v in DZ.PALETTE.items()}
 W_OUT, W_SEAM, W_TOP, W_FOLD = 0.13, 0.065, 0.05, 0.045

@@ -19,6 +19,7 @@ On GitHub Pages (repository settings, Pages, source = main branch, root), the ap
 - **Chart sizes (110, 122, 152):** load at once from `webapp/data/`.
 - **Own measurements:** the first run loads Pyodide (Python in the browser) and the `numpy` and `shapely` packages from the Pyodide CDN, about 20 MB, then drafts in under a second. The pattern code is the same `dressgen` package that builds the booklets. To use another Pyodide copy, open `index.html?pyodide=<url of pyodide.js>`.
 - **Checks:** huipil neck over the head, gorset straps inside the blouse shoulder, hem clearance at least 15 cm, ribbon length. A failed check is shown in red.
+- **Built designs elsewhere:** the embroidery links open `../designs/<slug>/`. When the atelier is a submodule of a design repository, serve the design repository root and open `atelier/webapp/?designs=../../designs/`.
 - **Downloads:** each piece or the whole set as SVG at true size (1 unit = 1 cm, width in mm, with a 10 cm test square); embroidery transfers for the size.
 
 ## Projector mode

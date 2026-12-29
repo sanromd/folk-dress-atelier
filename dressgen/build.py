@@ -25,7 +25,7 @@ from . import charts as C
 from .pattern_out import sheet_svg, tile_pdf, a0_pdf, preview_png, pack, STYLE, MM, _esc
 from .sizes import SIZES, ORDER
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
 SIZE_COLOURS = {"110": "#c01c28", "122": "#1a5fb4", "152": "#26a269"}
 
 

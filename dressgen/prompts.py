@@ -8,7 +8,9 @@ Run: python -m dressgen.prompts
 import os
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+from .paths import PROJECT_ROOT
+
+ROOT = pathlib.Path(PROJECT_ROOT)  # designs/<slug>/ outputs live here
 
 STYLE = ("Hand-painted watercolour and gouache fashion illustration, the look of a museum costume plate: soft natural daylight from the upper left, gentle shading, fine pencil under-drawing at the edges, visible fabric weave and texture (linen slub, cotton lawn, velvet pile where stated), embroidery drawn stitch by stitch with raised satin and chain stitches, plain pure white background, full figure head to toe with a little space around it, centred, no text, no logo, no frame.")
 CHILD = ("A 4-year-old girl, 110 cm tall, slim and athletic, child proportions (head about one fifth of her height), warm olive-tan skin of medium depth (Mediterranean-Latin), brown eyes, brown hair, natural friendly smile, no make-up, no jewellery, brown leather Mary Jane shoes with a buckle strap.")

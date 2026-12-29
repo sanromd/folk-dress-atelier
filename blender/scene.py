@@ -22,8 +22,10 @@ import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+ENGINE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ENGINE_ROOT)
+# designs/<slug>/ outputs: this repository, or the folder named by DRESSGEN_PROJECT
+ROOT = os.path.abspath(os.environ.get("DRESSGEN_PROJECT") or ENGINE_ROOT)
 
 SLUG = {"D1": "d1-dos-chinas", "D2": "d2-pampa-i-lowicz", "D3": "d3-wianek-tehuano", "D4": "d4-tres-patrias"}
 
