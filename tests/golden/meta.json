@@ -1,0 +1,45 @@
+{
+ "engine_commit": "937d298",
+ "custom": {
+  "104": {
+   "height": 104,
+   "chest": 58,
+   "waist": 55,
+   "hip": 62,
+   "back_waist": 25,
+   "arm": 36,
+   "outside_leg": 62,
+   "shoulder": 8.8
+  },
+  "116": {
+   "height": 116,
+   "chest": 62,
+   "waist": 57,
+   "hip": 66,
+   "back_waist": 28,
+   "arm": 40,
+   "outside_leg": 70,
+   "shoulder": 9.6
+  },
+  "128": {
+   "height": 128,
+   "chest": 66,
+   "waist": 59,
+   "hip": 70,
+   "back_waist": 31,
+   "arm": 44,
+   "outside_leg": 78,
+   "shoulder": 10.4
+  },
+  "140": {
+   "height": 140,
+   "chest": 71,
+   "waist": 63,
+   "hip": 75,
+   "back_waist": 34,
+   "arm": 48,
+   "outside_leg": 86,
+   "shoulder": 11.2
+  }
+ }
+}
