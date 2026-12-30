@@ -8,7 +8,7 @@
  },
  "cut": {
   "bias": "Cut 1 on the bias",
-  "collar": "Cut 1 pair: 2 self + 2 lining (or 2 in randa lace)",
+  "collar": "Cut 2 self + 2 lining, mirror pairs (or 2 in randa lace)",
   "gorset_back": "Cut 1 on fold self + 1 lining",
   "gorset_front": "Cut 2 self + 2 lining + 2 interfacing",
   "huipil": "Cut 1 on fold (fold = CF/CB); lining the same in cotton voile",
@@ -198,7 +198,7 @@
   "blouse_back": "Fold facing on blue line. Buttons 10 mm, sewn flat (no shank loops).",
   "button_stand": "{{w, f1}} cm wide; baste to the wrong side of the facing area before folding",
   "circle_quarter": "inner radius {{r0, f2}} cm, outer {{r1, f2}} cm; grain parallel to the CF/CB edge",
-  "collar": "collar depth {{depth, f1}} cm; CB on fold",
+  "collar": "collar depth {{depth, f1}} cm; two halves, finished at CB",
   "curved_band": "finished width {{w, f1}} cm on radius {{r, f1}} cm; embroider before cutting out",
   "finished_size": "finished {{l, f1}} x {{w, f1}} cm",
   "gathered_panel": "gather ratio {{ratio, f1}}:1; hem {{hem, f0}} cm included",
@@ -400,9 +400,10 @@
    "title": "Two-colour skirt and curved band (D1)"
   },
   "collar": {
-   "1": "D4: put the two collar pieces (randa lace or batiste) on the neckline, wrong side of the collar on the right side of the blouse. Match CF and CB.",
-   "2": "Baste the collar on. Bind the neckline over the collar edge with the bias strip.",
-   "3": "Randa lace: do not cut the lace mesh. Ask the randera for a collar with a finished neck edge.",
+   "1": "D4: put each upper collar on its under collar, right sides together. Sew the outer edge and the CB end. Trim to 0.3 cm, clip the curve, turn, and press.",
+   "2": "Put the two collars on the neckline, under collar on the right side of the blouse. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the blouse is buttoned.",
+   "3": "Baste the collar on. Bind the neckline over the collar edge with the bias strip.",
+   "4": "Randa lace: do not cut the lace mesh. Ask the randera for a collar with a finished neck edge.",
    "title": "Collar (D4)"
   },
   "embroidery_transfer": {

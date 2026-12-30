@@ -57,6 +57,7 @@ DEFAULT_EQUIPMENT = {"machine": True, "overlocker": True, "coverstitch": False, 
 EDGE_TYPES = [
     ("blouse", "piece.flat_collar", "neck", "bias_bound"),
     ("blouse", "piece.flat_collar", "outer", "bagged"),
+    ("blouse", "piece.flat_collar", "cb", "bagged"),
     ("blouse", "piece.sleeve_band", "*", "included"),
     ("blouse", "piece.neck_binding", "*", "included"),
     ("blouse", "piece.button_stand_interfacing", "*", "included"),

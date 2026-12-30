@@ -41,7 +41,7 @@ def test_blouse_side_seams_match(s):
     P = seams("D4", s)
     f = polylen(P["D4-A-1"].edge("side").pts)
     b = polylen(P["D4-A-2"].edge("side").pts)
-    assert abs(f - b) < 0.8, (f, b)
+    assert abs(f - b) < 0.05, (f, b)   # front side seam trued to the back (0.6 cm longer before 30 Dec 2026)
 
 
 @pytest.mark.parametrize("s", ORDER)

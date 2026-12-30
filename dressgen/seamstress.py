@@ -37,7 +37,8 @@ SEWING = {
         "Make 4 horizontal buttonholes 12 mm on the right back. Sew flat 10 mm buttons on the left back. Sew each button through 4 times.",
     ],
     "collar": [
-        "D4: put the two collar pieces (randa lace or batiste) on the neckline, wrong side of the collar on the right side of the blouse. Match CF and CB.",
+        "D4: put each upper collar on its under collar, right sides together. Sew the outer edge and the CB end. Trim to 0.3 cm, clip the curve, turn, and press.",
+        "Put the two collars on the neckline, under collar on the right side of the blouse. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the blouse is buttoned.",
         "Baste the collar on. Bind the neckline over the collar edge with the bias strip.",
         "Randa lace: do not cut the lace mesh. Ask the randera for a collar with a finished neck edge.",
     ],
