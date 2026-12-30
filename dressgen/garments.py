@@ -61,8 +61,12 @@ def blouse(sz: Size, code: str, sleeve_style="puff_short", collar=False, length_
     hem_yb = bk.pts["CW"][1] + length_below_waist
     flare = 1.5
     # ---- front, cut on fold at CF (x=0). Outline must be one loop.
-    f_side = [fr.pts["UA"], (fr.pts["UA"][0] + flare, hem_y)]
-    f_hem = [(fr.pts["UA"][0] + flare, hem_y), (0.0, hem_y)]
+    # The front side seam ends at the back hem level, so the side seams are the same length. The 0.6 cm belly
+    # allowance of the front block stays at CF: the front hem curves down from the side seam to CF (square to
+    # the side seam and to the fold).
+    xs = fr.pts["UA"][0] + flare
+    f_side = [fr.pts["UA"], (xs, hem_yb)]
+    f_hem = bezier((xs, hem_yb), (xs * 0.6, hem_yb), (xs * 0.3, hem_y), (0.0, hem_y), 16)
     f_cf = [(0.0, hem_y), fr.pts["CN"]]
     front = Piece(T("piece.blouse_front"), f"{code}-1", [
         Edge("neck", reverse(reverse(fr.neck)), 0.6),
@@ -196,7 +200,7 @@ def flat_collar(sz, code, fr, bk) -> Piece:
     pc = Piece(T("piece.flat_collar"), f"{code}-6", [
         Edge("neck", list(reversed(inner)), 0.6),        # CB -> CF
         Edge("outer", outer_pts, 0.6),                   # CF -> CB (outer)
-        Edge("cb", [outer_pts[-1], inner[-1]], 0.0, fold=True),
+        Edge("cb", [outer_pts[-1], inner[-1]], 0.6),       # finished end: the halves meet at CB, the blouse opens there
     ], cut=Cut(2, mirror=True, lining=2, text=T("cut.collar")), fabric="cotton batiste or randa lace", garment="blouse",
         grain=((inner[-1][0] - 1.5, inner[-1][1] + 0.5), (outer_pts[-1][0] - 1.5, outer_pts[-1][1] + 0.5)))
     pc.note = T("note.collar", depth=depth)
