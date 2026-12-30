@@ -1,4 +1,4 @@
-"""Second-pass seamstress content: construction procedures (Simplified Technical English),
+"""Seamstress content: construction procedures (Simplified Technical English),
 fabric and machine settings, seam finishes, fitting, embroidery technique and thread
 estimates.
 

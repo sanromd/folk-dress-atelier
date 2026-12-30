@@ -34,14 +34,14 @@ Read the design brief first (`designs/<slug>/brief.md`, see the design-brief ski
 ## Grading note
 Sizes are drafted from each size's measurements (not by scaling), so proportions follow the chart. 152 cm uses a pre-pubertal chart; add bust shaping only if the wearer needs it.
 
-## Second-pass checks (29 Dec 2026)
+## Fit checks
 - A pull-over neck must be at least head girth + 5 cm (test `test_huipil_goes_over_the_head`).
 - An overlayer strap ends inside the shoulder point of the garment under it.
 - Draft a circle-skirt waist at waist + 0.5 cm (bias stretch). Put the grain on the CF/CB edge.
 - Measure petticoat length to the lace edge.
 - Layouts rotate each piece to its grain, keep one nap direction, and reserve 5 cm round embroidered pieces.
 
-## Own measurements and the web app (29 Dec 2026)
+## Own measurements and the web app
 - Build a size from measurements with `sizes.custom_size(...)`; measured neck, upper arm, wrist and head replace the estimates. `sizes.check()` flags implausible values.
 - Run `checks.run(did, sz, pieces)` for every new size: huipil neck, gorset strap, hem clearance, band match.
 - Export one child's pattern with `python -m dressgen.custom`. Rebuild the web app data with `python -m dressgen.web` after any pattern change.

@@ -1,4 +1,4 @@
-"""One A4 booklet per dress for the seamstress (reportlab), second draft.
+"""One A4 booklet per dress for the seamstress (reportlab).
 
 Layout: a coloured header band with the design and section on every page, a cover with
 the illustration, a contents page with the garments and the shopping list, then
@@ -249,7 +249,7 @@ def build(did):
         c.drawRightString(W - M, H - 7.2 * mm, getattr(c, "_section", ""))
         c.setFillColor(MUTED)
         c.setFont("DV", 6.8)
-        c.drawString(M, 8 * mm, f"Seamstress booklet · second draft · 29 Dec 2026 · " + " · ".join(D["countries"]))
+        c.drawString(M, 8 * mm, "Seamstress booklet · " + " · ".join(D["countries"]))
         c.drawRightString(W - M, 8 * mm, f"{doc.page}")
         c.restoreState()
 
@@ -351,7 +351,7 @@ def build(did):
         t = Table([[f[0] for f in fb], [f[1] for f in fb]], colWidths=[90 * mm] * len(fb))
         t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
         S.append(t)
-    S.append(P("Watercolour illustrations from an image-generation model (rounds 3 and 4, 29 Dec 2026). They are indicative: they show the look and the colours, and the finished dress may differ slightly. "
+    S.append(P("Watercolour illustrations from an image-generation model. They are indicative: they show the look and the colours, and the finished dress may differ slightly. "
                "The flats, the pattern and the embroidery files are the reference for construction. Where they differ, follow the flats:", TINY))
     for line in ILLUSTRATION_DIFFS.get(did, []):
         S.append(P("• " + line, TINY))
@@ -533,7 +533,7 @@ def build(did):
         txt = [P("3D-printable figurine", H2),
                P(f"File print/{r['clean']}: {r['size_mm'][0]} × {r['size_mm'][1]} × {r['size_mm'][2]} mm, {r['volume_cm3']} cm³, "
                  f"{'watertight' if r['watertight'] else 'NOT watertight'}, {r['bodies_after']} body, {r['faces']} triangles (checked with trimesh). "
-                 f"The figurine shows the first-draft garment shapes; the wianek is left off (too thin to print at this scale).", SMALL)]
+                 f"The figurine is not rebuilt from the current patterns; the wianek is left off (too thin to print at this scale).", SMALL)]
         if os.path.exists(pp):
             t = Table([[img(pp, 50, 70), txt]], colWidths=[55 * mm, 125 * mm])
             t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))

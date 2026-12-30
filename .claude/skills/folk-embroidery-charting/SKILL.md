@@ -30,7 +30,7 @@ Read the design brief first (`designs/<slug>/brief.md`, see the design-brief ski
 3. Export transfer (numbered areas + key) and thread table. DMC codes in `THREADS` are recalled: confirm on a DMC card.
 4. Only counted charts get machine files automatically. Satin/chain flowers need a human digitiser for machine work.
 
-## Second-pass tools (29 Dec 2026)
+## Stitch previews and placement
 - Render stitch-level previews with `dressgen/stitchart.py` (satin, radial Łowicz bands, long-and-short, chain rows, stem, knots, cross, darn). A flat colour fill is not an embroidery preview.
 - Place every motif with `dressgen/placement.py`. Check the 1.2 cm margin inside the seam line for every size. Record the scale per size.
 - Mark satin direction on transfers. Split satin areas longer than 8 mm (recalled practice).
