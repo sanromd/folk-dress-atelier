@@ -61,7 +61,7 @@ def piece_snapshot(p):
 def snapshot(did, sz):
     ps = DZ.pieces(did, sz)
     pls = placements(did, sz.code, ps, sz)
-    lay = LY.yardage(ps, {pl.piece for pl in pls}, sz.waist, sz.height, DZ.DESIGNS[did]["fabrics"])
+    lay = LY.yardage(ps, {pl.piece for pl in pls}, DZ.DESIGNS[did]["fabrics"])
     return dict(design=did, size=sz.code, pieces=[piece_snapshot(p) for p in ps],
                 checks=[dict(ok=bool(ok), text=str(t)) for ok, t in CK.run(did, sz, ps)],
                 warnings=[str(w) for w in check(sz)] if sz.code not in SIZES else [],

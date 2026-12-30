@@ -14,6 +14,8 @@ from typing import List, Tuple, Optional
 import numpy as np
 from shapely.geometry import LineString, Polygon
 
+from .strings import T
+
 Pt = Tuple[float, float]
 
 
@@ -81,17 +83,55 @@ class Edge:
 
 
 @dataclass
+class Cut:
+    """Structured cut record (atelier-studio plan, section 5.2). `text` is the cut instruction as a text code."""
+    n: int = 1                      # pieces cut in the shell fabric
+    mirror: bool = False            # the n pieces are left and right (mirror pairs)
+    fold: bool = False              # cut on the fold
+    bias: bool = False              # cut on the 45° bias
+    lining: int = 0                 # pieces cut again in the lining fabric
+    interfacing: int = 0            # pieces cut again in interfacing
+    text: object = None             # Txt; built from the record when not given
+
+    def __post_init__(self):
+        if self.text is None:
+            if self.bias:
+                self.text = T("cut.bias")
+            elif self.fold and self.n == 1 and not (self.lining or self.interfacing):
+                self.text = T("cut.on_fold")
+            elif self.mirror:
+                self.text = T("cut.mirror", n=self.n)
+            else:
+                self.text = T("cut.n", n=self.n)
+
+    def json(self):
+        return dict(n=self.n, mirror=self.mirror, fold=self.fold, bias=self.bias, lining=self.lining,
+                    interfacing=self.interfacing, grain="bias" if self.bias else "straight")
+
+
+@dataclass
 class Piece:
     name: str
     code: str                       # short id printed on the piece, e.g. "D1-B1"
     edges: List[Edge]
-    cut: str = "Cut 1"              # cutting instruction
+    cut: object = None              # Cut record; the str field `cut` holds its text after __post_init__
     fabric: str = "self"
     grain: Optional[Tuple[Pt, Pt]] = None
     lines: List[Tuple[str, List[Pt]]] = field(default_factory=list)  # (style, pts) internal lines
     labels: List[Tuple[str, Pt, float]] = field(default_factory=list)  # (text, pos, size_cm)
     marks: List[Tuple[str, Pt]] = field(default_factory=list)          # ("button", pt) etc.
     note: str = ""
+    garment: str = ""               # garment type that drafted the piece (blouse, gorset, circle_skirt, ...)
+    fabric_role: str = "main"       # main or interfacing (lining is a layer in the cut record)
+
+    def __post_init__(self):
+        if self.cut is None:
+            self.cut = Cut()
+        if isinstance(self.cut, Cut):
+            self.cut_rec = self.cut
+            self.cut = self.cut.text
+        else:
+            raise TypeError("Piece.cut must be a Cut record")
 
     # -- geometry
     def outline(self) -> List[Pt]:
@@ -185,7 +225,7 @@ def _line_intersection(p1, p2, p3, p4):
 
 
 def rect_piece(name, code, w, h, cut, sa=1.0, hem=None, fold_left=False, fabric="self",
-               note="", grain="vertical") -> Piece:
+               note="", grain="vertical", garment="", fabric_role="main") -> Piece:
     """Rectangle from (0,0) to (w,h). Edges: top, right, bottom(hem), left."""
     top = Edge("top", [(0, 0), (w, 0)], sa)
     right = Edge("right", [(w, 0), (w, h)], sa)
@@ -193,11 +233,12 @@ def rect_piece(name, code, w, h, cut, sa=1.0, hem=None, fold_left=False, fabric=
     left = Edge("left", [(0, h), (0, 0)], 0.0 if fold_left else sa, fold=fold_left)
     g = ((w / 2, h * 0.2), (w / 2, h * 0.8)) if grain == "vertical" else ((w * 0.2, h / 2), (w * 0.8, h / 2))
     # rectangle drawn clockwise in screen coords (y down) -> CCW in math coords. Normalise below.
-    p = Piece(name, code, [top, right, bottom, left], cut=cut, fabric=fabric, grain=g, note=note)
+    p = Piece(name, code, [top, right, bottom, left], cut=cut, fabric=fabric, grain=g, note=note, garment=garment,
+              fabric_role=fabric_role)
     return p
 
 
-def adjust_line(piece: Piece, y: float, label="lengthen or shorten here"):
+def adjust_line(piece: Piece, y: float, label=None):
     """Add a lengthen/shorten line (two parallel lines 0.6 cm apart) across the piece at height y.
     The seamstress cuts between the lines and spreads (lengthen) or overlaps (shorten) them."""
     poly = Polygon(piece.outline()).buffer(0)
@@ -211,22 +252,23 @@ def adjust_line(piece: Piece, y: float, label="lengthen or shorten here"):
         (a, _), (b, _) = seg.coords[0], seg.coords[-1]
         piece.lines.append(("adjust", [(min(a, b) + 0.3, yy), (max(a, b) - 0.3, yy)]))
         xs.append((a + b) / 2)
-    piece.labels.append((label, (xs[0], y - 0.25), 0.28))
+    piece.labels.append((label or T("label.adjust"), (xs[0], y - 0.25), 0.28))
 
 
-def sa_summary(piece: Piece) -> str:
-    """One line for the piece label: the seam allowances by edge."""
+def sa_summary(piece: Piece):
+    """Text for the piece label: the seam allowances by edge (a Txt)."""
     if all(e.sa <= 1e-9 for e in piece.edges if not e.fold):
-        return "Allowances included in the rectangle (1 cm unless the note says otherwise)"
+        return T("sa.included")
     by = {}
     for e in piece.edges:
         if e.fold:
             continue
-        by.setdefault(round(e.sa, 1), []).append(e.name.replace("_", " "))
+        by.setdefault(round(e.sa, 1), []).append(e.name)
     nonhem = {v: [n for n in ns if not n.startswith("hem")] for v, ns in by.items()}
     main = max(nonhem.items(), key=lambda kv: len(kv[1]))[0]
-    parts = [f"SA {main:g} cm"]
+    parts = [T("sa.main", cm=main)]
     for v, names in sorted(by.items()):
         if v != main:
-            parts.append(f"{', '.join(dict.fromkeys(names))} {v:g}" if v > 0 else f"{', '.join(dict.fromkeys(names))} none")
-    return "; ".join(parts)
+            edges = [T(f"edge.{n}") for n in dict.fromkeys(names)]
+            parts.append(T("sa.edges", edges=edges, cm=v) if v > 0 else T("sa.edges_none", edges=edges))
+    return T("sa.summary", parts=parts)

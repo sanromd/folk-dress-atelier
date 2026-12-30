@@ -15,16 +15,13 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 
-def copies(cut: str) -> int:
-    m = re.search(r"Cut (\d+)", cut)
-    return int(m.group(1)) if m else 1
+def copies(p) -> int:
+    """Shell-fabric copies of a piece (its cut record)."""
+    return p.cut_rec.n
 
 
-def lining_copies(cut: str) -> int:
-    m = re.search(r"\+ (\d+) lining", cut)
-    if m:
-        return int(m.group(1))
-    return 1 if "lining the same" in cut else 0
+def lining_copies(p) -> int:
+    return p.cut_rec.lining
 
 
 def unfold(p):
@@ -41,7 +38,7 @@ def on_grain(p, poly):
         (x0, y0), (x1, y1) = p.grain
         ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
         poly = srot(poly, 90.0 - ang, origin="centroid")
-    if "bias" in p.cut.lower():
+    if p.cut_rec.bias:
         poly = srot(poly, 45.0, origin="centroid")
     return poly
 
@@ -54,22 +51,22 @@ def lining_fabric(design_fabrics, shell: str) -> str:
     return shell        # e.g. the collar: lined with its own fabric
 
 
-def groups(pieces, embroidered_codes, waist, height, design_fabrics=()):
-    """{fabric: [polygons]} for one design and size."""
+def groups(pieces, embroidered_codes, design_fabrics=(), interfacing_fabric=None):
+    """{fabric: [polygons]} for one design and size. Interfacing layers of a cut record go to
+    `interfacing_fabric` (the fabric of the design's interfacing pieces)."""
     out = defaultdict(list)
     for p in pieces:
         poly = on_grain(p, unfold(p))
         if p.code in embroidered_codes:
             poly = poly.envelope.buffer(5.0, join_style=2)
-        if p.code.endswith("-5") and "tab" in p.name.lower():
-            n = int(round((waist + 2.5) / (2.5 if height < 140 else 3.0)))  # tabs overlap by half
-            out[p.fabric] += [poly] * n
-            continue
-        out[p.fabric] += [poly] * copies(p.cut)
-        nl = lining_copies(p.cut)
+        out[p.fabric] += [poly] * copies(p)
+        nl = lining_copies(p)
         if nl:
             lp = on_grain(p, unfold(p))
             out[lining_fabric(design_fabrics, p.fabric)] += [lp] * nl
+        ni = p.cut_rec.interfacing
+        if ni and interfacing_fabric:
+            out[interfacing_fabric] += [on_grain(p, unfold(p))] * ni
     return out
 
 
@@ -90,15 +87,36 @@ def pack(polys, width):
 
 
 def fabric_width(fab: str) -> float:
+    """Width guessed from the fabric name when the user gives none (cm)."""
     return 150.0 if any(k in fab for k in ("linen", "wool")) else 140.0
 
 
-def yardage(pieces, embroidered_codes, waist, height, design_fabrics=()):
-    """{fabric: dict(width_cm, length_cm, buy_m, placed)}"""
+CONTINGENCY = 0.10   # added to the layout length before rounding the buy length up to 0.1 m
+GAP = 1.0            # layout margin between pieces (cm)
+FRAME = 5.0          # cutting allowance round a piece that is embroidered before it is cut (cm)
+
+
+def yardage(pieces, embroidered_codes, design_fabrics=(), fabrics=None, default_width=None):
+    """{fabric: dict(width_cm, width_source, shrinkage_pct, length_cm, buy_m, placed)}
+
+    fabrics: {fabric name: {"width_cm": float, "shrinkage_pct": float}} from the user. A fabric that is not
+    pre-washed shrinks after it is cut: the layout uses the width after shrinkage, and the buy length is
+    divided by (1 - shrinkage) so the cut length is still there after washing.
+    default_width: width for every fabric the user did not give (cm); None = guess from the name."""
+    fabrics = fabrics or {}
+    inter = next((p.fabric for p in pieces if p.fabric_role == "interfacing"), None)
     res = {}
-    for fab, polys in groups(pieces, embroidered_codes, waist, height, design_fabrics).items():
-        width = fabric_width(fab)
-        placed, length = pack(polys, width)
-        res[fab] = dict(width_cm=width, length_cm=round(length, 0),
-                        buy_m=round(math.ceil((length * 1.10) / 10) / 10, 1), placed=placed)
+    for fab, polys in groups(pieces, embroidered_codes, design_fabrics, inter).items():
+        given = fabrics.get(fab, {})
+        if given.get("width_cm"):
+            width, src = float(given["width_cm"]), "user"
+        elif default_width:
+            width, src = float(default_width), "user"
+        else:
+            width, src = fabric_width(fab), "guess"
+        shrink = float(given.get("shrinkage_pct") or 0.0)
+        placed, length = pack(polys, width * (1 - shrink / 100.0))
+        buy = length * (1 + CONTINGENCY) / (1 - shrink / 100.0)
+        res[fab] = dict(width_cm=width, width_source=src, shrinkage_pct=shrink, length_cm=round(length, 0),
+                        buy_m=round(math.ceil(buy / 10) / 10, 1), placed=placed)
     return res
