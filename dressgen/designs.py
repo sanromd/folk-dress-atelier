@@ -10,6 +10,7 @@ from . import compositions as K
 from . import charts as C
 from .blocks import skirt_length
 from .sizes import Size
+from .strings import T
 
 PALETTE = {
     # name: (hex, note)
@@ -172,14 +173,14 @@ def pieces(design_id: str, sz: Size):
         out.append(g.waistband(sz, "D1-C", "cotton-linen, cochineal"))
         out += [g.waistband_interfacing(sz, "D1-C-i"), g.placket("D1-K", "cotton-linen, cochineal")]
         out += g.petticoat(sz, "D1-P", L + 2.0)   # lace shows 2 cm below the skirt
-        out.append(g.sash("D1-S", "Rebozo sash", round(sz.waist * 2.9, 0), 25.0 + (sz.height - 110) * 0.15, "cotton stripe celeste/ivory", note="fringe 6 cm knotted, not in the size"))
+        out.append(g.sash("D1-S", T("piece.rebozo_sash"), round(sz.waist * 2.9, 0), 25.0 + (sz.height - 110) * 0.15, "cotton stripe celeste/ivory", note=T("note.rebozo_fringe")))
         import math as _m
         r_join = (sz.waist + 0.5) / (2 * _m.pi) + round(L * 0.55, 1)
-        out.append(g.ring_band(sz, "D1-E", r_join, 5.0, "linen, ivory", name="Embroidered band (curved, over the join)"))
+        out.append(g.ring_band(sz, "D1-E", r_join, 5.0, "linen, ivory", name=T("piece.curved_band")))
     elif d == "D2":
         out += g.blouse(sz, "D2-A", sleeve_style="puff_34", fabric="linen, ivory")
         out += g.gorset(sz, "D2-G", fabric="cotton velvet, black", tabs=False)
-        out += g.gathered_skirt(sz, "D2-B", L, 2.2, "wool, striped (pasiak)", hem=4.0, panels=2, name="Wełniak skirt")
+        out += g.gathered_skirt(sz, "D2-B", L, 2.2, "wool, striped (pasiak)", hem=4.0, panels=2, name=T("piece.welniak_skirt"))
         out.append(g.waistband(sz, "D2-C", "cotton velvet, black"))
         out += [g.waistband_interfacing(sz, "D2-C-i"), g.placket("D2-K", "wool, striped (pasiak)")]
         out += g.petticoat(sz, "D2-P", L + 2.0)
@@ -188,7 +189,7 @@ def pieces(design_id: str, sz: Size):
         hol = round(L * 0.30, 1)
         out += g.gored_skirt(sz, "D3-B", L - hol + 1.0, 6, 2.4, "cotton velvet, garnet")
         hem_circ = (sz.waist + 2.0) * 2.4
-        out.append(g.ruffle("D3-R", "Holán (white ruffle)", hem_circ * 2.5, hol, "cotton batiste, white", hem=0.0, panels=3 if hem_circ * 2.5 > 280 else 2))
+        out.append(g.ruffle("D3-R", T("piece.holan"), hem_circ * 2.5, hol, "cotton batiste, white", hem=0.0, panels=3 if hem_circ * 2.5 > 280 else 2))
         out.append(g.waistband(sz, "D3-C", "cotton velvet, garnet"))
         out += [g.waistband_interfacing(sz, "D3-C-i"), g.placket("D3-K", "cotton lawn, garnet (velvet is too thick for a placket)")]
         out += g.petticoat(sz, "D3-P", L - 3.0)   # hidden under the holán
@@ -215,7 +216,8 @@ def _mark_placements(design_id, sz, out):
             g = g.simplify(0.08)
             pc.lines.append(("place", [tuple(map(float, c)) for c in g.exterior.coords]))
         c = pl.geom.representative_point()
-        pc.labels.append((f"embroidery {pl.key} {'(x' + format(pl.scale, '.2f') + ')' if pl.scale != 1.0 else ''}".strip(),
+        txt = T("label.embroidery_scaled", key=pl.key, scale=pl.scale) if pl.scale != 1.0 else T("label.embroidery", key=pl.key)
+        pc.labels.append((txt,
                           (float(c.x), float(pl.geom.bounds[3]) + 0.8), 0.3))
 
 

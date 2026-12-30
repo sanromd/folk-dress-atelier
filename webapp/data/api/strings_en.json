@@ -1,0 +1,530 @@
+{
+ "check": {
+  "band_match": "Curved band quarter {{band, f1}} cm matches the skirt join {{join, f1}} cm.",
+  "gorset_strap": "Gorset strap ends {{cm, f1}} cm inside the blouse shoulder point (at least 2 cm so the puff sleeve shows).",
+  "hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so she does not step on it).",
+  "huipil_neck": "Huipil neck opening {{perim, f1}} cm; head {{head, f1}} cm ({{source}}); needs head + 5 cm to pass over the head.",
+  "ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled)."
+ },
+ "cut": {
+  "bias": "Cut 1 on the bias",
+  "collar": "Cut 1 pair: 2 self + 2 lining (or 2 in randa lace)",
+  "gorset_back": "Cut 1 on fold self + 1 lining",
+  "gorset_front": "Cut 2 self + 2 lining + 2 interfacing",
+  "huipil": "Cut 1 on fold (fold = CF/CB); lining the same in cotton voile",
+  "interface_half": "Cut 1 (interface half)",
+  "mirror": "Cut {{n}} (mirror)",
+  "n": "Cut {{n}}",
+  "on_fold": "Cut 1 on fold",
+  "quarters": "Cut 4 (one per quarter)",
+  "see_table": "Cut see table",
+  "self_lining": "Cut {{n}} self + {{n}} lining"
+ },
+ "ease": {
+  "chest": "Chest",
+  "gathers": "Gathered fullness",
+  "head": "Neck opening over the head",
+  "hip": "Hip",
+  "sleeve_cap": "Sleeve cap over the armhole",
+  "upper_arm": "Upper arm (sleeve band)",
+  "waist": "Waist",
+  "wrist": "Wrist (sleeve band)"
+ },
+ "edge": {
+  "armhole": "armhole",
+  "bottom": "bottom",
+  "cap_back": "cap back",
+  "cap_front": "cap front",
+  "cb": "cb",
+  "cb_fold": "cb fold",
+  "cf": "cf",
+  "facing": "facing",
+  "hem": "hem",
+  "hem_back": "hem back",
+  "hem_front": "hem front",
+  "inner": "inner",
+  "join_in": "join in",
+  "join_out": "join out",
+  "left": "left",
+  "neck": "neck",
+  "outer": "outer",
+  "princess": "princess",
+  "right": "right",
+  "seam_a": "seam a",
+  "seam_b": "seam b",
+  "seam_back": "seam back",
+  "seam_front": "seam front",
+  "seam_l": "seam l",
+  "seam_r": "seam r",
+  "shoulder": "shoulder",
+  "side": "side",
+  "top": "top",
+  "waist": "waist"
+ },
+ "equipment": {
+  "coverstitch": "Coverstitch machine",
+  "hand": "Hand sewing",
+  "machine": "Sewing machine (straight and zigzag)",
+  "overlocker": "Overlocker"
+ },
+ "finish": {
+  "1": {
+   "garment": "Blouse",
+   "text": "French seams on shoulders and side/sleeve; armhole overlocked or bias-bound; neckline bias-bound 0.8 cm; hem 1 + 1 cm"
+  },
+  "2": {
+   "garment": "Gorset",
+   "text": "Fully lined (bagged), seams pressed open and clipped; no raw edges"
+  },
+  "3": {
+   "garment": "Huipil",
+   "text": "Fully lined; side seams pressed open; neck faced by the lining; sawtooth ribbon on neck and hem"
+  },
+  "4": {
+   "garment": "Circle skirt",
+   "text": "Seams overlocked; waist stay-stitched; hem rolled 0.5 + 0.5 cm or 1 cm bias facing"
+  },
+  "5": {
+   "garment": "Gathered wool skirt",
+   "text": "Seams pressed open and pinked or overlocked; 4 cm hem, hand catch-stitch"
+  },
+  "6": {
+   "garment": "Gored velvet skirt + holán",
+   "text": "Gores overlocked; holán joined with French seams; holán seam overlocked, pressed up"
+  },
+  "7": {
+   "garment": "Petticoat",
+   "text": "French seams; lace topstitched to the hem; elastic casing 3 cm"
+  }
+ },
+ "flag": {
+  "design_unknown": "Design {{design}} is not known.",
+  "fabric_width_guess": "Fabric width for {{fabric}} is a guess ({{w, f0}} cm): enter the width of your fabric.",
+  "measurement_estimate": "{{key}} is an estimate ({{v, f1}} cm), not a measurement.",
+  "missing_measurement": "Measurement missing: {{key}}.",
+  "seam_allowance": "Edge {{edge}} on {{piece}}: allowance {{sa, g}} cm is less than the {{min, g}} cm that a {{seam}} needs.",
+  "seam_length": "Seam {{a}} to {{b}}: lengths {{la, f1}} and {{lb, f1}} cm differ by {{d, f1}} cm.",
+  "size_unknown": "Size {{size}} is not in the size table."
+ },
+ "garment": {
+  "blouse": "Blouse",
+  "circle_skirt": "Circle skirt",
+  "gathered_skirt": "Gathered skirt",
+  "gored_skirt": "Gored skirt",
+  "gorset": "Gorset",
+  "huipil": "Huipil",
+  "petticoat": "Petticoat",
+  "waistband": "Waistband"
+ },
+ "label": {
+  "adjust": "lengthen or shorten here",
+  "arm_opening": "arm opening",
+  "casing_fold": "casing fold",
+  "cb": "CB",
+  "cb_opening": "CB seam only: opening {{cm, f0}} cm",
+  "cb_opening_notch": "CB only: opening {{cm, f0}} cm to the notch",
+  "cf": "CF",
+  "circle_hem_adjust": "lengthen or shorten at the hem: change the outer radius",
+  "embroidery": "embroidery {{key}}",
+  "embroidery_scaled": "embroidery {{key}} (x{{scale, f2}})",
+  "front_field": "front embroidery field",
+  "hang_24h": "Hang 24 h before levelling the hem (bias drop)",
+  "hem_adjust": "lengthen or shorten at the hem",
+  "huipil_neck": "cut neck opening after embroidery (face with lining)",
+  "placket_centre": "centre = bottom of the opening",
+  "shoulder_fold": "SHOULDER FOLD",
+  "side": "side",
+  "side_opening_notch": "one side seam: opening {{cm, f0}} cm to the notch",
+  "trim_line": "trim line (sawtooth ribbon)",
+  "underlap": "underlap",
+  "waist": "waist"
+ },
+ "measure": {
+  "arm": {
+   "how": "Shoulder point to wrist bone, arm slightly bent.",
+   "label": "Arm length"
+  },
+  "back_waist": {
+   "how": "From the bone at the base of the neck (C7) down the spine to the waist.",
+   "label": "Back waist length"
+  },
+  "chest": {
+   "how": "Fullest part, under the arms, tape level, over a vest.",
+   "label": "Chest"
+  },
+  "head": {
+   "how": "Round the head above the ears and eyebrows (for the huipil neck).",
+   "label": "Head"
+  },
+  "height": {
+   "how": "Barefoot, against a wall.",
+   "label": "Height"
+  },
+  "hip": {
+   "how": "Fullest part of the seat.",
+   "label": "Hip"
+  },
+  "neck": {
+   "how": "Round the base of the neck.",
+   "label": "Neck"
+  },
+  "outside_leg": {
+   "how": "At the side, from the waist to the floor, barefoot.",
+   "label": "Waist to floor"
+  },
+  "shoulder": {
+   "how": "Side of the neck to the shoulder point.",
+   "label": "Shoulder length"
+  },
+  "skirt_length": {
+   "how": "Finished skirt, waist to hem. Leave blank for mid-calf (0.68 x waist to floor).",
+   "label": "Skirt length"
+  },
+  "upper_arm": {
+   "how": "Fullest part of the upper arm, arm relaxed.",
+   "label": "Upper arm"
+  },
+  "waist": {
+   "how": "Natural waist (where she bends sideways); tape snug, not tight.",
+   "label": "Waist"
+  },
+  "wrist": {
+   "how": "Round the wrist bone.",
+   "label": "Wrist"
+  }
+ },
+ "note": {
+  "apron": "gather top into the waistband front; side hems 1.5 cm",
+  "blouse_back": "Fold facing on blue line. Buttons 10 mm, sewn flat (no shank loops).",
+  "button_stand": "{{w, f1}} cm wide; baste to the wrong side of the facing area before folding",
+  "circle_quarter": "inner radius {{r0, f2}} cm, outer {{r1, f2}} cm; grain parallel to the CF/CB edge",
+  "collar": "collar depth {{depth, f1}} cm; CB on fold",
+  "curved_band": "finished width {{w, f1}} cm on radius {{r, f1}} cm; embroider before cutting out",
+  "finished_size": "finished {{l, f1}} x {{w, f1}} cm",
+  "gathered_panel": "gather ratio {{ratio, f1}}:1; hem {{hem, f0}} cm included",
+  "huipil": "finished width {{w, f1}} cm, length {{l, f1}} cm front and back; neck {{nw, f1}} x {{nh, f1}} cm (opening {{opening, f0}} cm)",
+  "neck_binding": "45° bias strip, finished 0.8 cm",
+  "petticoat_casing": "top 3 cm = elastic casing (20 mm elastic)",
+  "petticoat_lace": "lace {{lace, f0}} cm deep sewn to hem, {{l, f0}} cm long",
+  "placket": "for a {{opening, f0}} cm opening; 1 cm seams; fold in half lengthwise",
+  "puff_sleeve": "Gather cap between green marks; gather hem into band",
+  "rebozo_fringe": "fringe 6 cm knotted, not in the size",
+  "ruffle": "total length {{l, f0}} cm before gathering",
+  "tab_square": "square {{s, f0}} cm, no SA",
+  "waistband": "finished {{l, f1}} x {{w, f1}} cm; 3 cm underlap; 1 button 15 mm",
+  "waistband_interfacing": "baste to the half of the waistband that is sewn to the skirt"
+ },
+ "piece": {
+  "apron": "Apron (zapaska)",
+  "blouse_back": "Blouse back",
+  "blouse_front": "Blouse front",
+  "button_stand_interfacing": "Button-stand interfacing",
+  "circle_quarter": "Circle skirt quarter",
+  "circle_quarter_band": "Circle skirt quarter band {{n}}",
+  "curved_band": "Embroidered band (curved, over the join)",
+  "embroidered_band": "Embroidered band",
+  "flat_collar": "Flat collar (randa lace or self + lace edge)",
+  "gathered_panel": "{{skirt}} panel",
+  "gathered_skirt": "Gathered skirt",
+  "gored_panel": "Gored skirt panel (enagua)",
+  "gorset_back": "Gorset back",
+  "gorset_front": "Gorset front",
+  "gorset_side_back": "Gorset side back",
+  "gorset_side_front": "Gorset side front",
+  "holan": "Holán (white ruffle)",
+  "huipil": "Huipil (front + back in one, fold at shoulders)",
+  "neck_binding": "Neck binding (bias)",
+  "peplum_tab": "Peplum tab (fold to triangle)",
+  "petticoat_tier": "Petticoat tier {{n}}",
+  "puff_sleeve": "Puff sleeve",
+  "rebozo_sash": "Rebozo sash",
+  "ruffle": "Ruffle",
+  "sash": "Sash",
+  "skirt_placket": "Skirt placket (continuous lap)",
+  "sleeve": "Sleeve",
+  "sleeve_band": "Sleeve band",
+  "waistband": "Waistband",
+  "waistband_interfacing": "Waistband interfacing",
+  "welniak_skirt": "Wełniak skirt"
+ },
+ "place": {
+  "d1_band_anchor": "centred between the two fold lines; follow the curve (use the curved transfer for this size)",
+  "d1_band_repeat": "garland repeat 12 cm along the curve; {{l, f1}} cm per quarter ({{n, f1}} repeats)",
+  "d2_gorset_anchor": "centred between CF and the princess seam; top 2.0 cm below the CF neck point",
+  "d2_sleeve_anchor": "on the sleeve centre (grain) line; top 4.0 cm below the top of the cap",
+  "d3_band_anchor": "lower edge 3.0 cm above the holán seam; band {{h, f1}} cm high",
+  "d3_band_repeat": "worked across the joined gores as one continuous band; 34 cm per repeat",
+  "d4_gorset_anchor": "side-front panel: centred between the princess and side seams, top 1.0 cm above the underarm point",
+  "flags_anchor": "lower point of each flag 6.0 cm above the finished hem; flags hang square to the hem; cord line 0.5 cm above the flag tops",
+  "flags_repeat": "{{n}} flags per quarter, {{total}} in all; colours in order emerald, rosa, cobalt, orange",
+  "guarda_anchor": "lower edge of the band 4.7 cm above the finished hem; band {{h, f1}} cm high",
+  "guarda_repeat": "full panel width; 3.6 cm per repeat; match the repeat across the side seams",
+  "holan_anchor": "scallops on the lower edge (cut along the buttonhole-stitched scallops after stitching)",
+  "holan_repeat": "24 cm per repeat along the whole lower edge",
+  "huipil_back_anchor": "back field (rotated 180° on the pattern)",
+  "huipil_front_anchor": "front: centred on the CF fold, top 1.5 cm below the neck opening; the same field on the back, top 1.5 cm below the back neck opening",
+  "huipil_half_note": "half of the field is on this half pattern; the transfer is the full field",
+  "mirror_second_sleeve": "mirror for the second sleeve",
+  "poblana_band_anchor": "centred on the outer half of the band ({{w, f1}} cm finished)",
+  "poblana_band_repeat": "full band length, centred on the outer half",
+  "poblana_front_anchor": "top edge {{d, f1}} cm below the CF neck seam point; ends 2.0 cm before the armhole seams",
+  "poblana_front_repeat": "{{l, f1}} cm across the front (fold to fold, mirrored); 2.2 cm per repeat"
+ },
+ "sa": {
+  "edges": "{{edges}} {{cm, g}}",
+  "edges_none": "{{edges}} none",
+  "included": "Allowances included in the rectangle (1 cm unless the note says otherwise)",
+  "main": "SA {{cm, g}} cm",
+  "summary": "{{parts, semicolons}}"
+ },
+ "seam": {
+  "bagged": {
+   "name": "Faced or lined (bagged) edge"
+  },
+  "bias_bound": {
+   "name": "Bias-bound edge"
+  },
+  "casing": {
+   "name": "Casing for elastic"
+  },
+  "enclosed": {
+   "name": "Enclosed in a waistband or band"
+  },
+  "facing_edge_overlocked": {
+   "name": "Facing edge, overlocked"
+  },
+  "facing_edge_turned": {
+   "name": "Facing edge, turned under and stitched"
+  },
+  "facing_edge_zigzag": {
+   "name": "Facing edge, zigzagged"
+  },
+  "fold": {
+   "name": "Fold (no seam)"
+  },
+  "french": {
+   "name": "French seam"
+  },
+  "fringe": {
+   "name": "Knotted fringe"
+  },
+  "gathered_overlocked": {
+   "name": "Gathered seam, overlocked"
+  },
+  "gathered_zigzag": {
+   "name": "Gathered seam, zigzagged"
+  },
+  "hem_catch": {
+   "name": "Hem, turned up and catch-stitched by hand"
+  },
+  "hem_double": {
+   "name": "Hem, double fold"
+  },
+  "hem_lined": {
+   "name": "Hem, turned in with the lining and slip-stitched"
+  },
+  "hem_rolled": {
+   "name": "Hem, narrow rolled"
+  },
+  "included": {
+   "name": "Allowance included in the rectangle"
+  },
+  "lace_edge": {
+   "name": "Lace topstitched to the edge"
+  },
+  "plain_enclosed": {
+   "name": "Plain seam inside a lining (no finish)"
+  },
+  "plain_hand": {
+   "name": "Plain seam, edges overcast by hand"
+  },
+  "plain_open_overlocked": {
+   "name": "Plain seam, pressed open, edges overlocked"
+  },
+  "plain_open_pinked": {
+   "name": "Plain seam, pressed open, edges pinked or zigzagged"
+  },
+  "plain_overlocked": {
+   "name": "Plain seam, edges overlocked"
+  },
+  "plain_zigzag": {
+   "name": "Plain seam, edges zigzagged"
+  },
+  "scalloped": {
+   "name": "Buttonhole-stitched scallop edge"
+  },
+  "turned_topstitched": {
+   "name": "Edge turned under and topstitched"
+  }
+ },
+ "sew": {
+  "applique": {
+   "1": "Iron fusible web (cotton-compatible) to the back of the flag fabrics.",
+   "2": "Trace the flag template. Cut the outer shape and the cut-outs with small sharp scissors or a craft cutter.",
+   "3": "Join the skirt quarters first. Mark the cord line on the skirt with the placement table for the size.",
+   "4": "Couch the brown cord on the cord line. Stitch it down along its full length.",
+   "5": "Fuse the flags 2.5 cm apart below the cord. Edge each flag and each cut-out with a 1.5 mm satin stitch or a blanket stitch.",
+   "title": "Appliqué flags"
+  },
+  "blouse": {
+   "1": "Stay-stitch the necklines of the front and the backs, 0.5 cm from the edge.",
+   "10": "Sew the band over the lace. Fold the band to the inside. Slip-stitch it on the seam line.",
+   "11": "Hem the blouse: turn 1 cm, then 1 cm. Stitch at 2 mm from the fold.",
+   "12": "Make 4 horizontal buttonholes 12 mm on the right back. Sew flat 10 mm buttons on the left back. Sew each button through 4 times.",
+   "2": "Baste the button-stand interfacing (piece -A-7) to the wrong side of each back. Put it between the CB line and the facing edge.",
+   "3": "Sew the shoulder seams with a French seam (0.4 cm, then 0.6 cm).",
+   "4": "Fold the back facings to the inside on the fold line. Press.",
+   "5": "Bind the neckline with the bias strip, finished 0.8 cm. Fold the strip ends over the facing edges. Do not add ties or cords.",
+   "6": "Sew two rows of long stitches on the sleeve cap between the gather marks. Pull the threads to fit the armhole.",
+   "7": "Sew the sleeve to the armhole flat (before the side seam). Match the single notch (front) and the double notch (back). Finish the seam with overlock or a bias binding.",
+   "8": "Sew the side seam and the sleeve seam in one pass with a French seam.",
+   "9": "Gather the sleeve hem to the band length. Baste the lace or randa edge to the right side of the sleeve hem.",
+   "title": "Blouse"
+  },
+  "circle_skirt": {
+   "1": "Cut the four quarters with the grain line parallel to the selvedge.",
+   "2": "Stay-stitch the waist edge 0.8 cm from the edge immediately after you cut it. The bias stretches.",
+   "3": "Sew the side seams and the centre-front seam. Leave 12 cm open at the top of the centre-back seam for the placket. Finish with overlock.",
+   "4": "Hang the skirt from the waist for 24 h. The bias areas drop.",
+   "5": "Put the skirt on the child or on a form. Mark the hem at an even height from the floor. Trim.",
+   "6": "Finish the hem with a narrow rolled hem (0.5 cm, then 0.5 cm) or with a 1 cm bias facing.",
+   "7": "Sew the placket. Sew the waistband (see Waistband).",
+   "title": "Circle skirt"
+  },
+  "circle_two_band": {
+   "1": "D1: sew each red quarter to its green quarter along the join curve. Press the seam towards the red.",
+   "2": "Embroider the curved ivory band quarters before you cut them. Use the curved transfer for the size.",
+   "3": "Turn under 1 cm on both curved edges of each band quarter. Press with steam to the curve.",
+   "4": "Pin the band over the join, centred on the seam. Topstitch both edges at 2 mm.",
+   "5": "Join the quarters (see Circle skirt). Match the band at every seam.",
+   "title": "Two-colour skirt and curved band (D1)"
+  },
+  "collar": {
+   "1": "D4: put the two collar pieces (randa lace or batiste) on the neckline, wrong side of the collar on the right side of the blouse. Match CF and CB.",
+   "2": "Baste the collar on. Bind the neckline over the collar edge with the bias strip.",
+   "3": "Randa lace: do not cut the lace mesh. Ask the randera for a collar with a finished neck edge.",
+   "title": "Collar (D4)"
+  },
+  "embroidery_transfer": {
+   "1": "Print the 1 : 1 transfer drawing. Check the 10 mm scale bar.",
+   "2": "Light fabrics (lawn, linen, batiste): trace with a water-soluble pen on a light box.",
+   "3": "Dark fabrics (velvet, black, garnet, cobalt): trace onto water-soluble stabiliser. Baste it on the fabric. Stitch through it. Wash it away after the embroidery.",
+   "4": "Work satin and long-and-short with 2 strands on cotton and linen, 3 strands on velvet. Keep each satin stitch 8 mm or shorter; split longer areas.",
+   "5": "Work stem stitch with 3 strands. Work chain stitch with perlé no. 8 or 3 strands.",
+   "6": "Shade the Łowicz flowers in bands. The numbers on the drawing give the order: 1 = outer (light), highest number = centre (dark). Stitches point to the flower centre.",
+   "7": "Cross-stitch bands: use 14-count waste canvas. Use 2 strands over one canvas square. Make all top stitches lie in the same direction. Dampen the canvas and pull its threads out one by one.",
+   "title": "Embroidery: transfer, threads, stitches"
+  },
+  "gathered_skirt": {
+   "1": "Check the stripe direction: the stripes run from the waist to the hem.",
+   "2": "Stitch the guarda pampa band on each panel before you join the panels. Use waste canvas or the machine file. Start the repeat at the same stripe on both panels.",
+   "3": "Sew the two panels together on one side. Leave 12 cm open at the top of the second seam for the placket. Press the seams open. Finish with overlock or pinking.",
+   "4": "Turn up the 4 cm hem. Catch-stitch it by hand. Keep the stitches invisible on the right side.",
+   "5": "Sew three rows of long stitches at the top, 0.5, 1.0 and 1.5 cm from the edge. Gather 2.2 : 1.",
+   "6": "Sew to the waistband. Put slightly more fullness at the back.",
+   "title": "Wełniak (gathered striped skirt)"
+  },
+  "gored_skirt": {
+   "1": "Sew the six gores together. Leave 12 cm open at the top of the centre-back seam. Finish with overlock.",
+   "2": "Embroider the floral band across the joined gores, 3 cm above the holán line. Use a frame and topping on the velvet.",
+   "3": "Embroider or buy the eyelet edge of the holán. Cut away the fabric outside the buttonhole-stitched scallops after washing out the stabiliser.",
+   "4": "Join the holán panels into a ring with French seams. Gather the top 2.5 : 1.",
+   "5": "Sew the holán to the hem of the velvet skirt. Overlock the seam. Press the seam up, from the wrong side.",
+   "6": "Starch the holán lightly before a parade (Tehuana practice for the lace olán).",
+   "7": "Sew the placket and the waistband.",
+   "title": "Enagua and holán"
+  },
+  "gorset": {
+   "1": "Embroider the fronts (D2) or the side fronts (D4) before you cut them. Use a frame, tear-away stabiliser below and water-soluble topping above.",
+   "10": "D4: fold the tabs. Fold each square on the diagonal, then fold again to a triangle. Bind the two folded edges with rosa bias. Overlap each tab by half. Baste the tabs to the velvet waist edge, points up.",
+   "11": "Close the waist edge: turn the lining under and slip-stitch it over the tab seam (D4) or over the velvet seam allowance (D2).",
+   "12": "Sew 4 or 5 hook-and-eye pairs on the inside of the centre-front edges. The edges must meet, not overlap.",
+   "13": "D4: stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the covered buttons flat, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.",
+   "2": "Fuse or baste the interfacing (cotton or silk organza) to the centre-front pieces.",
+   "3": "Sew the princess seams of the velvet. Match the notch. Clip the curve every 1 cm to 2 mm from the stitch line.",
+   "4": "Press the seams open from the wrong side on a needle board or a thick towel. Do not press the pile.",
+   "5": "Sew the shoulder seams of the velvet. Sew the shoulder seams of the lining. Do not sew the side seams yet.",
+   "6": "Put the lining on the velvet, right sides together. Sew the neckline, the centre-front edges and the armholes. Leave the side seams and the waist open.",
+   "7": "Trim the seams to 0.5 cm. Clip the curves. Turn the gorset through the side openings.",
+   "8": "Sew the side seams in one pass: velvet to velvet, then on through the lining to lining. Press.",
+   "9": "Understitch the lining along the neckline where you can reach.",
+   "title": "Gorset (bodice)"
+  },
+  "huipil": {
+   "1": "Test the neck opening on the toile. The child's head must pass through without force.",
+   "2": "Embroider the front and the back fields on the uncut velvet in a large frame. Use tear-away stabiliser below and water-soluble topping above.",
+   "3": "Cut the rectangle on the fold. Cut the lining the same. Do not cut the neck opening yet.",
+   "4": "Sew the side seams of the velvet from the hem up to the arm-opening notch. Do the same on the lining. Press open.",
+   "5": "Put the lining in the velvet, right sides together. Stitch round the square neck on the marked line. Cut the opening 1 cm inside the stitch line. Clip into each corner to 2 mm.",
+   "6": "Turn the lining to the inside. Press the neck edge from the lining side.",
+   "7": "Turn in the velvet and the lining at the arm openings and at the hem. Slip-stitch them together.",
+   "8": "Stitch the green sawtooth ribbon round the neck and along the hem.",
+   "title": "Huipil"
+  },
+  "petticoat": {
+   "1": "Join the tier-2 pieces into a ring with French seams. Do the same for tier 1.",
+   "2": "Gather tier 2 (2 : 1) and sew it to tier 1. Overlock the seam.",
+   "3": "Sew the lace to the hem of tier 2. Check on the child: the lace must show 2 cm below the skirt (D1, D2, D4) or stay 3 cm above the holán hem (D3).",
+   "4": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
+   "title": "Petticoat"
+  },
+  "placket": {
+   "1": "Use the placket strip (piece -K): 2 x opening + 2 cm long, 4 cm wide. The opening is 12 cm, at the notches.",
+   "2": "Stay-stitch round the opening 0.5 cm from the edges. Clip to the stitch at the bottom of the opening.",
+   "3": "Spread the opening into a straight line. Sew the strip to it, right sides together, with a 1 cm seam. Match the strip centre notch to the bottom of the opening.",
+   "4": "Fold the strip in half lengthwise. Turn in 1 cm. Slip-stitch it over the seam on the wrong side.",
+   "5": "Fold the back side of the placket to the inside (the underlap). Bar-tack the fold at the bottom of the opening.",
+   "title": "Skirt placket (opening)"
+  },
+  "prep": {
+   "1": "Wash and dry the cotton, linen and voile before you cut. Linen can shrink 3-5 %.",
+   "2": "Do not wash the velvet or the wool. Steam the wool from 2 cm above the surface.",
+   "3": "Print the A4 tiles at 100 %. Measure the 10 cm test square on tile A1. It must measure 10.0 cm.",
+   "4": "Tape the tiles together. Overlap each tile 1 cm along the grey dashed line.",
+   "5": "Make a toile of the blouse, the gorset and the huipil in calico. Fit it on the child (see Fitting).",
+   "6": "Transfer the embroidery placement to the fabric before you cut. Embroider the uncut fabric in a frame. Then cut.",
+   "7": "Cut velvet in one layer, pile side down. Lay all pieces in one direction, with the pile running up towards the neck (the colour looks deeper). The cutting layouts keep one direction.",
+   "title": "Before you cut"
+  },
+  "rebozo": {
+   "1": "Hem the long edges 0.5 cm, double fold.",
+   "2": "Knot the fringe in groups of 6 to 8 threads, 6 cm long.",
+   "3": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
+   "title": "Rebozo sash"
+  },
+  "waistband": {
+   "1": "Baste the waistband interfacing (piece -C-i) to the half of the waistband that is sewn to the skirt.",
+   "2": "Match the waistband notches: CB, side, CF, side, CB. The 3 cm underlap is at the left back.",
+   "3": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
+   "4": "Fold the band on the fold line. Close the ends. Slip-stitch the inside edge on the seam line.",
+   "5": "Make one buttonhole 17 mm. Sew one flat 15 mm button through 4 times.",
+   "title": "Waistband"
+  },
+  "wianek": {
+   "1": "Cover a 15 mm headband with green cotton bias.",
+   "2": "Make the fabric flowers from felted wool or stiffened cotton. Use the flower drawings on the embroidery pages. Embroider the centres.",
+   "3": "Sew the flowers to the band, the largest at the front.",
+   "4": "Sew the ribbons to a short tab at the back. Each free ribbon end is 35 cm or shorter. Never tie ribbons round the neck.",
+   "title": "Wianek and hair flowers"
+  }
+ },
+ "source": {
+  "default": "default rule",
+  "estimate": "estimate",
+  "size_table": "size table",
+  "user": "your measurement"
+ },
+ "warn": {
+  "back_waist": "Back waist length is unusual for this height: measure again from C7 to the waist.",
+  "estimated": "{{key}} is estimated from the {{from}} ({{v, f1}} cm): measure it for a better fit.",
+  "hip_waist": "Hip is smaller than waist: check both.",
+  "range": "{{key}} = {{v, f1}} cm is outside {{lo, g}}-{{hi, g}} cm: check the measurement.",
+  "waist_chest": "Waist is larger than chest: check both. The bodice blocks assume waist <= chest."
+ },
+ "word": {
+  "chest": "chest",
+  "estimated": "estimated",
+  "height": "height",
+  "measured": "measured"
+ }
+}

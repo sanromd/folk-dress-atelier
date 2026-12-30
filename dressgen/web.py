@@ -16,7 +16,7 @@ from . import compositions as K
 from . import layout as LY
 from .geom import point_at, polylen, sa_summary
 from .placement import placements
-from .sizes import SIZES, MEASUREMENTS, custom_size, check
+from .sizes import SIZES, MEASUREMENTS, chart_size, custom_size, check
 
 
 def _r(v):
@@ -28,9 +28,9 @@ def _pts(pts):
 
 
 def size_from(measurements):
-    """A standard size ("110", "122", "152") or a dict of measurements (cm)."""
+    """A chart height ("110", or any row of sizes.CHART_ROWS) or a dict of measurements (cm)."""
     if isinstance(measurements, str):
-        return SIZES[measurements]
+        return SIZES.get(measurements) or chart_size(measurements)
     m = {k: v for k, v in measurements.items() if v not in (None, "", 0)}
     return custom_size(**m)
 
@@ -82,7 +82,7 @@ def generate(design_id, measurements="110"):
     D = DZ.DESIGNS[design_id]
     ps = DZ.pieces(design_id, sz)
     pls = placements(design_id, sz.code, ps, sz)
-    lay = LY.yardage(ps, {pl.piece for pl in pls}, sz.waist, sz.height, D["fabrics"])
+    lay = LY.yardage(ps, {pl.piece for pl in pls}, D["fabrics"])
     meas = {}
     for k, label, req, how in MEASUREMENTS:
         v = getattr(sz, k, None) if k != "skirt_length" else None
@@ -105,8 +105,13 @@ def generate(design_id, measurements="110"):
     ))
 
 
-ENGINE_FILES = ["__init__.py", "sizes.py", "geom.py", "blocks.py", "garments.py", "embroidery.py", "charts.py",
-                "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "web.py"]
+ENGINE_FILES = ["__init__.py", "strings.py", "sizes.py", "geom.py", "blocks.py", "garments.py", "embroidery.py", "charts.py",
+                "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "seamstress.py", "sewing.py",
+                "api.py", "web.py"]
+
+# Chart heights precomputed in the API format (webapp/data/api/): the heights that the golden-file regression
+# covers and the rows between them (atelier-studio plan, section 5.5).
+API_HEIGHTS = ["104", "110", "116", "122", "128", "134", "140", "146", "152"]
 
 
 def write_webapp_data(out_dir=None):
@@ -124,6 +129,23 @@ def write_webapp_data(out_dir=None):
                 standard={s: {k: getattr(SIZES[s], k) for k, _, r, _ in MEASUREMENTS if k != "skirt_length"} for s in SIZES},
                 engine_files=ENGINE_FILES)
     open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(meta, indent=1, ensure_ascii=False))
+    write_api_data(os.path.join(out_dir, "api"))
+
+
+def write_api_data(out_dir):
+    """Precompute chart sizes in the dressgen.api format, plus meta.json and the English table (strings_en.json)."""
+    import os
+    from . import api
+    os.makedirs(out_dir, exist_ok=True)
+    for did in DZ.DESIGNS:
+        for h in API_HEIGHTS:
+            d = api.draft(dict(design=did, size=h))
+            open(os.path.join(out_dir, f"{did}_{h}.json"), "w").write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+    m = api.meta()
+    m["precomputed"] = API_HEIGHTS
+    m["engine_files"] = ENGINE_FILES
+    open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(m, indent=1, ensure_ascii=False))
+    open(os.path.join(out_dir, "strings_en.json"), "w").write(json.dumps(api.strings_en(), indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

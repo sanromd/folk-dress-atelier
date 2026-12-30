@@ -1,17 +1,21 @@
-"""Body measurements for the three graded sizes (all values in cm).
+"""Body measurements: every row of the size charts, the three graded sizes of the example designs, and custom
+measurements (all values in cm).
 
-Source (verified, read 2026-12-29): Ottobre design size charts
+Source (verified, read 29 and 30 Dec 2026): Ottobre design size charts
 - pre-schoolers chart, heights 92-122 cm: https://www.ottobredesign.com/wp/wp-content/uploads/fill-in_size-chart_pre-schoolers_EN.pdf
 - girls chart, heights 128-170 cm: https://www.ottobredesign.com/pages/girls-128-170cm
 
 Columns taken directly from the charts: height, chest, waist, hip, back waist length,
 arm length, outside leg length, shoulder length.
 Derived columns (inferred, not in the charts, check on the child): neck, upper arm,
-head circumference, wrist. Formulas are in `derived()`.
+head circumference, wrist. Formulas are in the Size properties.
 
+SIZES holds the three graded sizes of the example booklets (110, 122, 152); chart_size() gives any chart row.
 US "T" labels are approximate retail labels. The example designs use 110 cm as the base size for fit.
 """
 from dataclasses import dataclass, field, asdict
+
+from .strings import T
 
 
 @dataclass(frozen=True)
@@ -58,11 +62,39 @@ class Size:
         return d
 
 
-SIZES = {
-    "110": Size("110", "5T (4T-5T)", 110, 60, 56, 64, 26.5, 38, 66, 9.2),
-    "122": Size("122", "7T", 122, 64, 58, 68, 29.5, 42, 74, 10.0),
-    "152": Size("152", "12 (girls)", 152, 76, 66, 82, 37.0, 52, 93.5, 12.0),
+# Every row of both Ottobre charts (verified: girls chart read 29 and 30 Dec 2026; pre-schoolers chart read
+# 30 Dec 2026, and its rows 110 and 122 match the values used since 29 Dec 2026).
+# height: (chest, waist, hip, back waist, arm, outside leg, shoulder)
+CHART_ROWS = {
+    92: (54, 53, 58, 22.5, 32, 54, 8.0),
+    98: (56, 54, 60, 24.0, 34, 58, 8.4),
+    104: (58, 55, 62, 25.0, 36, 62, 8.8),
+    110: (60, 56, 64, 26.5, 38, 66, 9.2),
+    116: (62, 57, 66, 28.0, 40, 70, 9.6),
+    122: (64, 58, 68, 29.5, 42, 74, 10.0),
+    128: (66, 59, 70, 31.0, 44, 78, 10.4),
+    134: (68, 61, 72, 32.5, 46, 82, 10.8),
+    140: (71, 63, 75, 34.0, 48, 86, 11.2),
+    146: (73, 64, 79, 35.5, 50, 90, 11.6),
+    152: (76, 66, 82, 37.0, 52, 93.5, 12.0),
+    158: (79, 68, 85, 38.5, 54.5, 97, 12.4),
+    164: (82, 70, 88, 40.0, 57, 100.5, 12.8),
+    170: (85, 72, 91, 41.5, 59.5, 104.5, 13.2),
 }
+CHART_SOURCE = {92: "pre-schoolers", 98: "pre-schoolers", 104: "pre-schoolers", 110: "pre-schoolers",
+                116: "pre-schoolers", 122: "pre-schoolers"}   # 128 to 170: girls
+US_LABELS = {"110": "5T (4T-5T)", "122": "7T", "152": "12 (girls)"}
+
+
+def chart_size(height, extra=None) -> "Size":
+    """Size from one row of the chart (height in cm, a key of CHART_ROWS)."""
+    h = int(float(height))
+    if h not in CHART_ROWS or float(height) != h:
+        raise KeyError(f"no chart row for height {height}")
+    return Size(str(h), US_LABELS.get(str(h), f"{h} cm"), float(h), *map(float, CHART_ROWS[h]), extra=dict(extra or {}))
+
+
+SIZES = {s: chart_size(s) for s in ("110", "122", "152")}
 
 BASE = "110"
 ORDER = ["110", "122", "152"]
@@ -112,15 +144,15 @@ def check(sz: Size):
     for k, (lo, hi) in RANGES.items():
         v = d.get(k)
         if v and not (lo <= float(v) <= hi):
-            w.append(f"{k} = {v} cm is outside {lo}-{hi} cm: check the measurement.")
+            w.append(T("warn.range", key=k, v=float(v), lo=lo, hi=hi))
     if sz.waist > sz.chest + 2:
-        w.append("Waist is larger than chest: check both. The bodice blocks assume waist <= chest.")
+        w.append(T("warn.waist_chest"))
     if sz.hip < sz.waist:
-        w.append("Hip is smaller than waist: check both.")
+        w.append(T("warn.hip_waist"))
     ref = 26.5 / 110.0
     if abs(sz.back_waist / sz.height - ref) > 0.06:
-        w.append("Back waist length is unusual for this height: measure again from C7 to the waist.")
+        w.append(T("warn.back_waist"))
     for k in ("neck", "upper_arm", "wrist", "head"):
         if not sz.measured(k):
-            w.append(f"{k} is estimated from the {'height' if k == 'head' else 'chest'} ({getattr(sz, k):.1f} cm): measure it for a better fit.")
+            w.append(T("warn.estimated", key=k, v=getattr(sz, k), **{"from": T("word.height" if k == "head" else "word.chest")}))
     return w

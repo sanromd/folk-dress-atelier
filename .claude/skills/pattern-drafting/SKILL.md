@@ -9,10 +9,13 @@ Read the design brief first (`designs/<slug>/brief.md`, see the design-brief ski
 
 ## Model
 - Units: cm. x right, y down. Bodice halves: centre line at x = 0, neck-point level at y = 0.
-- `dressgen/sizes.py`: body measurements per size (Ottobre charts, verified) plus derived neck/upper arm/wrist/head (inferred). Add a size by adding a `Size` row and its code to `ORDER`.
+- `dressgen/sizes.py`: every row of the Ottobre charts (`CHART_ROWS`, verified; `chart_size(height)`) plus derived neck/upper arm/wrist/head (inferred). `SIZES` and `ORDER` are the three graded sizes of the booklets.
 - `dressgen/blocks.py`: `bodice(sz, front, ease_chest, ease_waist, scye_extra, neck_widen, neck_lower)`, `sleeve(sz, armhole_total, ease)` (solves the cap width so cap = armhole + ease), `skirt_length(sz, kind)`.
 - `dressgen/geom.py`: `Piece` = ordered `Edge`s; each edge has its own seam allowance (`sa`), `fold`, `notches`. `cut_outline()` offsets edges and mitres corners.
-- `dressgen/garments.py`: garment generators returning `Piece` lists.
+- `dressgen/garments.py`: garment generators returning `Piece` lists. Ease values are in `EASE`.
+- `dressgen/strings.py`: text codes. Every name, note, label, check, and warning is `T("code", **values)`, a `str` with the English text that also carries the code for apps. Add the English template to `EN` for each new code.
+- `Piece(cut=Cut(n, mirror, fold, bias, lining, interfacing))`: structured cut record; its text comes from the record unless `text=T(...)` is given. Set `garment=` on each piece so `dressgen/sewing.py` finds its joins, notch pairs, and seam types.
+- `dressgen/api.py`: JSON entry point (docs/api.md). `tests/test_golden.py` must stay green: patterns of D1 to D4 may not drift from `tests/golden/` without the owner's approval.
 
 ## Adding a garment
 1. Build the sewing-line outline as edges in order around the piece (closed loop). Start and end points must meet.

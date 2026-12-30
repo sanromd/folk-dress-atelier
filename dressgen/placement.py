@@ -22,6 +22,7 @@ from . import charts as C
 from . import compositions as K
 from . import embroidery as E
 from .geom import polylen
+from .strings import T
 
 MARGIN = 1.2   # cm between motif and seam line (seam allowance is outside the seam line)
 
@@ -36,11 +37,11 @@ class Placement:
     geom: object          # shapely geometry in piece cm coordinates (outline of the work)
     scale: float = 1.0    # enlargement of the 1:1 (size 110) transfer
     mirror: bool = False
-    repeat: str = ""
-    anchor: str = ""      # how to measure the position, in words
+    repeat: object = ""   # Txt
+    anchor: object = ""   # Txt: how to measure the position
     dims: List[Tuple[Tuple[float, float], Tuple[float, float], str]] = field(default_factory=list)
     fits: bool = True
-    note: str = ""
+    note: object = ""     # Txt
 
 
 def _motif_shape(m: E.Motif) -> Polygon:
@@ -126,15 +127,15 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         h = len(band_h["grid"]) * 2.54 / 14
         g = box(0.0, top, x_arm - 2.0, top + h)
         out.append(Placement(did, size, "D1-A-1", "poblana_band", "band", g, 1.0, True,
-                             repeat=f"{2 * (x_arm - 2.0):.1f} cm across the front (fold to fold, mirrored); 2.2 cm per repeat",
-                             anchor=f"top edge {top - cn_y:.1f} cm below the CF neck seam point; ends 2.0 cm before the armhole seams",
+                             repeat=T("place.poblana_front_repeat", l=2 * (x_arm - 2.0)),
+                             anchor=T("place.poblana_front_anchor", d=top - cn_y),
                              dims=[((0, cn_y), (0, top), f"{top - cn_y:.1f}"), ((x_arm - 2.0, top + h / 2), (x_arm, top + h / 2), "2.0")]))
         b = P["D1-A-4"]
         bx0, by0, bx1, by1 = b.bounds()
         bw = (by1 - by0 - 2.0) / 2.0
         g = box(bx0 + 1.0, by0 + 1.0 + (bw - h) / 2, bx1 - 1.0, by0 + 1.0 + (bw + h) / 2)
-        out.append(Placement(did, size, "D1-A-4", "poblana_band", "band", g, 1.0, repeat="full band length, centred on the outer half",
-                             anchor=f"centred on the outer half of the band ({bw:.1f} cm finished)"))
+        out.append(Placement(did, size, "D1-A-4", "poblana_band", "band", g, 1.0, repeat=T("place.poblana_band_repeat"),
+                             anchor=T("place.poblana_band_anchor", w=bw)))
         # curved band over the skirt join: the garland follows the arc
         e = P["D1-E"]
         r0 = math.hypot(*e.edge("inner").pts[0])
@@ -143,27 +144,27 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         from shapely.geometry import Point
         ring = Point(0, 0).buffer(r1 - 0.6, 256).difference(Point(0, 0).buffer(r0 + 0.6, 256)).intersection(box(0, 0, r1, r1))
         out.append(Placement(did, size, "D1-E", "d1_skirt_band", "arc_band", ring, 1.0,
-                             repeat=f"garland repeat 12 cm along the curve; {circ / 4:.1f} cm per quarter ({circ / 4 / 12:.1f} repeats)",
-                             anchor="centred between the two fold lines; follow the curve (use the curved transfer for this size)"))
+                             repeat=T("place.d1_band_repeat", l=circ / 4, n=circ / 4 / 12),
+                             anchor=T("place.d1_band_anchor")))
     if did == "D2":
         s_ = P["D2-A-3"]
         top_cap = min(y for e in s_.edges for x, y in e.pts)
         out.append(motif_on("D2-A-3", "d2_sleeve_spray", K.d2_sleeve_spray(), top_cap + 4.0, 0.0, ratio,
-                            "on the sleeve centre (grain) line; top 4.0 cm below the top of the cap", note="mirror for the second sleeve"))
+                            T("place.d2_sleeve_anchor"), note=T("place.mirror_second_sleeve")))
         g1 = P["D2-G-1"]
         cn_y = g1.edge("cf").pts[-1][1]
         mid_y = cn_y + 8.0
         xp = _x_at(g1, "princess", mid_y) or 8.0
         out.append(motif_on("D2-G-1", "d2_gorset_spray", K.d2_gorset_spray(), cn_y + 2.0, xp / 2, ratio,
-                            "centred between CF and the princess seam; top 2.0 cm below the CF neck point", mirror=True))
+                            T("place.d2_gorset_anchor"), mirror=True))
         sk = P["D2-B-1"]
         x0, y0, x1, y1 = sk.bounds()
         hem_y = y1 - 4.0          # finished hem line (4 cm hem allowance)
         bh = len(C.guarda_pampa(6)["grid"]) * 2.54 / 14
         g = box(x0 + 1.5, hem_y - 4.7 - bh, x1 - 1.5, hem_y - 4.7)
         out.append(Placement(did, size, "D2-B-1", "guarda_pampa", "band", g, 1.0,
-                             repeat="full panel width; 3.6 cm per repeat; match the repeat across the side seams",
-                             anchor=f"lower edge of the band 4.7 cm above the finished hem; band {bh:.1f} cm high"))
+                             repeat=T("place.guarda_repeat"),
+                             anchor=T("place.guarda_anchor", h=bh)))
     if did == "D3":
         h = P["D3-H-1"]
         neck = [l for k, l in h.lines if k == "place"][0]
@@ -177,14 +178,13 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         s = _fit_scale(shp, reg, (0.0, ndf + 1.5), 1.3 * ratio)
         g = _place(shp, (0.0, ndf + 1.5), s).intersection(box(0, -100, 100, 100))
         out.append(Placement(did, size, "D3-H-1", "d3_huipil_field", "motif", g, round(s, 2), anchor=
-                             f"front: centred on the CF fold, top 1.5 cm below the neck opening; the same field on the back, "
-                             f"top 1.5 cm below the back neck opening", fits=True,
-                             note="half of the field is on this half pattern; the transfer is the full field"))
+                             T("place.huipil_front_anchor"), fits=True,
+                             note=T("place.huipil_half_note")))
         reg_b = _seam_poly(h).union(scale(_seam_poly(h), -1, 1, origin=(0, 0))).buffer(-MARGIN).intersection(box(-60, -Lf, 60, -ndb - 0.3))
         gb = rotate(_place(shp, (0.0, ndb + 1.5), s), 180, origin=(0, 0))
         fits_b = reg_b.contains(gb)
         gb = gb.intersection(box(0, -100, 100, 100))
-        out.append(Placement(did, size, "D3-H-1", "d3_huipil_field", "motif", gb, round(s, 2), anchor="back field (rotated 180° on the pattern)",
+        out.append(Placement(did, size, "D3-H-1", "d3_huipil_field", "motif", gb, round(s, 2), anchor=T("place.huipil_back_anchor"),
                              fits=fits_b))
         b = P["D3-B-1"]
         bx0, by0, bx1, by1 = b.bounds()
@@ -193,14 +193,14 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         bh = band.bounds[3] - band.bounds[1]
         g = box(bx0, hem - 3.0 - bh, bx1, hem - 3.0)
         out.append(Placement(did, size, "D3-B-1", "d3_skirt_band", "band", g.intersection(_seam_poly(b)), 1.0,
-                             repeat="worked across the joined gores as one continuous band; 34 cm per repeat",
-                             anchor=f"lower edge 3.0 cm above the holán seam; band {bh:.1f} cm high"))
+                             repeat=T("place.d3_band_repeat"),
+                             anchor=T("place.d3_band_anchor", h=bh)))
         r = P["D3-R"]
         rx0, ry0, rx1, ry1 = r.bounds()
         eh = _motif_shape(K.d3_holan_edge()).bounds
         g = box(rx0 + 1, ry1 - (eh[3] - eh[1]) - 0.2, rx1 - 1, ry1 - 0.2)
-        out.append(Placement(did, size, "D3-R", "d3_holan_edge", "edge", g, 1.0, repeat="24 cm per repeat along the whole lower edge",
-                             anchor="scallops on the lower edge (cut along the buttonhole-stitched scallops after stitching)"))
+        out.append(Placement(did, size, "D3-R", "d3_holan_edge", "edge", g, 1.0, repeat=T("place.holan_repeat"),
+                             anchor=T("place.holan_anchor")))
     if did == "D4":
         # The centre-front panel holds the Kraków trim (sawtooth ribbon, covered buttons,
         # couched cord: 3.2 cm from CF). At 110 only 2.7 cm remain before the princess
@@ -214,8 +214,7 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         xr = _x_at(g2, "side", mid) or bx1
         top = y_ua - 1.0
         out.append(motif_on("D4-G-2", "d4_gorset_spray", K.d4_gorset_spray(), top, (xl + xr) / 2, ratio,
-                            f"side-front panel: centred between the princess and side seams, top 1.0 cm above the "
-                            f"underarm point", mirror=True))
+                            T("place.d4_gorset_anchor"), mirror=True))
         q = P["D4-B-1"]
         R_out = max(math.hypot(x, y) for x, y in q.edge("hem").pts)
         r_flag_bottom = R_out - 6.0
@@ -227,8 +226,8 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
             fl = rotate(fl, math.degrees(a) - 90, origin=(0, 0))
             polys.append(translate(fl, r_flag_bottom * math.cos(a), r_flag_bottom * math.sin(a)))
         out.append(Placement(did, size, "D4-B-1", "cutwork_flags", "flags", unary_union(polys), 1.0,
-                             repeat=f"{n_q} flags per quarter, {4 * n_q} in all; colours in order emerald, rosa, cobalt, orange",
-                             anchor="lower point of each flag 6.0 cm above the finished hem; flags hang square to the hem; cord line 0.5 cm above the flag tops"))
+                             repeat=T("place.flags_repeat", n=n_q, total=4 * n_q),
+                             anchor=T("place.flags_anchor")))
     return out
 
 

@@ -10,8 +10,9 @@ It was extracted from [multicultural-dress-designs](https://github.com/sanromd/m
 |---|---|
 | `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are defined in `designs.py`, `compositions.py` and `text.py`. |
 | `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
+| `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, and assembly steps, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
 | `webapp/` | Static web app: chart sizes or own measurements (Pyodide), fit checks, 1:1 SVG downloads, projector mode with four-corner calibration. `webapp/data/` holds the precomputed example sizes. See `webapp/README.md`. |
-| `tests/` | Seam-matching, fit and safety tests (pytest) and the projector geometry test (Node). |
+| `tests/` | Seam-matching, fit and safety tests (pytest), the golden-file regression against `tests/golden/` (patterns frozen before engine work E1), and the projector geometry test (Node). |
 | `.claude/skills/` | `design-brief`, `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
 | `.claude/agents/` | `costume-researcher`, `pattern-drafter`, `embroidery-designer`, `render-artist`, `design-critic`. |
 | `templates/brief.md` | Design brief template: the client's own input for one design (see below). |

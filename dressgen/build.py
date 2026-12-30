@@ -90,7 +90,7 @@ def build_layouts(did, s="110"):
     embroidered = {pl.piece for pl in placements(did, s, ps)}
     res = {}
     d = out_dir(did, "patterns", s)
-    for fab, v in LY.yardage(ps, embroidered, sz.waist, sz.height, DZ.DESIGNS[did]["fabrics"]).items():
+    for fab, v in LY.yardage(ps, embroidered, DZ.DESIGNS[did]["fabrics"]).items():
         width, length, placed = v["width_cm"], v["length_cm"], v.pop("placed")
         res[fab] = v
         svgw, svgh = width * 4, length * 4
