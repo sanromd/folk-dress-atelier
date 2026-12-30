@@ -215,7 +215,7 @@ def gorset(sz: Size, code: str, fabric="cotton velvet", tabs=True) -> List[Piece
     free cords — EN 14682 caution for children under 7)."""
     out: List[Piece] = []
     for front in (True, False):
-        # Ease 7 cm over the blouse (5 cm in draft 1 was tight over gathered lawn).
+        # Ease 7 cm over the blouse, so the gorset closes over gathered lawn.
         # Narrow straps: the shoulder ends ~2.5 cm inside the blouse shoulder point so the
         # puff sleeve shows (Kraków/Łowicz gorsets are cut in at the armhole).
         strap = max(sz.shoulder - 1.8 - 2.2, 4.0)
@@ -303,7 +303,7 @@ def huipil(sz: Size, code: str, fabric="cotton velvet (garnet)") -> List[Piece]:
     W = (sz.chest + EASE["huipil_chest"]) / 2.0  # half girth + ease (boxy, drop shoulder)
     Lf = sz.back_waist + 1.0                    # finished length from shoulder fold (to the waist)
     # Square neck. The huipil goes on over the head, so the finished opening must be at
-    # least head girth + 5 cm (draft 1 gave 50.2 cm for a 51 cm head: it did not fit).
+    # least head girth + 5 cm.
     neck_df, neck_db = 8.0 + (sz.height - 110) * 0.03, 3.0
     neck_w = max(sz.neck / 2.0 + 4.4, (sz.head + 5.0) / 2.0 - (neck_df + neck_db))
     arm_open = sz.chest / 5.0 + 4.0              # shoulder fold to underarm (drop shoulder ~2.5 cm)
@@ -396,7 +396,7 @@ def circle_skirt_quarters(sz: Size, code: str, length: float, fabric, bands=None
         ], cut=Cut(4, text=T("cut.quarters")), fabric=fab, garment="circle_skirt",
             grain=((2.0, r0 + 1.0), (2.0, r1 - 2.0)))
         # Straight grain along the CF/CB edge: the quarters nest two across 140-150 cm
-        # fabric. Draft 1 put the grain on the 45° line, which needs about twice the fabric.
+        # fabric. Grain on the 45° line would need about twice the fabric.
         pc.note = T("note.circle_quarter", r0=r0, r1=r1)
         # match points: mid-arc on curved edges; placket stop on both straight edges (used at CB only)
         for e in pc.edges:
@@ -503,7 +503,7 @@ def sash(code: str, name: str, length: float, width: float, fabric, note="") -> 
 def ring_band(sz: Size, code: str, r_mid: float, width: float, fabric, name=None,
               turn=1.0) -> Piece:
     """A curved band that lies flat over a circle-skirt join: one quarter of an annulus.
-    A straight tape cannot follow a circle (draft 1 error): the inner and outer edges of a
+    A straight tape cannot follow a circle: the inner and outer edges of a
     5 cm band at r = 34 cm differ by 15 %. `turn` = allowance turned under on both edges."""
     r0, r1 = r_mid - width / 2.0, r_mid + width / 2.0
     inner = arc(0, 0, r0, 0, math.pi / 2, 40)

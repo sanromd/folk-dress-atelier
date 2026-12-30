@@ -1,6 +1,6 @@
 """Stitch-level embroidery art: renders a Motif as individual stitches on a fabric ground.
 
-Draft 1 drew each colour area as a flat shape with a hatch overlay. This module draws
+This module draws
 what a hand embroiderer would actually make, so the picture can be used to judge the
 work and to brief the embroiderer:
 

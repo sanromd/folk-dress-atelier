@@ -1,8 +1,6 @@
 """Embroidery placement on the pattern pieces.
 
-Draft 1 gave motif sizes but no positions, and two motifs did not fit their piece
-(the D3 huipil field was taller than the space between neck and hem). This module
-places every motif on its piece for each size, checks that it fits inside the seam
+This module places every motif on its piece for each size, checks that it fits inside the seam
 line with a margin, and works out the enlargement for 122 and 152.
 
 Coordinates: piece coordinates in cm (x right, y down, seam line = Piece edges).

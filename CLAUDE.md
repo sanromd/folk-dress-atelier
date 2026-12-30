@@ -1,6 +1,7 @@
 # Project rules — folk-dress-atelier
 
 - Read NOTES.md first (handoff state), then docs/decisions.md.
+- Keep only current, correct values and decisions in files, docs, comments, golden data, and PR descriptions. Remove a superseded value, a fixed fault, or an old decision when it changes; do not log history or keep a journal. Git history keeps the past.
 - This repository is a toolkit: the dressgen engine, the web app, skills and agents. Keep the outputs of a real design in that design's own repository, not here.
 - Units: cm in pattern code, mm in embroidery and SVG output, metres in Blender. SI only. A4 paper.
 - Every paragraph in markdown is one line (no hard wrap).

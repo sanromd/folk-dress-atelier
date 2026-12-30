@@ -48,4 +48,4 @@ Each edge gets a preferred seam type from its garment and edge name (`dressgen/s
 
 ## Regression
 
-`tests/test_golden.py` compares every draft with the golden files in `tests/golden/` (D1 to D4 at 110, 122, and 152 cm and custom drafts at 104, 116, 128, and 140 cm, frozen at commit 937d298): Hausdorff distance at most 1 mm for sewing and cutting outlines, edge lengths within 0.5 mm, notches within 1 mm, grain within 0.5°, and identical cut records, fold flags, seam allowances, and English texts.
+`tests/test_golden.py` compares every draft with the golden files in `tests/golden/` (D1 to D4 at 110, 122, and 152 cm and custom drafts at 104, 116, 128, and 140 cm): Hausdorff distance at most 1 mm for sewing and cutting outlines, edge lengths within 0.5 mm, notches within 1 mm, grain within 0.5°, and identical cut records, fold flags, seam allowances, and English texts.

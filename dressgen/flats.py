@@ -1,6 +1,6 @@
-"""Technical flats, second pass.
+"""Technical flats.
 
-Draft 1 flats were coloured blocks with balloon sleeves. These flats are built from the
+The flats are built from the
 size-110 pattern pieces themselves (bodice, gorset panels, huipil, skirt lengths), so the
 proportions are the garment's own, and are drawn the way a technical designer draws them:
 
