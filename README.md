@@ -1,6 +1,6 @@
 # folk-dress-atelier
 
-A toolkit to design children's festival dresses that combine folk-dress traditions, and to hand them to a seamstress: a parametric pattern engine (`dressgen`), folk embroidery charting, seamstress booklets, a web app with projector mode, and Claude Code skills and agents that run the whole workflow.
+A toolkit to design children's festival dresses that combine folk-dress traditions, and to hand them to a seamstress: a parametric pattern engine (`dressgen`), folk embroidery charting, seamstress booklets, the JSON API that the atelier-studio web app uses, and Claude Code skills and agents that run the whole workflow.
 
 It was extracted from [multicultural-dress-designs](https://github.com/sanromd/multicultural-dress-designs), where it built four dresses that combine Polish, Mexican and Argentine dress. Those four designs stay in the engine as worked examples (D1 to D4).
 
@@ -11,7 +11,7 @@ It was extracted from [multicultural-dress-designs](https://github.com/sanromd/m
 | `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are defined in `designs.py`, `compositions.py` and `text.py`. |
 | `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
 | `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, and assembly steps, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
-| `webapp/` | Static web app: chart sizes or own measurements (Pyodide), fit checks, 1:1 SVG downloads, projector mode with four-corner calibration. `webapp/data/` holds the precomputed example sizes. See `webapp/README.md`. |
+| `data/api/` | Precomputed drafts of D1 to D4 at chart heights 104 to 152 cm in the `dressgen.api` format, with `meta.json` and the English text table. The web app, [atelier-studio](https://github.com/sanromd/atelier-studio), copies this folder. See `docs/api.md`. |
 | `tests/` | Seam-matching, fit and safety tests (pytest), the golden-file regression against the approved patterns in `tests/golden/`, and the projector geometry test (Node). |
 | `.claude/skills/` | `design-brief`, `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
 | `.claude/agents/` | `costume-researcher`, `pattern-drafter`, `embroidery-designer`, `render-artist`, `design-critic`. |
@@ -32,7 +32,7 @@ python -m dressgen.textures         # render textures
 python -m dressgen.flats            # technical flats
 python -m dressgen.prompts          # illustration prompts (designs/<slug>/render_prompts.md)
 python -m dressgen.booklet          # seamstress booklets (illustrations are optional)
-python -m dressgen.web              # web-app data
+python -m dressgen.web              # data/api/ for atelier-studio
 python -m pytest -q tests           # tests
 ```
 
@@ -45,7 +45,7 @@ python blender/scene.py D1          # renders to designs/<slug>/renders/blender/
 python -m dressgen.printclean D1    # remove debris and voids from the STL
 ```
 
-Or `make all`. Patterns for one child's own measurements: `python -m dressgen.custom D3 --height 116 --chest 62 ... --out out/child_d3`. The web app: serve the repository root (`python -m http.server 8000`) and open `http://localhost:8000/webapp/`.
+Or `make all`. Patterns for one child's own measurements: `python -m dressgen.custom D3 --height 116 --chest 62 ... --out out/child_d3`. The web app with print and projector output is atelier-studio, which uses this repository as its `engine/` submodule.
 
 ## Your own input: the design brief
 
@@ -69,7 +69,7 @@ git submodule add https://github.com/sanromd/folk-dress-atelier atelier
 DRESSGEN_PROJECT=$PWD PYTHONPATH=atelier python -m dressgen.build D1   # writes ./designs/<slug>/
 ```
 
-`DRESSGEN_PROJECT` names the folder that holds `designs/<slug>/`; without it, outputs go to the atelier's own `designs/`. The Blender scripts read the same variable. The web app takes `?designs=<path>` for the folder of built designs, for example `atelier/webapp/?designs=../../designs/` when the design repository root is served. Claude Code loads skills and agents only from the project's own `.claude/`, so link them, for example `ln -s ../atelier/.claude/skills .claude/skills` (same for agents).
+`DRESSGEN_PROJECT` names the folder that holds `designs/<slug>/`; without it, outputs go to the atelier's own `designs/`. The Blender scripts read the same variable. Claude Code loads skills and agents only from the project's own `.claude/`, so link them, for example `ln -s ../atelier/.claude/skills .claude/skills` (same for agents).
 
 ## Use with Claude Code
 
@@ -79,8 +79,8 @@ Open this repository (or a design repository that contains it) in Claude Code. T
 
 This repository has two licences.
 
-- **MIT** (`LICENSE`) covers the code: `dressgen/`, `blender/`, `webapp/` (except `webapp/data/`), `tests/`, the `Makefile`, `requirements.txt` and `environment.yml`.
-- **CC BY 4.0** (`LICENSE-CC-BY-4.0.txt`) covers the patterns, embroidery charts, transfers and documents: everything in `docs/`, the skills and agents in `.claude/`, this README and the other markdown files, the pattern data in `webapp/data/`, and the patterns, charts, transfers, flats and booklets that the engine generates for the example designs D1 to D4. Attribute as: "folk-dress-atelier by Damian San Roman Alerigi, CC BY 4.0", with a link to this repository.
+- **MIT** (`LICENSE`) covers the code: `dressgen/`, `blender/`, `tests/`, the `Makefile`, `requirements.txt` and `environment.yml`.
+- **CC BY 4.0** (`LICENSE-CC-BY-4.0.txt`) covers the patterns, embroidery charts, transfers and documents: everything in `docs/`, the skills and agents in `.claude/`, this README and the other markdown files, the pattern data in `data/`, and the patterns, charts, transfers, flats and booklets that the engine generates for the example designs D1 to D4. Attribute as: "folk-dress-atelier by Damian San Roman Alerigi, CC BY 4.0", with a link to this repository.
 
 Notes on these licences (not legal advice):
 

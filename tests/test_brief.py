@@ -40,7 +40,22 @@ def test_new_and_check_flag_safety(tmp_path):
     out = r.stdout
     assert "ribbon 60 cm" in out and "EN 14682" in out and "small hard parts" in out
     assert "file brief/rose_band.png not found" in out       # template example file is missing
+    assert "file brief/inspiration/01-photo.jpg not found" in out
+    assert _run(["check", "dx-test", "--strict"], tmp_path).returncode == 1
     assert _run(["new", "dx-test"], tmp_path).returncode != 0  # never overwrites a brief
+
+
+def test_strict_check_passes_a_complete_brief(tmp_path):
+    d = tmp_path / "designs" / "dx-ok"
+    (d / "brief" / "inspiration").mkdir(parents=True)
+    (d / "brief" / "inspiration" / "01-photo.jpg").write_bytes(b"jpg")
+    (d / "brief.md").write_text(
+        "# Design brief: ok\n\n## Freedom\n- [client] level: open\n\n## Wearer\n- [client] height_cm: 116\n\n"
+        "## Inspiration\n- [client] image: brief/inspiration/01-photo.jpg, photo, note: sleeves\n"
+        "- [client] note: swing\n\n## Palette\n- [client] colour: red, #a4161a, skirt\n")
+    r = _run(["check", "dx-ok", "--strict"], tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Flags: 0" in r.stdout
 
 
 def test_client_items_win_over_proposals_in_parse(tmp_path):

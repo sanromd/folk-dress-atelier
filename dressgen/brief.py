@@ -8,7 +8,7 @@ safety rules win over client items (flagged, fixed, reason written under "Flags"
 
 Commands (run from the project root; see dressgen/paths.py for DRESSGEN_PROJECT):
   python -m dressgen.brief new <slug> [--title T]   create designs/<slug>/brief.md and brief/
-  python -m dressgen.brief check <slug>             parse, list items, report flags
+  python -m dressgen.brief check <slug> [--strict]  parse, list items, report flags (--strict: exit 1 on any flag)
   python -m dressgen.brief trace <slug>             trace every motif and sketch image
   python -m dressgen.brief palette <slug> [-k 6]    sample colours from each swatch photo
 
@@ -26,7 +26,7 @@ from typing import Dict, List, Optional
 from .paths import ENGINE_ROOT, PROJECT_ROOT
 
 TEMPLATE = os.path.join(ENGINE_ROOT, "templates", "brief.md")
-SECTIONS = ["Freedom", "Wearer", "Occasion", "Traditions", "Palette", "Garments", "Motifs", "Sketches",
+SECTIONS = ["Freedom", "Wearer", "Occasion", "Traditions", "Inspiration", "Palette", "Garments", "Motifs", "Sketches",
             "Placements", "Must keep", "Must avoid", "Fabrics and fibres", "Flags", "Open questions", "Change log"]
 FREEDOM = ("strict", "guided", "open")
 TAG_RE = re.compile(r"^-\s*\[(?P<tag>[^\]]+)\]\s*(?P<body>.*)$")
@@ -167,7 +167,8 @@ def check(b: Brief) -> List[Flag]:
             flags.append(Flag("brief", where(i), "colour has no #hex code", "add a hex code, or a swatch photo to sample"))
     # attached files
     base = os.path.dirname(b.path)
-    for i in b.get("Palette", "swatch") + b.get("Motifs", "motif") + b.get("Sketches", "sketch"):
+    for i in (b.get("Inspiration", "image") + b.get("Palette", "swatch") + b.get("Motifs", "motif")
+              + b.get("Sketches", "sketch")):
         f = _file_in(i.value)
         if f and not os.path.exists(os.path.join(base, f)):
             flags.append(Flag("file", where(i), f"file {f} not found", f"put it in designs/<slug>/{f}"))
@@ -274,6 +275,7 @@ def main(argv=None):
     ap.add_argument("slug")
     ap.add_argument("--title", default="")
     ap.add_argument("-k", type=int, default=6, help="colours to sample from a swatch (palette)")
+    ap.add_argument("--strict", action="store_true", help="check: exit 1 when the brief has any flag")
     a = ap.parse_args(argv)
     if a.command == "new":
         print("wrote", new(a.slug, a.title))
@@ -286,7 +288,7 @@ def main(argv=None):
     if a.command == "check":
         flags = check(b)
         print(report(b, flags))
-        return 0
+        return 1 if a.strict and flags else 0
     if a.command == "trace":
         for f in trace_all(b):
             print("wrote", f)
