@@ -4,7 +4,7 @@
 - Keep only current, correct values and decisions in files, docs, comments, golden data, and PR descriptions. Remove a superseded value, a fixed fault, or an old decision when it changes; do not log history or keep a journal. Git history keeps the past.
 - Fix every fault that the seamstress-consultant skill, the design-critic agent, or any review finds; do not leave it as a flagged note. Ask the client only about a client item or a choice between designs.
 - Keep no lessons-learned notebook or other working notes about Claude's process in this repository.
-- This repository is a toolkit: the dressgen engine, the web app, skills and agents. Keep the outputs of a real design in that design's own repository, not here.
+- This repository is a toolkit: the dressgen engine with its JSON API, skills and agents. The web app is atelier-studio, which uses this repository as a submodule. Keep the outputs of a real design in that design's own repository, not here.
 - Units: cm in pattern code, mm in embroidery and SVG output, metres in Blender. SI only. A4 paper.
 - Every paragraph in markdown is one line (no hard wrap).
 - Label claims: verified (source read or computed), recalled, or inferred. Record sources in docs/research/references.md.

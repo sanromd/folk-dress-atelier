@@ -1,4 +1,4 @@
-"""Pattern generation for the web app (runs in the browser under Pyodide, and in CPython).
+"""Pattern generation for atelier-studio and dressgen.custom (runs in the browser under Pyodide, and in CPython).
 
 generate(design_id, measurements) -> JSON string with every pattern piece in cm (y down),
 the embroidery placements, fit and safety checks, and a fabric estimate.
@@ -109,33 +109,18 @@ ENGINE_FILES = ["__init__.py", "strings.py", "sizes.py", "geom.py", "blocks.py",
                 "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "seamstress.py", "sewing.py",
                 "api.py", "web.py"]
 
-# Chart heights precomputed in the API format (webapp/data/api/): the heights that the golden-file regression
+# Chart heights precomputed in the API format (data/api/): the heights that the golden-file regression
 # covers and the rows between them (atelier-studio plan, section 5.5).
 API_HEIGHTS = ["104", "110", "116", "122", "128", "134", "140", "146", "152"]
 
 
-def write_webapp_data(out_dir=None):
-    """Precompute the three standard sizes for the web app (instant, no Pyodide needed).
-    Writes to the atelier's webapp/data/ unless out_dir is given."""
-    import os
-    from .paths import ENGINE_ROOT  # not in ENGINE_FILES: the browser never calls this function
-    out_dir = out_dir or os.path.join(ENGINE_ROOT, "webapp", "data")
-    os.makedirs(out_dir, exist_ok=True)
-    for did in DZ.DESIGNS:
-        for s in SIZES:
-            open(os.path.join(out_dir, f"{did}_{s}.json"), "w").write(generate(did, s))
-    meta = dict(designs=[dict(id=k, title=v["title"], countries=v["countries"]) for k, v in DZ.DESIGNS.items()],
-                sizes=list(SIZES), measurements=[dict(key=k, label=l, required=r, how=h) for k, l, r, h in MEASUREMENTS],
-                standard={s: {k: getattr(SIZES[s], k) for k, _, r, _ in MEASUREMENTS if k != "skirt_length"} for s in SIZES},
-                engine_files=ENGINE_FILES)
-    open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(meta, indent=1, ensure_ascii=False))
-    write_api_data(os.path.join(out_dir, "api"))
-
-
-def write_api_data(out_dir):
-    """Precompute chart sizes in the dressgen.api format, plus meta.json and the English table (strings_en.json)."""
+def write_api_data(out_dir=None):
+    """Precompute chart sizes in the dressgen.api format, plus meta.json and the English table (strings_en.json).
+    Writes to the atelier's data/api/ unless out_dir is given. atelier-studio copies this folder."""
     import os
     from . import api
+    from .paths import ENGINE_ROOT  # not in ENGINE_FILES: the browser never calls this function
+    out_dir = out_dir or os.path.join(ENGINE_ROOT, "data", "api")
     os.makedirs(out_dir, exist_ok=True)
     for did in DZ.DESIGNS:
         for h in API_HEIGHTS:
@@ -146,10 +131,8 @@ def write_api_data(out_dir):
     m["engine_files"] = ENGINE_FILES
     open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(m, indent=1, ensure_ascii=False))
     open(os.path.join(out_dir, "strings_en.json"), "w").write(json.dumps(api.strings_en(), indent=1, ensure_ascii=False))
+    return out_dir
 
 
 if __name__ == "__main__":
-    import os
-    from .paths import ENGINE_ROOT
-    write_webapp_data()
-    print("wrote", os.path.join(ENGINE_ROOT, "webapp", "data"))
+    print("wrote", write_api_data())

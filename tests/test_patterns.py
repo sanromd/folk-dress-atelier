@@ -108,7 +108,7 @@ def test_d1_band_matches_join():
     assert abs(join - band_mid) < 0.3
 
 
-# ---------------------------------------------------------------- custom measurements and web app
+# ---------------------------------------------------------------- custom measurements and the JSON API
 def _interp(h):
     """Measurements between the chart sizes (linear in height), as a seamstress would measure them."""
     from dressgen.sizes import SIZES as S
@@ -157,12 +157,12 @@ def test_every_skirt_has_placket_and_notches():
         assert sum(len(e.notches) for e in ps[f"{did}-C"].edges) >= 10
 
 
-def test_geometry_js():
-    import shutil, subprocess, pathlib
-    node = shutil.which("node")
-    if not node:
-        import pytest
-        pytest.skip("node not installed")
-    root = pathlib.Path(__file__).resolve().parents[1]
-    r = subprocess.run([node, str(root / "tests" / "geometry_test.js")], capture_output=True, text=True)
-    assert r.returncode == 0, r.stdout + r.stderr
+def test_api_data_is_current(tmp_path):
+    """data/api/ (copied by atelier-studio) matches a fresh export: run `python -m dressgen.web` after a change."""
+    import pathlib
+    from dressgen import web
+    out = pathlib.Path(web.write_api_data(str(tmp_path)))
+    kept = pathlib.Path(__file__).resolve().parents[1] / "data" / "api"
+    assert sorted(p.name for p in out.iterdir()) == sorted(p.name for p in kept.iterdir())
+    stale = [p.name for p in out.iterdir() if p.read_bytes() != (kept / p.name).read_bytes()]
+    assert not stale, f"data/api is out of date: {stale[:5]}"

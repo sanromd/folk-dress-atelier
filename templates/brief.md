@@ -26,6 +26,11 @@ Client items win over research defaults. Safety rules win over client items: a c
 - [client] tradition: <country or region, garment or technique, e.g. Łowicz wełniak>
 <!-- The costume-researcher checks each tradition and writes its findings under "Flags" as research notes; it does not change client items. -->
 
+## Inspiration
+- [client] image: brief/inspiration/01-photo.jpg, photo, note: the square neckline and the wide sleeve band
+- [client] note: the skirt should swing when she turns
+<!-- An image is "file, kind (photo, sketch or swatch), note: the client's note". A note is free text from the client's board. Marked regions of an image go to the section of their element type (Garments, Motifs, Palette), each with "from <file> region <n>". atelier-studio writes this section when it exports a project. -->
+
 ## Palette
 - [client] colour: cochineal red, #a4161a, skirt upper part
 - [client] swatch: brief/palette.jpg

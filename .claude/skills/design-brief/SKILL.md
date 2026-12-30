@@ -11,6 +11,7 @@ One brief per design: `designs/<slug>/brief.md`, with the client's files in `des
 
 - `python -m dressgen.brief new <slug> --title "<title>"` copies `templates/brief.md` and makes the `brief/` folder. In a design repository with the atelier as a submodule, run it with `DRESSGEN_PROJECT=$PWD PYTHONPATH=atelier`.
 - If the client already wrote a markdown file, keep their words: move each item under the matching template section and tag it `[client]`. Do not reword it.
+- A brief exported from atelier-studio (a `.zip` with `brief.md`, `brief/` and `project.json`) is a complete design folder: unzip it into `designs/<slug>/`. Its "Inspiration" section lists the board's images and notes; each marked region is a line in the section of its element type, ending with "from <file> region <n>". Keep `project.json` so the client can import the project back into the app.
 
 ## Input from the chat
 
@@ -33,7 +34,7 @@ Flags never override:
 
 ## Check the brief
 
-`python -m dressgen.brief check <slug>` lists the items, the measurements and the flags it finds: missing tags, missing height, colours without a hex code, missing files, motifs without a width, and the safety rules above. Copy the flags you confirm into the "Flags" section with a status (fixed, open, asked).
+`python -m dressgen.brief check <slug>` lists the items, the measurements and the flags it finds: missing tags, missing height, colours without a hex code, missing files, motifs without a width, and the safety rules above. `--strict` exits with code 1 when there is any flag (atelier-studio's CI uses it on its exported brief). Copy the flags you confirm into the "Flags" section with a status (fixed, open, asked).
 
 ## Turn images into files
 
