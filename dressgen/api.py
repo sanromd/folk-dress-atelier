@@ -30,9 +30,10 @@ from . import sewing as SW
 from .blocks import skirt_length
 from .geom import polylen, sa_summary
 from .placement import placements
-from .seamstress import GARMENT_STEPS, SEWING
+from .seamstress import GARMENT_STEPS, SEAM_FINISH, SEWING
 from .sizes import CHART_ROWS, MEASUREMENTS, RANGES, SIZES, Size, chart_size, check, custom_size
 from .strings import T, i18next, to_json, table
+from .web import MOTIFS     # motifs with a 1:1 transfer for any size (web.transfer)
 
 API_VERSION = 1
 ENGINE_VERSION = "0.2.0"
@@ -163,7 +164,8 @@ def draft(req: dict) -> dict:
                      length_cm=v["length_cm"], buy_m=v["buy_m"], contingency=LY.CONTINGENCY, gap_cm=LY.GAP,
                      frame_cm=LY.FRAME, pieces=counts.get(f, [])) for f, v in lay.items()],
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
-                         mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None)
+                         mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None,
+                         transfer=pl.key in MOTIFS)
                     for pl in pls],
         assembly=[dict(group=g, title=T(f"sew.{g}.title"), steps=[T(f"sew.{g}.{i}") for i in range(1, len(SEWING[g]) + 1)])
                   for g in GARMENT_STEPS.get(did, [])],
@@ -186,6 +188,8 @@ def meta() -> dict:
         equipment=[dict(key=k, default=v, label=T(f"equipment.{k}")) for k, v in SW.DEFAULT_EQUIPMENT.items()],
         seam_types=[dict(key=k, needs=sorted(v[0]) if v[0] else [], min_sa_cm=v[1], fallbacks=v[2],
                          name=T(f"seam.{k}.name")) for k, v in SW.SEAM_TYPES.items()],
+        seam_finishes=[dict(garment=T(f"finish.{i}.garment"), text=T(f"finish.{i}.text"))
+                       for i in range(1, len(SEAM_FINISH) + 1)],
     ))
 
 

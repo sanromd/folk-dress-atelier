@@ -16,7 +16,7 @@ from . import compositions as K
 from . import layout as LY
 from .geom import point_at, polylen, sa_summary
 from .placement import placements
-from .sizes import SIZES, MEASUREMENTS, custom_size, check
+from .sizes import SIZES, MEASUREMENTS, chart_size, custom_size, check
 
 
 def _r(v):
@@ -28,9 +28,9 @@ def _pts(pts):
 
 
 def size_from(measurements):
-    """A standard size ("110", "122", "152") or a dict of measurements (cm)."""
+    """A chart height ("110", or any row of sizes.CHART_ROWS) or a dict of measurements (cm)."""
     if isinstance(measurements, str):
-        return SIZES[measurements]
+        return SIZES.get(measurements) or chart_size(measurements)
     m = {k: v for k, v in measurements.items() if v not in (None, "", 0)}
     return custom_size(**m)
 

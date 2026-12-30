@@ -771,6 +771,78 @@
    }
   }
  ],
+ "seam_finishes": [
+  {
+   "garment": {
+    "code": "finish.1.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.1.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.2.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.2.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.3.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.3.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.4.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.4.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.5.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.5.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.6.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.6.text",
+    "values": {}
+   }
+  },
+  {
+   "garment": {
+    "code": "finish.7.garment",
+    "values": {}
+   },
+   "text": {
+    "code": "finish.7.text",
+    "values": {}
+   }
+  }
+ ],
  "precomputed": [
   "104",
   "110",

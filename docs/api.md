@@ -5,7 +5,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 ## Calls
 
 - `api.draft(request) -> dict`, or `python -m dressgen.api < request.json`.
-- `api.meta() -> dict`, or `python -m dressgen.api --meta`: designs, measurement fields with ranges, every row of the size charts, equipment options, and seam types.
+- `api.meta() -> dict`, or `python -m dressgen.api --meta`: designs, measurement fields with ranges, every row of the size charts, equipment options, seam types, and seam finishes per garment.
 - `api.strings_en() -> dict`, or `python -m dressgen.api --strings`: the English text table as an i18next namespace (nested keys).
 - `python -m dressgen.web` also writes `webapp/data/api/`: drafts for D1 to D4 at chart heights 104 to 152 cm, `meta.json`, and `strings_en.json`.
 
@@ -36,7 +36,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `ease[]` | `garment`, `location`, `measure`, `body_cm`, `ease_cm`, `finished_cm`, and `ratio` for gathers and sleeve caps. |
 | `fabric[]` | Per fabric: `width_cm`, `width_source` (user or guess), `shrinkage_pct`, `length_cm`, `buy_m`, `contingency` (0.10), `gap_cm` (1), `frame_cm` (5, round embroidered pieces), and `pieces[]` (piece, layer, copies). |
 | `checks[]`, `warnings[]`, `flags[]` | Fit and safety checks (`ok`, `text`); measurement warnings; flags with `severity` (warning or info): seam lengths, small allowances, guessed fabric widths, estimated measurements. |
-| `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, and `note`. |
+| `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size). |
 | `assembly[]` | Construction step groups for the design: `group`, `title`, and `steps[]`. |
 | `design`, `notions` | Design data, as plain text. |
 
