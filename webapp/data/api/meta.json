@@ -388,6 +388,92 @@
     104.5,
     13.2
    ]
+  },
+  "estimates": {
+   "92": {
+    "neck": 25.0,
+    "upper_arm": 16.2,
+    "wrist": 11.3,
+    "head": 49.7
+   },
+   "98": {
+    "neck": 25.7,
+    "upper_arm": 16.8,
+    "wrist": 11.8,
+    "head": 50.2
+   },
+   "104": {
+    "neck": 26.5,
+    "upper_arm": 17.4,
+    "wrist": 12.2,
+    "head": 50.6
+   },
+   "110": {
+    "neck": 27.2,
+    "upper_arm": 18.0,
+    "wrist": 12.6,
+    "head": 51.0
+   },
+   "116": {
+    "neck": 27.9,
+    "upper_arm": 18.6,
+    "wrist": 13.0,
+    "head": 51.4
+   },
+   "122": {
+    "neck": 28.7,
+    "upper_arm": 19.2,
+    "wrist": 13.4,
+    "head": 51.8
+   },
+   "128": {
+    "neck": 29.4,
+    "upper_arm": 19.8,
+    "wrist": 13.9,
+    "head": 52.3
+   },
+   "134": {
+    "neck": 30.2,
+    "upper_arm": 20.4,
+    "wrist": 14.3,
+    "head": 52.7
+   },
+   "140": {
+    "neck": 31.3,
+    "upper_arm": 21.3,
+    "wrist": 14.9,
+    "head": 53.1
+   },
+   "146": {
+    "neck": 32.0,
+    "upper_arm": 21.9,
+    "wrist": 15.3,
+    "head": 53.5
+   },
+   "152": {
+    "neck": 33.1,
+    "upper_arm": 22.8,
+    "wrist": 16.0,
+    "head": 53.9
+   },
+   "158": {
+    "neck": 34.2,
+    "upper_arm": 23.7,
+    "wrist": 16.6,
+    "head": 54.4
+   },
+   "164": {
+    "neck": 35.3,
+    "upper_arm": 24.6,
+    "wrist": 17.2,
+    "head": 54.8
+   },
+   "170": {
+    "neck": 36.5,
+    "upper_arm": 25.5,
+    "wrist": 17.8,
+    "head": 55.2
+   }
   }
  },
  "sizes": [

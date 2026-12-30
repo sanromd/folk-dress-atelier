@@ -183,7 +183,10 @@ def meta() -> dict:
                            range=list(RANGES.get(k, ()))) for k, _, r, _ in MEASUREMENTS],
         chart=dict(source="Ottobre design size charts (pre-schoolers 92-122 cm, girls 128-170 cm)",
                    columns=["chest", "waist", "hip", "back_waist", "arm", "outside_leg", "shoulder"],
-                   rows={str(h): list(v) for h, v in CHART_ROWS.items()}),
+                   rows={str(h): list(v) for h, v in CHART_ROWS.items()},
+                   # engine estimates for the measurements that are not in the charts (inferred formulas, sizes.Size)
+                   estimates={str(h): {k: getattr(chart_size(h), k) for k in ("neck", "upper_arm", "wrist", "head")}
+                              for h in CHART_ROWS}),
         sizes=list(SIZES),
         equipment=[dict(key=k, default=v, label=T(f"equipment.{k}")) for k, v in SW.DEFAULT_EQUIPMENT.items()],
         seam_types=[dict(key=k, needs=sorted(v[0]) if v[0] else [], min_sa_cm=v[1], fallbacks=v[2],

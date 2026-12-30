@@ -5,7 +5,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 ## Calls
 
 - `api.draft(request) -> dict`, or `python -m dressgen.api < request.json`.
-- `api.meta() -> dict`, or `python -m dressgen.api --meta`: designs, measurement fields with ranges, every row of the size charts, equipment options, seam types, and seam finishes per garment.
+- `api.meta() -> dict`, or `python -m dressgen.api --meta`: designs, measurement fields with ranges, every row of the size charts with the engine's estimates of neck, upper arm, wrist, and head, equipment options, seam types, and seam finishes per garment.
 - `api.strings_en() -> dict`, or `python -m dressgen.api --strings`: the English text table as an i18next namespace (nested keys).
 - `python -m dressgen.web` also writes `webapp/data/api/`: drafts for D1 to D4 at chart heights 104 to 152 cm, `meta.json`, and `strings_en.json`.
 
