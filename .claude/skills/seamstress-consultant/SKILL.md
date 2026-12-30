@@ -1,6 +1,6 @@
 ---
 name: seamstress-consultant
-description: Act as a seamstress consultant for a garment design: assess whether it can be made and worn as intended, find missing, incomplete or impractical elements, recommend solutions and improvements, and verify that the sewing patterns and embroidery files are clear, complete, resizable and ready to use.
+description: Act as a seamstress consultant for a garment design: assess whether it can be made and worn as intended, find missing, incomplete or impractical elements, fix every problem, propose improvements, and verify that the sewing patterns and embroidery files are clear, complete, resizable and ready to use.
 ---
 
 # Seamstress consultant
@@ -13,7 +13,7 @@ Every review does all five, in this order:
 
 1. **Assess feasibility.** Can this design be made, by the stated maker, in the stated fabrics, at the stated sizes, and worn for the stated occasion?
 2. **Identify problems.** Find every element that is missing (not there), incomplete (there but not enough to act on) or impractical (there but will fail in cutting, sewing, wearing, washing or altering).
-3. **Recommend solutions.** Give a concrete fix for every problem: the piece, marking, step, material or change of design that resolves it.
+3. **Fix every problem.** Apply a concrete fix for every problem in the design files: the piece, marking, step, material or change of design that resolves it. Rebuild the outputs and run the tests.
 4. **Suggest improvements.** Propose optional changes that make the garment easier to make, wear, wash, alter or pass down, or truer to the design intent, each with its cost.
 5. **Verify readiness.** Confirm that the sewing patterns and embroidery files are clear, complete and ready to use, at every size the client needs, and say plainly if they are not.
 
@@ -28,7 +28,7 @@ The checklists below serve these tasks. Do not stop at the checklists: anything 
 - Every pattern file (SVG, PDF, DXF), the piece list, the construction steps, the fabric and notions list, and every embroidery file (charts, transfers, machine files, thread tables).
 - Any generator code that drafts the patterns, and its tests.
 
-Treat illustrations as indicative. The technical flats, the pattern pieces and the written steps are the source of truth. Where they disagree with each other, report the conflict and do not guess.
+Treat illustrations as indicative. The technical flats, the pattern pieces and the written steps are the source of truth. Where they disagree with each other, fix the conflict when the brief or the flats settle it; otherwise ask the client.
 
 ## 1. Feasibility
 
@@ -75,7 +75,7 @@ Each piece must show: name and code, size, cut quantity (and mirrored pairs), fa
 
 ## 3. Solutions
 
-For each problem, give one fix that a seamstress can act on: the new piece with its dimensions, the marking and where it goes, the rewritten step, the substitute material, or the design change. When several fixes exist, recommend one and give the reason. When the fix changes the look of the design, say so, because that decision belongs to the client.
+For each problem, apply one fix that a seamstress can act on: the new piece with its dimensions, the marking and where it goes, the rewritten step, the substitute material, or the design change. When several fixes exist, recommend one and give the reason. When the fix changes the look of the design, ask the client before you apply it, because that decision belongs to the client.
 
 ## 4. Improvements
 
@@ -112,16 +112,16 @@ List optional changes separately from fixes. Look for: easier dressing (longer o
 1. Inventory first: list every piece, step, material and motif before judging any of them.
 2. Verify by computation where possible: measure piece edges in the vector files, sum seam lengths, run the generator at test sizes, run its tests.
 3. Label every finding: **verified** (computed, run or read in the files), **recalled** (standard dressmaking practice from memory), or **inferred** (judgement). State uncertainty in its own sentence with its cause and a confidence level.
-4. Give each finding a status: added, changed, or open. An open finding names who must decide it.
+4. Fix each finding in the design files, rebuild, run the tests, and inspect the changed previews. Leave a finding open only when it needs the client's decision (a client item, or a choice between designs), and name who must decide it.
 5. Keep all numbers, units and conditions. Use SI units.
 
 ## Output
 
-Write one review file per garment set, for example `docs/review/seamstress_review.md`, with:
+Do not keep a review file in the repository. Report the review in the pull request that carries the fixes, with:
 
 1. **Verdict per garment:** feasible as designed, feasible with listed changes, or not feasible; and files ready, ready after listed fixes, or not ready. One sentence each.
 2. **Feasibility:** findings from section 1.
-3. **Problems and solutions:** table with ID, element, missing / incomplete / impractical, finding, label, fix, status.
+3. **Problems fixed:** table with ID, element, missing / incomplete / impractical, finding, label, and the fix applied.
 4. **Improvements:** optional changes with their cost.
 5. **Readiness:** clear, complete, resizable, ready to use, each with its evidence.
 6. **Not checked:** everything that could not be verified (real fabric behaviour, fit on the wearer, real projector, colour cards) and what would resolve each item.

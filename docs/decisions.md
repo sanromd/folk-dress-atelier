@@ -7,7 +7,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 - **Regional choices.** Poland: Łowicz (striped wełniak, flat shaded flowers, black gorset) and Kraków (bodice cut, sawtooth ribbons, tabs, wianek with ribbons, eyelet embroidery). Mexico: Tehuana (huipil, enagua, holán) and china poblana (two-colour skirt, bead bands, rebozo). Argentina: paisana/china (shared blouse-skirt-petticoat), guarda pampa from the Pampean poncho, randa lace of Tucumán, ceibo flower, celeste. I left out ñandutí (mainly Paraguayan) and Andean aguayo (shared with Bolivia/Peru) to keep Argentine elements clearly Argentine.
 - **Embroidery authenticity.** All embroidery is original drawing built on documented conventions: Łowicz shading in tonal bands, Tehuana cabbage roses in chain stitch on velvet, stepped-cross guarda pampa, bead-band geometry of the poblana blouse, filet-grid randa. No designer piece was copied. The randa chart is a filet simplification; real randa uses many needle-woven fills. I recommend commissioning the collar and cuff lace from El Cercado randeras.
 - **Thread numbers.** DMC numbers are recalled from the DMC range, not checked against a physical card. Confirm every colour on a DMC card before buying.
-- **Renders.** Booklet illustrations are watercolour fashion plates from an image-generation model (Higgsfield, seedream_5_5, round 1 on 2026-12-29), made from designs/<dress>/render_prompts.md after the Blender renders were found below expectation in the origin repository (multicultural-dress-designs), which keeps those illustrations and its style references. In a design, the illustrations go in designs/<slug>/renders/ and the booklet shows them when present. Image models move or invent details, so each image is checked against the flats and its mismatches are logged in render_prompts.md; the flats, patterns and embroidery files stay the construction reference. The Blender pipeline is kept for the STL figurine and writes any renders to renders/blender/.
+- **Renders.** Booklet illustrations are watercolour fashion plates from an image-generation model, made from designs/<dress>/render_prompts.md. The example illustrations and style references are in multicultural-dress-designs. In a design, the illustrations go in designs/<slug>/renders/ and the booklet shows them when present. Image models move or invent details, so each image is checked against the flats and its known mismatches are listed in render_prompts.md; the flats, patterns and embroidery files stay the construction reference. The Blender pipeline is kept for the STL figurine and writes any renders to renders/blender/.
 - **Fibres.** All main fabrics are cotton, linen or wool. Exceptions: elastic (natural rubber core), fusible web for the appliqué (polyamide/cotton blends exist), and optional sequins. Interfacing can be cotton or silk organza.
 - **Machine embroidery.** DST and PES files are provided only for the counted cross-stitch bands (guarda pampa, poblana band). The satin and chain-stitch flowers are hand-embroidery drawings; a digitiser should convert them if machine work is wanted.
 
@@ -15,7 +15,8 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 - The china poblana skirt is usually red over green (recalled from museum pieces and folkloric dance dress); the castor wool and sequins are replaced here by cotton-linen and embroidery to keep organic fibres and a child-safe surface.
 - The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real rebozo from Santa María del Río (blue-and-white ikat) could replace the striped cotton.
-- The poblana band is counted cross stitch instead of glass beads (choking hazard at 110). For 152 beads are possible.
+- The poblana band is counted cross stitch instead of glass beads (choking hazard at 110). It runs straight across the front yoke, because a counted band cannot follow a round neckline. For 152 beads are possible.
+- The ivory band over the skirt join is cut as curved quarters, because a straight tape cannot lie flat on a circle skirt. Circle-skirt quarters are cut with the grain along CF and CB.
 
 ## D2
 
@@ -25,7 +26,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 ## D3
 
-- Tehuana huipils are densely embroidered; the field here covers the front only (time and weight for a child). The back field is the same file, optional.
+- Tehuana huipils are densely embroidered front and back; the huipil has the same field on both sides, scaled to fit between neck and hem.
 - Kraków eyelet (haft dziurkowy) on the holán is drawn from memory of the technique, not from a dated museum piece. Ready-made cotton broderie anglaise is an acceptable substitute.
 - The huipil is cut with +10 cm ease and ends at the waist; Isthmus huipils vary in length and are often boxier.
 
@@ -33,6 +34,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 - The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; here embroidery replaces beads for safety.
 - The cut-work flags are an original design. Papel picado is Mexican tissue-paper cutting; wycinanki is Polish paper cutting. The joint motif is a new idea, not a historical tradition.
+- The three-nation spray sits on the side-front panels; the centre-front panel has no room for it beside the Kraków trim.
 - Decorative lacing is stitched down; the real closure is hooks and eyes (EN 14682).
 
 ## Palette and the wearer
@@ -43,5 +45,4 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 - Skirt length = 0.68 x outside leg (45 cm at 110), mid-calf, ~20 cm floor clearance. Inferred as a safe parade length.
 - Movement: D1 and D4 full circle skirts (D4 = best twirl), D2 gathered 2.2:1 wool, D3 gored skirt with 2.5:1 holán; ribbons and sash add motion.
-- Blouse ease +10 cm chest, gorset +5 cm chest / +2.5 cm waist, huipil +10 cm (boxy). Make a toile.
-- **Second pass (29 Dec 2026).** D1 bead band runs straight across the front yoke (a counted band cannot follow a round neck). D1 band over the skirt join is cut on the curve. D4 three-nation spray sits on the side-front panels (no room beside the Kraków trim at 110). D3 huipil carries the field front and back. Circle-skirt quarters are cut with the grain along CF/CB. Details and evidence in docs/review/second_pass_review.md.
+- Ease: blouse +10 cm chest, gorset +7 cm chest and +3 cm waist over the blouse, huipil +10 cm chest (boxy). The full table is `EASE` in dressgen/garments.py. Make a toile.

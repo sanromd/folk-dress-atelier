@@ -161,9 +161,8 @@ def d3_holan_edge(length=240.0) -> Motif:
 # ------------------------------------------------------------------ D4 three nations
 def d4_gorset_spray() -> Motif:
     """Three-nation spray for each gorset front: poppy + cornflower (PL), dahlia +
-    cempasúchil (MX), ceibo (AR). Narrow vine, about 32 x 112 mm: the front panel at
-    size 110 has about 4.5 cm between the trim at CF and the princess seam (draft 1
-    spray was 44 mm wide and did not fit)."""
+    cempasúchil (MX), ceibo (AR). Narrow vine, about 32 x 112 mm, so it fits the side-front
+    panel (dressgen.placement checks the fit at every size)."""
     m = Motif("D4 gorset spray — poppy, cornflower, dahlia, cempasúchil, ceibo",
               source="National and folk flowers of Poland, Mexico and Argentina")
     m.add(El("line", E.bez((0, 56), (2.5, 25), (-2.5, -5), (0.5, -50), 30), "green", "stem", width=1.0))

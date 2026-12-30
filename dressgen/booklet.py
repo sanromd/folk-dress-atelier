@@ -1,4 +1,4 @@
-"""One A4 booklet per dress for the seamstress (reportlab), second draft.
+"""One A4 booklet per dress for the seamstress (reportlab).
 
 Layout: a coloured header band with the design and section on every page, a cover with
 the illustration, a contents page with the garments and the shopping list, then
@@ -249,7 +249,7 @@ def build(did):
         c.drawRightString(W - M, H - 7.2 * mm, getattr(c, "_section", ""))
         c.setFillColor(MUTED)
         c.setFont("DV", 6.8)
-        c.drawString(M, 8 * mm, f"Seamstress booklet · second draft · 29 Dec 2026 · " + " · ".join(D["countries"]))
+        c.drawString(M, 8 * mm, "Seamstress booklet · " + " · ".join(D["countries"]))
         c.drawRightString(W - M, 8 * mm, f"{doc.page}")
         c.restoreState()
 
@@ -351,7 +351,7 @@ def build(did):
         t = Table([[f[0] for f in fb], [f[1] for f in fb]], colWidths=[90 * mm] * len(fb))
         t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
         S.append(t)
-    S.append(P("Watercolour illustrations from an image-generation model (rounds 3 and 4, 29 Dec 2026). They are indicative: they show the look and the colours, and the finished dress may differ slightly. "
+    S.append(P("Watercolour illustrations from an image-generation model. They are indicative: they show the look and the colours, and the finished dress may differ slightly. "
                "The flats, the pattern and the embroidery files are the reference for construction. Where they differ, follow the flats:", TINY))
     for line in ILLUSTRATION_DIFFS.get(did, []):
         S.append(P("• " + line, TINY))
@@ -533,7 +533,7 @@ def build(did):
         txt = [P("3D-printable figurine", H2),
                P(f"File print/{r['clean']}: {r['size_mm'][0]} × {r['size_mm'][1]} × {r['size_mm'][2]} mm, {r['volume_cm3']} cm³, "
                  f"{'watertight' if r['watertight'] else 'NOT watertight'}, {r['bodies_after']} body, {r['faces']} triangles (checked with trimesh). "
-                 f"The figurine shows the first-draft garment shapes; the wianek is left off (too thin to print at this scale).", SMALL)]
+                 f"The figurine is not rebuilt from the current patterns; the wianek is left off (too thin to print at this scale).", SMALL)]
         if os.path.exists(pp):
             t = Table([[img(pp, 50, 70), txt]], colWidths=[55 * mm, 125 * mm])
             t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
@@ -552,16 +552,16 @@ def build(did):
 DESIGN_FLAGS = {
     "D1": ["The china poblana skirt is usually red over green in folkloric dress (recalled); cotton-linen and embroidery replace castor wool and sequins to keep organic fibres and a child-safe surface.",
            "The bead band of the poblana blouse is counted cross stitch (glass beads are a choking hazard at 110). It runs straight across the front yoke, because a counted band cannot follow a round neckline.",
-           "The ivory band over the skirt join is now cut as curved quarters with a curved transfer per size; a straight tape cannot lie flat on a circle skirt.",
+           "The ivory band over the skirt join is cut as curved quarters with a curved transfer per size; a straight tape cannot lie flat on a circle skirt.",
            "The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real blue-and-white rebozo from Santa María del Río could replace the striped cotton."],
     "D2": ["The stripe sequence is original: Łowicz green ground (1930s) with Argentine celeste and ivory. Woven pasiak is ideal; a printed wool challis is the practical fallback.",
            "Łowicz gorsets are usually black velvet with flat floral embroidery or beading; the ceibo among the roses is the Argentine addition.",
            "The guarda pampa band replaces the embroidered ribbon at the Łowicz hem. A woven jacquard ribbon is an alternative."],
-    "D3": ["Tehuana huipils are densely embroidered front and back; this huipil now has the field on both sides (scaled to 90 % at 110 to fit between neck and hem).",
-           "The neck opening was enlarged in the second draft: the first draft (50 cm) did not pass over a 51 cm head.",
+    "D3": ["Tehuana huipils are densely embroidered front and back; this huipil has the field on both sides (scaled to 90 % at 110 to fit between neck and hem).",
+           "The square neck opening is at least head girth + 5 cm, so the huipil passes over the head.",
            "Kraków eyelet (haft dziurkowy) on the holán is drawn from the technique (recalled), not from a dated museum piece. Cotton broderie anglaise is an acceptable substitute."],
     "D4": ["The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; embroidery replaces beads for safety.",
-           "The three-nation spray moved to the side-front panels: at 110 the centre front has only 2.7 cm between the Kraków trim and the princess seam.",
+           "The three-nation spray sits on the side-front panels: the centre-front panel has no room for it beside the Kraków trim.",
            "The cut-work flags are an original design (papel picado × wycinanki), not a historical tradition. At 110 the border needs 32 flags.",
            "Decorative lacing is stitched down; the real closure is hooks and eyes (EN 14682)."],
 }

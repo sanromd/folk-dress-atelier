@@ -167,7 +167,7 @@ def pieces(design_id: str, sz: Size):
     d = design_id
     out = []
     if d == "D1":
-        # sleeve band 3.2 cm finished: the counted bead band is 2.5 cm high (draft 1 band was 2.0 cm)
+        # sleeve band 3.2 cm finished: the counted bead band is 2.5 cm high
         out += g.blouse(sz, "D1-A", sleeve_style="puff_short", fabric="cotton lawn, ivory", band_w=3.2)
         out += g.circle_skirt_quarters(sz, "D1-B", L, "cotton-linen", bands=[(round(L * 0.55, 1), "cotton-linen, cochineal"), (round(L * 0.45, 1), "cotton-linen, emerald")], hem=1.0)
         out.append(g.waistband(sz, "D1-C", "cotton-linen, cochineal"))

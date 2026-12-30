@@ -1,10 +1,8 @@
 """Golden-file regression (atelier-studio plan, section 8.3).
 
-tests/golden/ holds the patterns of D1 to D4 frozen from the engine at commit 937d298, before engine work E1
-(tools/freeze_golden.py), with two changes the owner approved on 30 Dec 2026: the blouse front (D1-A-1, D2-A-1,
-D4-A-1, side seam trued to the back) and the D4 collar (D4-A-6, two halves finished at CB). The JSON API must give
-the same patterns:
-- symmetric Hausdorff distance at most 1 mm between old and new sewing outlines and cutting outlines;
+tests/golden/ holds the approved patterns of D1 to D4 (tools/freeze_golden.py). The JSON API must give the same
+patterns:
+- symmetric Hausdorff distance at most 1 mm between golden and drafted sewing outlines and cutting outlines;
 - each edge (seam) length within 0.5 mm; notch positions within 1 mm; grain angle within 0.5 degrees;
 - cut text, fold flags, and seam allowances identical; English texts identical.
 """
@@ -68,14 +66,14 @@ def test_pieces_match_golden(drafts, did, s):
             assert np_["grain"] is None
         else:
             assert abs(op["grain_angle"] - np_["grain_angle"]) <= 0.5, c
-        # text: the English rendering of each code is the old text
+        # text: the English rendering of each code is the golden text
         assert api.render(np_["name"]) == op["name"], c
         assert api.render(np_["cut"]["text"]) == op["cut"], c
         assert api.render(np_["note"] or "") == op["note"], c
         assert api.render(np_["sa_summary"]) == op["sa_summary"], c
         assert [api.render(l["text"]) for l in np_["labels"]] == [l["text"] for l in op["labels"]], c
         assert np_["lines"] == [dict(style=l["style"], pts=l["pts"]) for l in op["lines"]], c
-        # cut record against the counts the old engine read from the text (layout.copies)
+        # cut record against the counts in the golden cut text
         if "see table" not in op["cut"]:
             assert np_["cut"]["n"] == _regex_count(op["cut"]), c
         assert np_["cut"]["fold"] == ("on fold" in op["cut"]), c

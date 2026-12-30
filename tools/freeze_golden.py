@@ -1,9 +1,8 @@
 """Freeze the golden reference files for the engine regression rule (atelier-studio plan, section 8.3).
 
-The files in tests/golden/ were written by this script from the engine at commit 937d298, before engine work E1.
-They are the reference that later engine versions must match (tests/test_golden.py). Do not run this script again
-unless the owner approves a change to the patterns: a fresh run hides any drift. An approved change replaces only
-the pieces it changes (owner approval 30 Dec 2026: blouse fronts D1-A-1, D2-A-1, D4-A-1 and the D4 collar D4-A-6).
+The files in tests/golden/ hold the approved patterns of D1 to D4. Every engine version must match them
+(tests/test_golden.py). Do not run this script again unless the owner approves a change to the patterns: a fresh
+run hides any drift. For an approved change, replace only the pieces that change.
 
 Run from the repository root:  python3 tools/freeze_golden.py
 """
@@ -81,7 +80,7 @@ def main():
             sz = custom_size(code=f"custom{h}", label=f"custom {h}", **m)
             json.dump(snapshot(did, sz), open(os.path.join(OUT, f"{did}_custom{h}.json"), "w"), indent=0)
             n += 1
-    json.dump(dict(engine_commit="937d298", custom=CUSTOM), open(os.path.join(OUT, "meta.json"), "w"), indent=1)
+    json.dump(dict(custom=CUSTOM), open(os.path.join(OUT, "meta.json"), "w"), indent=1)
     print(f"wrote {n} golden files to {os.path.relpath(OUT, ROOT)}")
 
 

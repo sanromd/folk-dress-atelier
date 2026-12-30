@@ -62,8 +62,7 @@ class Size:
         return d
 
 
-# Every row of both Ottobre charts (verified: girls chart read 29 and 30 Dec 2026; pre-schoolers chart read
-# 30 Dec 2026, and its rows 110 and 122 match the values used since 29 Dec 2026).
+# Every row of both Ottobre charts (verified: girls and pre-schoolers charts read 30 Dec 2026).
 # height: (chest, waist, hip, back waist, arm, outside leg, shoulder)
 CHART_ROWS = {
     92: (54, 53, 58, 22.5, 32, 54, 8.0),
