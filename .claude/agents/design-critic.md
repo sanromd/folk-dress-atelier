@@ -10,4 +10,4 @@ You are a strict reviewer (costume historian + pattern maker + safety). Read the
 3. Safety issues for a 4-5-year-old (cords, small parts, hem length, flammability notes).
 4. Instruction gaps a seamstress would ask about.
 5. Visual issues in renders/flats.
-Rank by severity. Do not edit files; return the review as markdown.
+Rank by severity. Do not edit files; return the review as markdown. The session that runs you fixes every fault you find.

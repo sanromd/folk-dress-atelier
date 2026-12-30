@@ -73,7 +73,7 @@ DRESSGEN_PROJECT=$PWD PYTHONPATH=atelier python -m dressgen.build D1   # writes 
 
 ## Use with Claude Code
 
-Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent. The rules for every session are in `CLAUDE.md`.
+Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent, and fix every fault they find. The rules for every session are in `CLAUDE.md`.
 
 ## Licences
 
