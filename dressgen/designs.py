@@ -190,16 +190,24 @@ def trim_kind(sz) -> str:
     return "button" if hard_parts_ok(sz) else "dot"
 
 
-D4_TRIM_CLEAR = 1.2       # cm from the gorset neck edge, or from the blouse collar edge over it, to the first row
+D4_TRIM_CLEAR = 1.2       # cm from the gorset neck edge, or from the blouse collar edge over it, to the first row;
+                          # and from the waist seam line, at the trim, to the last row (the presser foot clears the trim)
+
+
+def _y_at(pts, x):
+    """y of the polyline `pts` where it crosses the vertical line at `x` (the deepest crossing)."""
+    ys = [y0 + (x - x0) / (x1 - x0) * (y1 - y0) for (x0, y0), (x1, y1) in zip(pts, pts[1:])
+          if x1 != x0 and min(x0, x1) <= x <= max(x0, x1)]
+    return max(ys)
 
 
 def trim_rows(P):
     """Levels (cm, y) of the D4 trim rows on the gorset front (`P`: drafted pieces by code). The first row is 1.2 cm
     below the gorset neck edge and 1.2 cm below the edge of the blouse collar that lies over it (the blouse and the
-    gorset share body coordinates: x from CF, y down from the neck point); the last row is 1 cm above the waist."""
+    gorset share body coordinates: x from CF, y down from the neck-point level); the last row is 1.2 cm above the
+    waist seam line, measured at the trim (the waist rises from CF to the princess seam)."""
     cf = P["D4-G-1"].edge("cf").pts
-    cn, yw = cf[-1][1], cf[0][1]
-    top = cn
+    top = cf[-1][1]
     if "D4-A-6" in P:
         r = D4_TRIM_MM / 20.0
         lo, hi = D4_TRIM_FROM_CF - r, D4_TRIM_FROM_CF + r
@@ -210,8 +218,9 @@ def trim_rows(P):
                 if lo <= x <= hi:
                     top = max(top, y)
     first = top + D4_TRIM_CLEAR
+    last = _y_at(P["D4-G-1"].edge("waist").pts, D4_TRIM_FROM_CF) - D4_TRIM_CLEAR
     n = D4_TRIM_PER_SIDE
-    return [first + i * (yw - 1.0 - first) / (n - 1) for i in range(n)]
+    return [first + i * (last - first) / (n - 1) for i in range(n)]
 
 
 def d4_cord_points(xt, ys):
@@ -272,6 +281,11 @@ def _mark_trim(design_id, sz, out):
     fr = next((p for p in out if p.code == "D4-G-1"), None)
     if fr is None:
         return
+    # the trim line (inner points of the sawtooth ribbon) runs from the neck seam line to the waist seam line, as the
+    # ribbon does: its ends go into both seam allowances
+    x = 0.9
+    fr.lines = [l for l in fr.lines if not (l[0] == "place" and all(abs(px - x) < 1e-9 for px, _ in l[1]))]
+    fr.lines.insert(0, ("place", [(x, _y_at(fr.edge("neck").pts, x)), (x, _y_at(fr.edge("waist").pts, x))]))
     k = trim_kind(sz)
     for y in trim_rows({p.code: p for p in out}):
         at = (D4_TRIM_FROM_CF, y)

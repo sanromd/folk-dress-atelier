@@ -251,7 +251,7 @@ def test_d4_trim_has_no_small_hard_parts_below_122(size, height, kind):
     assert len(flat) == 10 and {s["kind"] for s in flat} == {kind}
     steps = [s for s in d["assembly"] if s["group"].startswith("d4_gorset_trim")]
     grp = "d4_gorset_trim_dots" if kind == "dot" else "d4_gorset_trim"
-    assert [s["id"] for s in steps] == [f"{grp}.{i}" for i in (1, 2, 3)]
+    assert [s["id"] for s in steps] == [f"{grp}.{i}" for i in (1, 2, 3, 4)]
     text = " ".join(api.render(s["text"]) for s in steps)
     assert ("dot" in text) == (kind == "dot") and ("button" in text) == (kind == "button")
 
@@ -276,6 +276,14 @@ def test_d4_trim_is_worked_flat_and_clears_the_collar(drafts, s):
                for x, y in [(x0 + t * (x1 - x0), ya + t * (yb - ya))] if abs(x - D4_TRIM_FROM_CF) <= r)
     neck = next(e["pts"] for e in P["D4-G-1"]["edges"] if e["name"] == "cf")[-1][1]
     assert y0 - edge >= D4_TRIM_CLEAR - 0.05 and y0 - neck >= D4_TRIM_CLEAR - 1e-3
+    # the last row clears the waist seam line at the trim by 1.2 cm (the presser foot passes the button or dot)
+    y1 = max(m["y"] for m in P["D4-G-1"]["marks"] if m["kind"] in ("dot", "button"))
+    (xa, ya), (xb, yb) = next(e["pts"] for e in P["D4-G-1"]["edges"] if e["name"] == "waist")
+    waist = ya + (D4_TRIM_FROM_CF - xa) / (xb - xa) * (yb - ya)
+    assert waist - y1 >= D4_TRIM_CLEAR - 1e-3
+    # the trim line runs from the neck seam line to the waist seam line, as the ribbon does
+    (tx0, ty0), (tx1, ty1) = next(l["pts"] for l in P["D4-G-1"]["lines"] if l["style"] == "place" and l["pts"][0][0] == 0.9)
+    assert ty0 < neck and ty1 > waist
 
 
 @pytest.mark.parametrize("did", ("D1", "D2", "D4"))
