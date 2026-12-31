@@ -310,7 +310,7 @@
   "finished_size": "finished {{l, f1}} x {{w, f1}} cm",
   "flutter": "half circle; inner edge {{span, f1}} cm from the front notch over the shoulder to the back notches",
   "gathered_panel": "gather ratio {{ratio, f1}}:1; hem {{hem, f0}} cm included",
-  "huipil": "finished width {{w, f1}} cm, length {{l, f1}} cm front and back; neck {{nw, f1}} x {{nh, f1}} cm (opening {{opening, f0}} cm)",
+  "huipil": "finished width {{w, f1}} cm, length {{l, f1}} cm front and back; neck {{nw, f1}} x {{nh, f1}} cm (opening {{opening, f1}} cm)",
   "inset_band": "finished {{l, f1}} x {{w, f1}} cm; cut 2 (outer and lining)",
   "keyhole_facing": "centre line = slit line, {{cm, f1}} cm",
   "neck_binding": "45° bias strip, finished 0.8 cm",

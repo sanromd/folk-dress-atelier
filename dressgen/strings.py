@@ -69,7 +69,7 @@ EN = {
     "note.neck_binding": "45° bias strip, finished 0.8 cm",
     "note.collar": "collar depth {{depth, f1}} cm; two halves, finished at CB",
     "note.tab_square": "square {{s, f0}} cm, no SA",
-    "note.huipil": "finished width {{w, f1}} cm, length {{l, f1}} cm front and back; neck {{nw, f1}} x {{nh, f1}} cm (opening {{opening, f0}} cm)",
+    "note.huipil": "finished width {{w, f1}} cm, length {{l, f1}} cm front and back; neck {{nw, f1}} x {{nh, f1}} cm (opening {{opening, f1}} cm)",
     "note.waistband": "finished {{l, f1}} x {{w, f1}} cm; 3 cm underlap; 1 button 15 mm",
     "note.waistband_interfacing": "baste to the half of the waistband that is sewn to the skirt",
     "note.placket": "for a {{opening, f0}} cm opening; 1 cm seams; fold in half lengthwise",
