@@ -40,6 +40,24 @@ SEWING = {
         'Sew the flowers to the band, the largest at the front.',
         'Sew the ribbons to a short tab at the back. Each free ribbon end is 35 cm or shorter. Never tie ribbons round the neck.',
     ],
+    "d1_bow": [
+        'Cut the ivory cotton ribbon, 25 mm wide: one piece 22 cm long for the loops, one 16 cm long for the tails, and one 6 cm long for the knot. Seal the cut ends with a drop of fray stop or a narrow hand-rolled hem.',
+        'Make the loops: lap the ends of the 22 cm piece 1 cm to make a ring. Flatten the ring with the lap at the centre back. Sew two rows of running stitches across the centre and pull them tight.',
+        'Fold the 16 cm piece in half and put it under the loops for the tails. Cut each tail end on the diagonal. Each tail is about 7 cm long.',
+        'Wrap the 6 cm piece round the centre as the knot. Lap its ends 1 cm at the back and slip-stitch them.',
+        'Make one ceibo and one dahlia from red and pink felted wool or stiffened cotton. Use the flower drawings on the embroidery pages. Embroider the dahlia centre in yellow.',
+        'Sew the ceibo to the knot and the dahlia beside it, on the right side of the bow. Sew through all layers 4 times at each flower.',
+        'Sew the back of the knot to a 6 cm hair clip covered in ivory cotton. Sew through the clip holes 6 times.',
+    ],
+    "d1_bow_tie": [
+        'Cut the ivory cotton ribbon, 25 mm wide: one piece 22 cm long for the loops, one 16 cm long for the tails, and one 6 cm long for the knot. Seal the cut ends with a drop of fray stop or a narrow hand-rolled hem.',
+        'Make the loops: lap the ends of the 22 cm piece 1 cm to make a ring. Flatten the ring with the lap at the centre back. Sew two rows of running stitches across the centre and pull them tight.',
+        'Fold the 16 cm piece in half and put it under the loops for the tails. Cut each tail end on the diagonal. Each tail is about 7 cm long.',
+        'Wrap the 6 cm piece round the centre as the knot. Lap its ends 1 cm at the back and slip-stitch them.',
+        'Make one ceibo and one dahlia from red and pink felted wool or stiffened cotton. Use the flower drawings on the embroidery pages. Embroider the dahlia centre in yellow.',
+        'Sew the ceibo to the knot and the dahlia beside it, on the right side of the bow. Sew through all layers 4 times at each flower.',
+        'Sew the back of the knot to an elastic hair tie covered in cotton, with no metal join. Do not use a clip: it is a small hard part at this size. Put the tie round the bun.',
+    ],
     "applique": [
         'Iron fusible web (cotton-compatible) to the back of the flag fabrics.',
         'Trace the flag template. Cut the outer shape and the cut-outs with small sharp scissors or a craft cutter.',
@@ -90,7 +108,7 @@ SEWING = {
 }
 
 # Design step groups that hold small hard parts: below sizes.HARD_PARTS_MIN_HEIGHT the second group replaces the first.
-HARD_PARTS_GROUPS = {"d4_gorset_trim": "d4_gorset_trim_dots"}
+HARD_PARTS_GROUPS = {"d4_gorset_trim": "d4_gorset_trim_dots", "d1_bow": "d1_bow_tie"}
 
 
 def group_for(grp, sz):
@@ -99,7 +117,7 @@ def group_for(grp, sz):
     return grp if hard_parts_ok(sz) else HARD_PARTS_GROUPS.get(grp, grp)
 
 STEP_TITLES = {"prep": "Before you cut", "embroidery_transfer": "Embroidery: transfer, threads, stitches",
-               "wianek": "Wianek and hair flowers", "applique": "Appliqué flags", "d1_band": "Curved band (D1)",
+               "wianek": "Wianek and hair flowers", "d1_bow": "Hair bow (D1)", "d1_bow_tie": "Hair bow (D1)", "applique": "Appliqué flags", "d1_band": "Curved band (D1)",
                "d2_gorset": "Gorset embroidery (D2)", "d2_skirt": "Wełniak stripes and band (D2)",
                "d3_huipil": "Huipil embroidery (D3)", "d3_huipil_trim": "Huipil trim (D3)", "d3_skirt": "Enagua band (D3)",
                "d3_starch": "Holán (D3)", "d4_collar": "Randa collar (D4)", "d4_gorset": "Gorset embroidery (D4)",

@@ -280,6 +280,7 @@ def assembly(ctx, types, groups=None, seams=None):
         rows.sort(key=lambda r: r["phase"])
         out += rows
     for grp in ctx.spec.get("after") or []:
+        grp = SM.group_for(grp, ctx.sz)
         for i, _ in enumerate(SM.SEWING[grp], 1):
             out.append(dict(id=f"{grp}.{i}", garment=None, group=grp, phase=100, text=T(f"sew.{grp}.{i}"), pieces=[],
                             joins=[], figure=False))

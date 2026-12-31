@@ -345,7 +345,7 @@ def build(did):
     S += [Section("1  Concept"), P("1  Concept, story and colours", H1), P(D["tagline"], LEAD), P(D["story"]), Spacer(1, 3 * mm),
           P("Design brief points", H2),
           P("Occasion: parades and cultural afternoons. Movement: every skirt swings — full circle, 2.2 : 1 gathers, or a 2.5 : 1 holán — and the "
-            "wianek ribbons and the rebozo move as she walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
+            "ribbons and the sash move as she walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
             "tones and warm ivory instead of optical white, chosen for olive skin, brown eyes and brown hair.")]
     S += [P("Palette", H2)]
     sw = []

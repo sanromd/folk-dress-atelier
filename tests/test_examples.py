@@ -340,3 +340,18 @@ def test_d4_flat_draws_the_lacing_as_a_zigzag():
     from dressgen import designs as DZ
     pts = DZ.d4_cord_points(2.7, [10.0, 15.0, 20.0, 25.0, 30.0])
     assert all(a[1] < b[1] and a[0] == -b[0] for a, b in zip(pts, pts[1:]))
+
+
+@pytest.mark.parametrize("size,kind", (("110", "tie"), ("122", "clip"), ("152", "clip")))
+def test_d1_hair_bow_has_no_clip_below_122(size, kind):
+    """D1 hair: the ribbon bow with a ceibo and a dahlia, as the pictures show. It goes on a covered clip from 122 cm and on
+    a covered elastic hair tie below 122 cm (no small hard parts), and its materials are in the notions."""
+    d = api.draft(dict(design="D1", size=size))
+    steps = [s for s in d["assembly"] if s["group"].startswith("d1_bow")]
+    assert steps and {s["group"] for s in steps} == {"d1_bow_tie" if kind == "tie" else "d1_bow"}
+    text = " ".join(api.render(s["text"]) for s in steps)
+    assert "ceibo" in text and "dahlia" in text and "headband" not in text
+    assert ("hair clip" in text) == (kind == "clip")
+    notions = " ".join(d["notions"])
+    assert "ribbon 25 mm, 50 cm" in notions and ("Hair clip" in notions) == (kind == "clip")
+    assert not any(s["group"] == "wianek" for s in d["assembly"])

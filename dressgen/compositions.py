@@ -179,7 +179,8 @@ def d4_gorset_spray() -> Motif:
 
 # ------------------------------------------------------------------ headpiece flowers
 def wianek_flowers(kind="d4") -> Motif:
-    m = Motif("Wianek flower set (embroidered felt-wool or fabric flowers)")
+    m = Motif("Hair bow flowers (felt-wool or fabric flowers)" if kind == "d1" else
+              "Wianek flower set (embroidered felt-wool or fabric flowers)")
     sets = {
         "d1": [E.ceibo_flower((0, 0), -90, 1.2), E.dahlia((40, 0), 14)],
         "d2": [E.poppy((0, 0), 16), E.cornflower((36, 0), 12), E.ceibo_flower((60, 10), -90, 1.1), E.lowicz_rose((96, 0), 15)],
