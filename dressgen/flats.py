@@ -528,6 +528,13 @@ class Flat:
         k = 6
         start = _bez(neck[0], (neck[0][0] + 0.8, neck[0][1] + depth * 0.7), (oc[k][0] - 1.0, oc[k][1] + 0.6), oc[k], 14)
         half = list(neck) + list(reversed(oc[k + 1:])) + list(reversed(start))
+        pc = self.pieces.get(f"{self.did}-A-6")
+        if self.front and pc is not None:
+            # the drafted collar piece, in body coordinates, where it lies on the blouse front (as in flat.py); the
+            # gorset trim rows are placed below this edge (designs.trim_rows)
+            q = Polygon(pc.outline()).buffer(0).intersection(Polygon(p.outline()).buffer(0.3))
+            q = max(getattr(q, "geoms", [q]), key=lambda g: g.area)
+            half = list(q.exterior.coords)
         if not self.front:
             pb = self.pieces[f"{self.did}-A-2"].edge("neck").pts
             pb = [(x, y) for x, y in pb if x >= 0]
