@@ -130,7 +130,6 @@ STEPS = {
     "casing_open": "Sew the casing strip over the waist seam on the inside, from one edge of the opening to the other. Turn in its ends 1 cm. Insert {{e, f0}} mm elastic, {{l, f0}} cm long. Stitch each end of the elastic across the casing end. Close the casing.",
     # ---- closures
     "side_opening": "Leave the left side seam open from the notch ({{above, f1}} cm above the waist seam) to the waist seam. The skirt stays open {{below, f0}} cm below the waist seam at the left side.",
-    "side_opening_yoke": "The dress opens at the left side of the skirt, {{below, f0}} cm below the yoke seam.",
     "side_placket_close": "Sew {{n}} flat 10 mm buttons on the underlap of the side placket: one at the waist seam, the others evenly spaced. Make a thread loop for each on the edge of the overlap (the front). Sew each button through 4 times. Do not use ties.",
     "zip_insert": "Insert a {{cm, f0}} cm invisible zip in the centre-back seam, from the neck to {{skirt, f0}} cm below the waist seam. Sew the rest of the seam below it.",
     "placket_cut": "Use the placket strip (piece {{piece}}): 2 x opening + 2 cm long, 4 cm wide. The opening is {{cm, f0}} cm, at the notches.",

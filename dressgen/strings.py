@@ -376,6 +376,8 @@ COMPONENTS_EN = {
     "seamcheck.waist": "Skirt waist {{skirt, f1}} cm against the bodice {{bodice, f1}} cm: the bodice is {{d, f1}} cm longer.",
     "seamcheck.waistband": "Skirt waist {{skirt, f1}} cm against the waistband {{band, f1}} cm (without the underlap): waistband minus skirt {{d, f1}} cm.",
     "seamcheck.gathers_band": "Skirt top {{skirt, f1}} cm gathered {{r, f1}} : 1 to the waistband {{band, f1}} cm (at least 1.3 : 1).",
+    "seamcheck.head_keyhole": "Opening over the head {{perim, f1}} cm (neckline and keyhole slit {{slit, f1}} cm; neckline widened {{widen, f1}} cm, front lowered {{lower, f1}} cm); head {{head, f1}} cm ({{source}}) + 5 cm = {{req, f1}} cm, {{need, f1}} cm with the tolerances.",
+    "seamcheck.head_keyhole_short": "Opening over the head {{perim, f1}} cm is too small: the keyhole cannot reach {{need, f1}} cm (head {{head, f1}} cm ({{source}}) + 5 cm = {{req, f1}} cm, with the tolerances) at the widest and lowest neckline its ranges allow (widened {{widen, f1}} cm, front lowered {{lower, f1}} cm, slit {{slit, f1}} cm). Choose a back opening.",
     "seamcheck.head_neck": "Neck opening {{perim, f1}} cm over the head; head {{head, f1}} cm ({{source}}) + 5 cm = {{req, f1}} cm.",
     "seamcheck.pull_on": "The waist opens to {{girth, f1}} cm to pass over the shoulders; chest {{chest, f1}} cm + 4 cm = {{need, f1}} cm.",
     "seamcheck.tie": "Free end of {{piece}}: {{free, f1}} cm untied, from the tie point (at most {{max, f0}} cm).",

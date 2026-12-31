@@ -37,6 +37,8 @@ BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (s
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
+SLIT_MAX = 10.0         # cm, longest automatic keyhole slit: one button and loop hold it (owner decision)
+SLIT_CLEAR = 2.0        # cm from the end of the keyhole slit to the lower seam of the front bodice (inferred)
 
 
 # ================================================================================================ catalogue model
@@ -255,20 +257,27 @@ def configure_round(ctx, p):
            interfaces=("neck",))
 def configure_keyhole(ctx, p):
     ctx.g.state["neck"] = dict(shape="keyhole", widen=p["widen"], lower_front=p["lower_front"], lower_back=0.0,
-                               finish="binding", slit=p["slit"] or None)
+                               finish="binding", slit_set=p["slit"] or None, slit=None)
 
 
-def keyhole_slit(ctx, neck_len):
-    """Slit length (cm): the given value, or (0 = auto) the shortest slit whose opening passes the head with the
-    worst-case tolerance stack-up (tolerance.min_opening), at least 5 cm."""
+def keyhole_need(ctx):
+    """Smallest opening over the head (cm) for a keyhole that is the only head opening: head + 5 cm plus the
+    worst-case tolerance stack-up of the head check (tolerance.min_opening)."""
     from .tolerance import min_opening
+    return min_opening(ctx.sz.head + HEAD_CLEARANCE, crossing_seams=2)
+
+
+def keyhole_slit(ctx, neck_len, room):
+    """Slit length (cm): the given value, or (0 = auto) the shortest slit whose opening passes the head
+    (keyhole_need), at least 5 cm, at most SLIT_MAX and at most `room` - SLIT_CLEAR (room = CF length of the front
+    bodice from the neck to its lower edge)."""
     n = ctx.g.state["neck"]
-    if n["slit"]:
-        return n["slit"]
+    if n["slit_set"]:
+        return n["slit_set"]
     if ctx.g.state["cb"]["mode"] in ("buttons", "zip"):      # the back opening passes the head
         return 5.0
-    need = min_opening(ctx.sz.head + HEAD_CLEARANCE, crossing_seams=2)
-    return max(5.0, math.ceil((need - neck_len) / 2.0 * 2.0) / 2.0)
+    want = max(5.0, math.ceil((keyhole_need(ctx) - neck_len) / 2.0 * 2.0) / 2.0)
+    return min(want, SLIT_MAX, math.floor((room - SLIT_CLEAR) * 2.0) / 2.0)
 
 
 @component("neckline", "square", ("dress", "blouse"), [Param("widen", "cm", 1.5, 0.5, 4.0, 0.1),
@@ -351,7 +360,7 @@ def configure_back_zip(ctx, p):
 
 @component("closure", "side_placket", ("dress",), [Param("into_skirt", "cm", SKIRT_OPENING, 8.0, 16.0, 1.0)],
            interfaces=("side",), needs={"neckline": ("keyhole",)},
-           excludes={"waist": ("sash", "elastic_casing"), "skirt": ("gored",)})
+           excludes={"waist": ("sash", "elastic_casing"), "skirt": ("gored",), "bodice": ("yoke",)})
 def configure_side_placket(ctx, p):
     ctx.g.state["cb"] = dict(mode="fold", side=p["into_skirt"])
 
@@ -400,7 +409,7 @@ def draft_side_placket(ctx, p):
     so["below"] = st["cb"]["below"] = _opening_below(ctx, p["into_skirt"])
     opening = so["above"] + so["below"]
     X = ctx.g.prefix
-    ctx.step("side_opening" if so["above"] else "side_opening_yoke", 59, pieces=[f"{X}-1", f"{X}-2"], figure=False,
+    ctx.step("side_opening", 59, pieces=[f"{X}-1", f"{X}-2"], figure=False,
              values=dict(above=so["above"], below=so["below"]))
     _skirt_placket(ctx, "side", opening)
     n = max(2, math.ceil(opening / 7.0))
@@ -484,6 +493,20 @@ def draft_yoke(ctx, p):
     _bodice(ctx, "yoke", p)
 
 
+def _front_cf_y(style, p, fr, bk, sz):
+    """Level (cm, y) of the lower edge of the front bodice at CF, for each bodice style."""
+    UAf, yw_f, yw_b = fr.pts["UA"], fr.pts["CW"][1], bk.pts["CW"][1]
+    if style == "blouse":
+        return yw_f + p["length_below_waist"]
+    if style == "fitted":
+        return yw_f
+    if style == "empire":
+        return UAf[1] + p["level"] * (yw_b - UAf[1])
+    if style == "dropped_waist":
+        return yw_b + p["drop"]
+    return UAf[1]                                  # yoke
+
+
 def _bodice(ctx, style, p):
     """Front (cut on fold) and back of a blouse or dress bodice: the block, the neckline shape, the closure at CB,
     and the lower edge of the style. The blouse branch is the approved D1 to D4 blouse (golden files)."""
@@ -504,19 +527,43 @@ def _bodice(ctx, style, p):
         ease_w = max(ease_w, min_opening(sz.chest + PULL_ON_EASE, crossing_seams=2) - sz.waist)
     # the block measures the shoulder from the widened neck point; a dress, and any neckline but the approved round
     # one, keeps the shoulder point of the round neckline (widen 0.8 cm) so the armhole stays on the shoulder
-    sh_f, sh_b = {}, {}
-    if (ctx.g.kind == "dress" or n["shape"] != "round") and n["widen"] > 0.8:
-        def keep(front):
-            ref = block_bodice(sz, front=front, ease_chest=ease_c, ease_waist=ease_w, neck_widen=0.8)
-            nx = ref.pts["NP"][0] + n["widen"] - 0.8
-            sl = math.hypot(ref.pts["SP"][0] - nx, ref.pts["SP"][1]) - (0.0 if front else 0.4)   # block adds 0.4 at the back
-            return dict(shoulder_len=sl)
-        sh_f, sh_b = keep(True), keep(False)
-    fr = block_bodice(sz, front=True, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=n["widen"],
-                      neck_lower=n["lower_front"], **sh_f)
-    bk = block_bodice(sz, front=False, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=n["widen"],
-                      **({"neck_lower": n["lower_back"]} if n["lower_back"] else {}), **sh_b)
-    shape_necks(fr, bk, n)
+    def blocks(widen, lower_front):
+        sh_f, sh_b = {}, {}
+        if (ctx.g.kind == "dress" or n["shape"] != "round") and widen > 0.8:
+            def keep(front):
+                ref = block_bodice(sz, front=front, ease_chest=ease_c, ease_waist=ease_w, neck_widen=0.8)
+                nx = ref.pts["NP"][0] + widen - 0.8
+                sl = math.hypot(ref.pts["SP"][0] - nx, ref.pts["SP"][1]) - (0.0 if front else 0.4)   # block adds 0.4 at the back
+                return dict(shoulder_len=sl)
+            sh_f, sh_b = keep(True), keep(False)
+        f = block_bodice(sz, front=True, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=widen,
+                         neck_lower=lower_front, **sh_f)
+        b = block_bodice(sz, front=False, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=widen,
+                         **({"neck_lower": n["lower_back"]} if n["lower_back"] else {}), **sh_b)
+        shape_necks(f, b, n)
+        return f, b
+
+    fr, bk = blocks(n["widen"], n["lower_front"])
+    if n["shape"] == "keyhole":
+        # a keyhole that is the only head opening (no back opening): the slit is at most SLIT_MAX, and the neckline
+        # widens, and lowers at the front, in 0.1 cm steps (each within its range) until neck + 2 x slit passes the
+        # head. Where the bodice limits the slit (room), lowering the front only shortens the slit: it widens only.
+        rng = {q.key: q.max for q in REGISTRY[("neckline", "keyhole")].params}
+        n["need"] = keyhole_need(ctx)
+        while True:
+            neck_len = 2 * (polylen(fr.neck) + polylen(bk.neck))
+            room = _front_cf_y(style, p, fr, bk, sz) - fr.pts["CN"][1]
+            n["slit"] = keyhole_slit(ctx, neck_len, room)
+            if cb["mode"] != "fold" or neck_len + 2 * n["slit"] >= n["need"] - 1e-9:
+                break
+            lower = not n["slit_set"] and room - SLIT_CLEAR >= SLIT_MAX and n["lower_front"] < rng["lower_front"]
+            if n["widen"] >= rng["widen"] and not lower:
+                n["short"] = True          # the ranges cannot open the keyhole enough: the head check fails
+                break
+            n["widen"] = min(rng["widen"], round(n["widen"] + 0.1, 2))
+            if lower:
+                n["lower_front"] = min(rng["lower_front"], round(n["lower_front"] + 0.1, 2))
+            fr, bk = blocks(n["widen"], n["lower_front"])
     st["fr"], st["bk"] = fr, bk
     UAf, UAb = fr.pts["UA"], bk.pts["UA"]
     yw_f, yw_b = fr.pts["CW"][1], bk.pts["CW"][1]
@@ -555,7 +602,7 @@ def _bodice(ctx, style, p):
     side_seam = "plain_open_overlocked" if cb.get("side") else ("plain_overlocked" if st.get("sash") else None)
     side_notch = [3.0] if cb.get("side") and f_side else []
     if cb.get("side"):
-        st["side_open"] = dict(above=polylen(f_side) - 3.0 if f_side else 0.0, below=None)
+        st["side_open"] = dict(above=polylen(f_side) - 3.0, below=None)
     # ---- front
     sa_neck = 0.6
     edges = [Edge("neck", fr.neck, sa_neck), Edge("shoulder", fr.shoulder, SA, notches=[]),
@@ -577,7 +624,7 @@ def _bodice(ctx, style, p):
     if side_notch:
         front.labels.append((T("label.left_side_opening"), (UAf[0] - 3.5, UAf[1] + 4.0), 0.3))
     if n["shape"] == "keyhole":
-        slit = n["slit"] = keyhole_slit(ctx, 2 * (polylen(fr.neck) + polylen(bk.neck)))
+        slit = n["slit"]
         cny = fr.pts["CN"][1]
         front.lines.append(("place", [(0.0, cny), (0.0, cny + slit)]))
         front.labels.append((T("label.keyhole_slit", cm=slit), (1.2, cny + slit * 0.5), 0.3))

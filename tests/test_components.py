@@ -251,6 +251,32 @@ def test_keyhole_with_a_back_opening_is_short():
     assert P["T-A-22"]["note"]["values"]["cm"] == 5.0
 
 
+@pytest.mark.parametrize("bodice", ["fitted", "empire", "dropped_waist"])
+def test_keyhole_alone_is_short_and_opens_the_neckline(bodice):
+    """A keyhole that is the only head opening: slit at most 10 cm, ending 2 cm above the lower seam; the neckline
+    widens and lowers within its ranges until neck + 2 x slit meets head + 5 cm with the tolerances."""
+    for size in ("104", "110", "122", "140", "152"):
+        d, P = _draft((bodice, "keyhole", "none", "cap", "plain", "a_line", "plain", "side_placket"), size)
+        slit = P["T-A-22"]["note"]["values"]["cm"]
+        cf = [e for e in P["T-A-1"]["edges"] if e["name"] == "cf"][0]["length"]
+        assert 5.0 <= slit <= C.SLIT_MAX and slit <= cf - C.SLIT_CLEAR, (size, slit, cf)
+        head = [c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.head_keyhole"][0]
+        v = head["text"]["values"]
+        assert head["ok"] and v["perim"] >= v["need"] - 1e-9, size
+        assert 0.8 < v["widen"] <= 4.0 and 0.6 <= v["lower"] <= 4.0, size
+        tol = [t for t in d["tolerances"] if t["measure"] == "head"][0]
+        assert tol["ok"], size
+
+
+def test_keyhole_that_cannot_pass_the_head_fails_the_head_check():
+    sp = dress_spec(("fitted", "keyhole", "none", "cap", "plain", "a_line", "plain", "side_placket"))
+    d = api.draft(dict(spec=sp, size="104", measurements={"head": 62}))
+    head = [c for c in d["seam_checks"] if c["text"]["code"].startswith("seamcheck.head")][0]
+    assert not head["ok"] and head["text"]["code"] == "seamcheck.head_keyhole_short"
+    assert head["text"]["values"]["widen"] == 4.0 and head["text"]["values"]["lower"] == 4.0
+    assert SP.compatibility({"closure": "side_placket", "bodice": "yoke"})
+
+
 @pytest.mark.parametrize("skirt", ["a_line", "tiered"])
 def test_new_skirts_draft_as_skirt_garments(skirt):
     sp = {"spec": 1, "id": "T", "title": "t", "garments": [{"code": "B", "kind": "skirt", "fabric": "cotton", "components": [
