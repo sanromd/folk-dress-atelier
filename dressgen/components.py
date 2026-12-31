@@ -421,9 +421,13 @@ def _skirt_placket(ctx, where, opening):
     if where == "side":
         pk.name = T("piece.side_placket")
     ctx.add(pk)
-    ctx.g.state["placket"] = dict(code=pk.code, where=where)
+    # the opening is a slash only in a gathered skirt opened at CB (cut down the CB line of a panel); every other
+    # opening is the top of a seam, and the placket is sewn on its seam line
+    slash = where == "cb" and ctx.ctype("skirt") == "gathered"
+    ctx.g.state["placket"] = dict(code=pk.code, where=where, slash=slash)
     for i, (k, ph) in enumerate((("placket_stay", 82), ("placket_sew", 83), ("placket_fold", 84), ("placket_bartack", 84.5))):
-        ctx.step(k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
+        key = "placket_stay_seam" if k == "placket_stay" and not slash else k
+        ctx.step(key, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
 
 
 # skirt garments (D1 to D4): continuous lap placket with its own code
@@ -432,8 +436,8 @@ def _skirt_placket(ctx, where, opening):
 def draft_placket(ctx, p):
     pk = G.placket(ctx.code(9, p.get("code")), p.get("fabric") or ctx.g.fabric, opening=p["opening"])
     ctx.add(pk)
-    ctx.g.state["placket"] = dict(code=pk.code, where="seam")
-    for k, ph in (("placket_cut", 81), ("placket_stay", 82), ("placket_sew", 83), ("placket_fold", 84),
+    ctx.g.state["placket"] = dict(code=pk.code, where="seam", slash=False)   # every skirt garment opens at a seam
+    for k, ph in (("placket_cut", 81), ("placket_stay_seam", 82), ("placket_sew", 83), ("placket_fold", 84),
                   ("placket_bartack", 84.5)):
         ctx.step(k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=p["opening"]))
 

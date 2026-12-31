@@ -292,3 +292,25 @@ def test_example_blouses_join_the_sleeve_band_ends():
         d = api.draft(dict(design=did, size="110"))
         ids = [a["id"] for a in d["assembly"]]
         assert ids.index("A.band_ring") + 1 == ids.index("A.gather_sleeve_hem"), did
+
+
+@pytest.mark.parametrize("skirt,closure,slash", [("gathered", "back_buttons", True), ("circle", "back_buttons", False),
+                                                 ("a_line", "back_buttons", False), ("tiered", "back_buttons", False),
+                                                 ("gathered", "side_placket", False), ("a_line", "side_placket", False),
+                                                 ("tiered", "side_placket", False), ("circle", "side_placket", False)])
+def test_placket_steps_follow_the_opening(skirt, closure, slash):
+    """A placket in a seam is sewn on the seam line (allowance trimmed to 1 cm); only the CB slit of a gathered skirt
+    is stay-stitched and clipped as a slash."""
+    neck = "keyhole" if closure == "side_placket" else "round"
+    d = api.draft(dict(spec=dress_spec(("fitted", neck, "none", "cap", "plain", skirt, "plain", closure)), size="110"))
+    assert "error" not in d, d.get("error")
+    ids = [a["id"] for a in d["assembly"]]
+    assert ("A.placket_stay" in ids) == slash and ("A.placket_stay_seam" in ids) == (not slash)
+
+
+def test_example_skirt_plackets_are_in_a_seam():
+    for did in ("D1", "D2", "D3", "D4"):
+        d = api.draft(dict(design=did, size="110"))
+        step = next(a for a in d["assembly"] if a["id"].startswith("B.placket_stay"))
+        assert step["id"] == "B.placket_stay_seam", did
+        assert "Trim the allowance of the opening to 1 cm" in api.render(step["text"])
