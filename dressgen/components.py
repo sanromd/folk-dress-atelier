@@ -333,7 +333,7 @@ def shape_necks(fr, bk, n):
     elif shape == "sweetheart":
         d, h = n["depth"], n["lobe"]
         crest = (nx * 0.5, d - h)
-        fr.neck = bezier((0.0, d), (nx * 0.08, d - h * 0.9), (nx * 0.3, d - h), crest, 12) + \
+        fr.neck = bezier((0.0, d), (nx * 0.25, d - h * 0.6), (nx * 0.3, d - h), crest, 12) + \
             bezier(crest, (nx * 0.75, d - h), (nx * 0.95, d * 0.45), NP, 12)[1:]
         fr.pts["CN"] = (0.0, d)
     elif shape == "boat":

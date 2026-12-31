@@ -163,6 +163,19 @@ def test_neck_facings_lie_inside_the_bodice(neck, closure, bodice):
         assert not back["fold"] and back["n"] == 2 and back["mirror"]
 
 
+def test_sweetheart_dip_is_blunt():
+    """The centre-front dip of the sweetheart neckline (angle between the two halves at CF) is about 90 to 120
+    degrees, so it can be faced and does not spike the cutting line past the fold."""
+    import math
+    for size in GRID:
+        _, P = _draft(("fitted", "sweetheart", "none", "cap", "plain", "a_line", "plain", "back_zip"), size)
+        neck = [e for e in P["T-A-1"]["edges"] if e["name"] == "neck"][0]["pts"]
+        a, b = (neck[0], neck[1]) if neck[0][0] < neck[-1][0] else (neck[-1], neck[-2])
+        assert abs(a[0]) < 1e-9
+        dip = 2 * math.degrees(math.atan2(b[0] - a[0], a[1] - b[1]))
+        assert 90.0 <= dip <= 120.0, (size, dip)
+
+
 def test_long_sleeve_ends_at_the_wrist():
     for size in ("104", "122", "152"):
         d, P = _draft(("fitted", "round", "none", "long_cuff", "plain", "gathered", "plain", "back_buttons"), size)
