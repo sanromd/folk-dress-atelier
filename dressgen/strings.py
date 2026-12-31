@@ -361,7 +361,7 @@ COMPONENTS_EN = {
     "spec.component": "{{slot}} {{type}} is not a component of a {{kind}}.",
     "spec.slot_twice": "Slot {{slot}} is filled twice.",
     "spec.slot_missing": "A {{kind}} needs a component in the slot {{slot}}.",
-    "spec.band_over": "The band must name the garment it goes over (code {{code}} not found).",
+    "spec.band_over": "The band must name the garment it goes over (code {{garment}} not found).",
     "spec.no_garments": "The spec has no garments.",
     "spec.excludes": "{{a}} does not combine with {{b}}.",
     "spec.needs": "{{a}} does not combine with {{b}}.",

@@ -260,3 +260,15 @@ def test_new_skirts_draft_as_skirt_garments(skirt):
     assert all(c["ok"] for c in d["checks"] + d["seam_checks"] + d["assembly_checks"])
     if skirt == "tiered":
         assert "tier_gather_top" in _ids(d)
+
+
+def test_band_over_an_unknown_garment_is_an_error_code():
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
+            {"slot": "skirt", "type": "gathered"}, {"slot": "waist", "type": "waistband"},
+            {"slot": "closure", "type": "placket"}]},
+        {"code": "E", "kind": "band", "fabric": "linen", "components": [
+            {"slot": "band", "type": "ring_band", "params": {"over": "Z"}}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    codes = [e["code"] for e in d.get("errors") or [d.get("error")] if e]
+    assert "spec.band_over" in codes, d.get("errors") or d.get("error")
