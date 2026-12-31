@@ -591,11 +591,15 @@
    "title": "Gorset embroidery (D4)"
   },
   "d4_gorset_trim": {
-   "1": "Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.",
+   "1": "Work the trim on each centre-front piece before you sew the princess seams. Stitch the teal sawtooth ribbon 0.9 cm from the centre-front seam line.",
+   "2": "Couch the rosa cord on each front separately: on the left front it runs to the button marks of rows 1, 3 and 5, on the right front to the button marks of rows 2 and 4 (row 1 is at the neck). Each run goes from the centre-front seam line to its button mark and back to the seam line, halfway between two rows, as the front view shows. Take each cord end 0.5 cm into the centre-front seam allowance, so the edge seam catches it; start and stop the cord under the button marks of rows 1 and 5. The cord never crosses the opening. Stitch the cord down along its full length.",
+   "3": "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord ends.",
    "title": "Gorset trim (D4)"
   },
   "d4_gorset_trim_dots": {
-   "1": "Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from each edge, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm. Couch the rosa cord in a zigzag between the dots. Stitch the cord down along its full length.",
+   "1": "Work the trim on each centre-front piece before you sew the princess seams. Stitch the teal sawtooth ribbon 0.9 cm from the centre-front seam line.",
+   "2": "Couch the rosa cord on each front separately: on the left front it runs to the dot marks of rows 1, 3 and 5, on the right front to the dot marks of rows 2 and 4 (row 1 is at the neck). Each run goes from the centre-front seam line to its dot mark and back to the seam line, halfway between two rows, as the front view shows. Take each cord end 0.5 cm into the centre-front seam allowance, so the edge seam catches it; start and stop the cord under the dot marks of rows 1 and 5. The cord never crosses the opening. Stitch the cord down along its full length.",
+   "3": "Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from the seam line, over the cord ends, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm.",
    "title": "Gorset trim (D4)"
   },
   "embroidery_transfer": {
@@ -746,7 +750,7 @@
   "placket_stay": "Stay-stitch round the opening 0.5 cm from the edges. Clip to the stitch at the bottom of the opening.",
   "placket_stay_seam": "Trim the allowance of the opening to 1 cm down to the notch. Clip to the seam stitching at the bottom of the opening.",
   "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
-  "rebozo_fringe": "Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
+  "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
   "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
   "rebozo_tie": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
   "ruffle_attach": "Sew the ruffle to the hem of the skirt. Overlock the seam. Press the seam up, from the wrong side.",

@@ -76,10 +76,14 @@ SEWING = {
         'Embroider the side fronts before you cut them. Use a frame, tear-away stabiliser below and water-soluble topping above.',
     ],
     "d4_gorset_trim": [
-        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.',
+        'Work the trim on each centre-front piece before you sew the princess seams. Stitch the teal sawtooth ribbon 0.9 cm from the centre-front seam line.',
+        'Couch the rosa cord on each front separately: on the left front it runs to the button marks of rows 1, 3 and 5, on the right front to the button marks of rows 2 and 4 (row 1 is at the neck). Each run goes from the centre-front seam line to its button mark and back to the seam line, halfway between two rows, as the front view shows. Take each cord end 0.5 cm into the centre-front seam allowance, so the edge seam catches it; start and stop the cord under the button marks of rows 1 and 5. The cord never crosses the opening. Stitch the cord down along its full length.',
+        'Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord ends.',
     ],
     "d4_gorset_trim_dots": [
-        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from each edge, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm. Couch the rosa cord in a zigzag between the dots. Stitch the cord down along its full length.',
+        'Work the trim on each centre-front piece before you sew the princess seams. Stitch the teal sawtooth ribbon 0.9 cm from the centre-front seam line.',
+        'Couch the rosa cord on each front separately: on the left front it runs to the dot marks of rows 1, 3 and 5, on the right front to the dot marks of rows 2 and 4 (row 1 is at the neck). Each run goes from the centre-front seam line to its dot mark and back to the seam line, halfway between two rows, as the front view shows. Take each cord end 0.5 cm into the centre-front seam allowance, so the edge seam catches it; start and stop the cord under the dot marks of rows 1 and 5. The cord never crosses the opening. Stitch the cord down along its full length.',
+        'Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from the seam line, over the cord ends, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm.',
     ],
 }
 

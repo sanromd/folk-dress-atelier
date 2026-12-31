@@ -455,9 +455,10 @@ def draft_placket(ctx, p):
     pk = G.placket(ctx.code(9, p.get("code")), p.get("fabric") or ctx.g.fabric, opening=p["opening"])
     ctx.add(pk)
     ctx.g.state["placket"] = dict(code=pk.code, where="seam", slash=False)   # every skirt garment opens at a seam
+    cb = ctx.g.state.get("opening_at", "cb") == "cb"     # a CB opening: the left back (button side) is the underlap
     for k, ph in (("placket_cut", 81), ("placket_stay_seam", 82), ("placket_sew", 83), ("placket_fold", 84),
                   ("placket_bartack", 84.5)):
-        ctx.step(k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=p["opening"]))
+        ctx.step("placket_bartack_cb" if k == "placket_bartack" and cb else k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=p["opening"]))
 
 
 # ================================================================================================ bodices (dress, blouse)
@@ -1361,7 +1362,7 @@ def draft_gathered(ctx, p):
                  values=dict(cm=p["hem"]))
     ctx.step("gather_rows", 72, pieces=[pc.code], values=dict(ratio=p["ratio"]))
     if ctx.g.kind == "skirt":
-        ctx.step("gathered_fullness", 88.5, pieces=[pc.code], figure=False)
+        ctx.step("gathered_fullness", 87.5, pieces=[pc.code], figure=False)   # before waistband_sew (88)
     if ctx.g.kind == "dress":
         _dress_skirt_join(ctx, [(pc.code, "top", n)], "gathered")
 

@@ -4799,28 +4799,28 @@
 "kind": "button",
 "pos": [
 2.7,
-11.1167
+12.7232
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-18.2625
+19.4674
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-25.4083
+26.2116
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-32.5542
+32.9558
 ]
 },
 {
@@ -9621,6 +9621,12 @@
 "buy_m": 0.5
 },
 {
+"fabric": "cotton sateen, cobalt + contrast binding",
+"width_cm": 140.0,
+"length_cm": 14.0,
+"buy_m": 0.2
+},
+{
 "fabric": "linen, saffron",
 "width_cm": 150.0,
 "length_cm": 351.0,
@@ -9631,12 +9637,6 @@
 "width_cm": 140.0,
 "length_cm": 216.0,
 "buy_m": 2.4
-},
-{
-"fabric": "cotton sateen, cobalt + contrast binding",
-"width_cm": 140.0,
-"length_cm": 14.0,
-"buy_m": 0.2
 }
 ]
 }

@@ -464,9 +464,9 @@ class Flat:
                 for sgn in (1, -1):
                     self.sawtooth([(sgn * 1.5, cn + 0.3), (sgn * 1.5, yw - 0.2)], w=1.1, col="teal", period=0.75)
                 n, xt, r = DZ.D4_TRIM_PER_SIDE, DZ.D4_TRIM_FROM_CF, DZ.D4_TRIM_MM / 20.0
-                ys = DZ.trim_rows(cn, yw)
-                # stitched-down rosa cord: one zigzag from row to row, its corners on the buttons or dots of
-                # alternate sides; drawn first, so it ends at the edge of each button or dot
+                ys = DZ.trim_rows(self.pieces)
+                # stitched-down rosa cord as worn: one zigzag from row to row, its corners on the buttons or dots of
+                # alternate sides (couched on each front up to the CF edge); drawn first, so it ends at each button or dot
                 zz = DZ.d4_cord_points(xt, ys)
                 self.layers.append(f'<path d="{_d(zz, False)}" fill="none" stroke="{self.fill("rosa") if self.colour else INK}" stroke-width="0.16" stroke-linejoin="round"/>')
                 for sgn in (1, -1):

@@ -4793,28 +4793,28 @@
 "kind": "dot",
 "pos": [
 2.7,
-10.1333
+10.9837
 ]
 },
 {
 "kind": "dot",
 "pos": [
 2.7,
-14.9
+15.5378
 ]
 },
 {
 "kind": "dot",
 "pos": [
 2.7,
-19.6667
+20.0918
 ]
 },
 {
 "kind": "dot",
 "pos": [
 2.7,
-24.4333
+24.6459
 ]
 },
 {
@@ -9488,6 +9488,12 @@
 "buy_m": 0.4
 },
 {
+"fabric": "cotton sateen, cobalt + contrast binding",
+"width_cm": 140.0,
+"length_cm": 6.0,
+"buy_m": 0.1
+},
+{
 "fabric": "linen, saffron",
 "width_cm": 150.0,
 "length_cm": 135.0,
@@ -9498,12 +9504,6 @@
 "width_cm": 140.0,
 "length_cm": 79.0,
 "buy_m": 0.9
-},
-{
-"fabric": "cotton sateen, cobalt + contrast binding",
-"width_cm": 140.0,
-"length_cm": 6.0,
-"buy_m": 0.1
 }
 ]
 }

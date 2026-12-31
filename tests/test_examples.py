@@ -250,9 +250,48 @@ def test_d4_trim_has_no_small_hard_parts_below_122(size, height, kind):
     flat = [s for s in d["flat"]["shapes"] if s["part"] == "vest" and s["kind"] in ("dot", "button")]
     assert len(flat) == 10 and {s["kind"] for s in flat} == {kind}
     steps = [s for s in d["assembly"] if s["group"].startswith("d4_gorset_trim")]
-    assert [s["id"] for s in steps] == ["d4_gorset_trim_dots.1" if kind == "dot" else "d4_gorset_trim.1"]
-    text = api.render(steps[0]["text"])
+    grp = "d4_gorset_trim_dots" if kind == "dot" else "d4_gorset_trim"
+    assert [s["id"] for s in steps] == [f"{grp}.{i}" for i in (1, 2, 3)]
+    text = " ".join(api.render(s["text"]) for s in steps)
     assert ("dot" in text) == (kind == "dot") and ("button" in text) == (kind == "button")
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_d4_trim_is_worked_flat_and_clears_the_collar(drafts, s):
+    """D4 gorset trim: worked on the flat centre fronts (after the interfacing, before the princess seams, so the lining
+    covers the back of the stitches); the cord is couched on each front and never crosses the opening; the first row is
+    1.2 cm or more below the gorset neck and below the blouse collar edge that lies over the gorset."""
+    from dressgen.designs import D4_TRIM_CLEAR, D4_TRIM_FROM_CF, D4_TRIM_MM
+    d = drafts[("D4", s)]
+    ids = [x["id"] for x in d["assembly"]]
+    trim = [i for i, x in enumerate(ids) if x.startswith("d4_gorset_trim")]
+    assert ids.index("G.vest_interface_pile") < trim[0] and trim[-1] < ids.index("G.vest_princess")
+    text = " ".join(api.render(x["text"]) for x in d["assembly"] if x["id"].startswith("d4_gorset_trim"))
+    assert "on each front separately" in text and "never crosses the opening" in text
+    P = {p["code"]: p for p in d["pieces"]}
+    y0 = min(m["y"] for m in P["D4-G-1"]["marks"] if m["kind"] in ("dot", "button"))
+    out = next(e["pts"] for e in P["D4-A-6"]["edges"] if e["name"] == "outer")
+    r = D4_TRIM_MM / 20.0
+    edge = max(y for (x0, ya), (x1, yb) in zip(out, out[1:]) for t in [i / 50 for i in range(51)]
+               for x, y in [(x0 + t * (x1 - x0), ya + t * (yb - ya))] if abs(x - D4_TRIM_FROM_CF) <= r)
+    neck = next(e["pts"] for e in P["D4-G-1"]["edges"] if e["name"] == "cf")[-1][1]
+    assert y0 - edge >= D4_TRIM_CLEAR - 0.05 and y0 - neck >= D4_TRIM_CLEAR - 1e-3
+
+
+@pytest.mark.parametrize("did", ("D1", "D2", "D4"))
+def test_skirt_steps_name_the_underlap_and_gather_before_the_band(drafts, did):
+    """A CB skirt placket names the left-back side as the underlap; D2's gathering note comes before the waistband
+    is sewn; the D1 fringe is stay-stitched before the threads are pulled."""
+    d = drafts[(did, "110")]
+    ids = [x["id"] for x in d["assembly"]]
+    bart = [x for x in ids if x.startswith("B.placket_bartack")]
+    if did in ("D1", "D4"):
+        assert bart == ["B.placket_bartack_cb"]
+    if "B.gathered_fullness" in ids:
+        assert ids.index("B.gathered_fullness") < ids.index(next(x for x in ids if x.startswith("B.waistband_sew")))
+    if did == "D1":
+        fr = next(api.render(x["text"]) for x in d["assembly"] if x["id"].endswith("rebozo_fringe"))
+        assert fr.index("short straight stitches") < fr.index("Pull out")
 
 
 @pytest.mark.parametrize("s", SIZES)

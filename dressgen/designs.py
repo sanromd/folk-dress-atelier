@@ -190,14 +190,34 @@ def trim_kind(sz) -> str:
     return "button" if hard_parts_ok(sz) else "dot"
 
 
-def trim_rows(cn, yw):
-    """Levels (cm, y) of the D4 trim rows on the gorset front, from the CF neck point `cn` to the waist `yw`."""
+D4_TRIM_CLEAR = 1.2       # cm from the gorset neck edge, or from the blouse collar edge over it, to the first row
+
+
+def trim_rows(P):
+    """Levels (cm, y) of the D4 trim rows on the gorset front (`P`: drafted pieces by code). The first row is 1.2 cm
+    below the gorset neck edge and 1.2 cm below the edge of the blouse collar that lies over it (the blouse and the
+    gorset share body coordinates: x from CF, y down from the neck point); the last row is 1 cm above the waist."""
+    cf = P["D4-G-1"].edge("cf").pts
+    cn, yw = cf[-1][1], cf[0][1]
+    top = cn
+    if "D4-A-6" in P:
+        r = D4_TRIM_MM / 20.0
+        lo, hi = D4_TRIM_FROM_CF - r, D4_TRIM_FROM_CF + r
+        out = P["D4-A-6"].edge("outer").pts
+        for (x0, y0), (x1, y1) in zip(out, out[1:]):
+            for t in [i / 20 for i in range(21)]:
+                x, y = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+                if lo <= x <= hi:
+                    top = max(top, y)
+    first = top + D4_TRIM_CLEAR
     n = D4_TRIM_PER_SIDE
-    return [cn + 1.2 + i * (yw - cn - 2.2) / (n - 1) for i in range(n)]
+    return [first + i * (yw - 1.0 - first) / (n - 1) for i in range(n)]
 
 
 def d4_cord_points(xt, ys):
-    """The D4 lacing cord: one zigzag from row to row, its corners on the trim of alternate sides (x = -xt, +xt)."""
+    """The D4 lacing cord as worn: one zigzag from row to row, its corners on the trim of alternate sides (x = -xt,
+    +xt). It is couched on each front separately and stops at the CF edge, so the two halves meet when the gorset is
+    hooked and the cord never closes the opening."""
     return [(-xt if i % 2 == 0 else xt, y) for i, y in enumerate(ys)]
 
 
@@ -210,10 +230,12 @@ def _notion_values(design_id, sz, pieces=None):
         return sum(1 for m in P[code].marks if m[0] == kind) if code in P else 0
     v = dict(blouse_buttons=marks(f"{design_id}-A-2", "buttonhole"), hooks=marks(f"{design_id}-G-1", "hook"))
     if design_id == "D4":
-        cf = P["D4-G-1"].edge("cf").pts
-        pts = d4_cord_points(D4_TRIM_FROM_CF, trim_rows(cf[-1][1], cf[0][1]))
+        ys = trim_rows(P)
+        pts = d4_cord_points(D4_TRIM_FROM_CF, ys)
         zig = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
-        v["lacing_cm"] = int(math.ceil((zig + 4.0) / 5.0) * 5)          # + 2 cm at each end, to the next 5 cm
+        # cut in one run per front and row: 2 (len(ys) - 1) ends go 0.5 cm into the CF seam allowance, the two ends
+        # under the first and last button or dot 1 cm; + 2 cm, to the next 5 cm
+        v["lacing_cm"] = int(math.ceil((zig + (len(ys) - 1) + 4.0) / 5.0) * 5)
         tab = P["D4-G-5"]
         s = math.dist(tab.edge("top").pts[0], tab.edge("top").pts[-1])     # side of the tab square
         # each tab: its two folded edges (s / sqrt 2 each) plus 1 cm, + 10 %
@@ -250,9 +272,8 @@ def _mark_trim(design_id, sz, out):
     fr = next((p for p in out if p.code == "D4-G-1"), None)
     if fr is None:
         return
-    cf = fr.edge("cf").pts
     k = trim_kind(sz)
-    for y in trim_rows(cf[-1][1], cf[0][1]):
+    for y in trim_rows({p.code: p for p in out}):
         at = (D4_TRIM_FROM_CF, y)
         fr.marks.append((k, at) if k == "button" else (k, at, D4_TRIM_MM / 10.0))   # a dot carries its diameter (cm)
 

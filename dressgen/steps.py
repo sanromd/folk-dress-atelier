@@ -155,7 +155,7 @@ STEPS = {
     "petticoat_lace_hidden": "Sew the lace to the hem of tier 2. Check on the child: the lace must stay {{show, g}} cm above the skirt hem.",
     "petticoat_casing": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
     "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
-    "rebozo_fringe": "Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
+    "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
     "rebozo_tie": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
     # ---- design steps that depend on the outfit
     "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
