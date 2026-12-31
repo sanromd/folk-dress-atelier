@@ -129,6 +129,8 @@ STEPS = {
     "rebozo_hem": "Hem the long edges 0.5 cm, double fold.",
     "rebozo_fringe": "Knot the fringe in groups of 6 to 8 threads, 6 cm long.",
     "rebozo_tie": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
+    # ---- design steps that depend on the outfit
+    "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
     # ---- groups and checks
     "group.garment": "{{garment}} ({{piece}})",
     "group.before": "Before you cut",
@@ -152,6 +154,39 @@ def _text(step, seam):
     return T(f"step.{key}", **values)
 
 
+# Steps of the "prep" group (seamstress.SEWING) that hold only for some outfits: index -> fabric words that must
+# appear in a fabric of the outfit. Step 5 (the toile) names the fitted garments of the outfit instead.
+PREP_FABRIC = {2: ("velvet", "wool"), 7: ("velvet",)}
+PREP_TOILE = 5
+FITTED = ("dress", "blouse", "vest", "overblouse")
+
+
+def _outfit_fabrics(ctx):
+    out = []
+    for g in ctx.spec.get("garments", []):
+        out.append(g.get("fabric", ""))
+        out += [c.get("fabric", "") for c in g.get("components", [])]
+    return " ".join(out).lower()
+
+
+def _design_steps(ctx, grp):
+    """(index, text) of a design step group; the prep group is fitted to the outfit's fabrics and garments."""
+    from . import seamstress as SM
+    items = []
+    fabrics = _outfit_fabrics(ctx)
+    for i, _ in enumerate(SM.SEWING[grp], 1):
+        if grp == "prep" and i in PREP_FABRIC and not any(w in fabrics for w in PREP_FABRIC[i]):
+            continue
+        if grp == "prep" and i == PREP_TOILE:
+            fitted = [g for g in ctx.garments.values() if g.kind in FITTED]
+            if not fitted:
+                continue
+            items.append((i, T("step.prep_toile", garments=[T(f"garment.{g.kind_name}") for g in fitted])))
+            continue
+        items.append((i, T(f"sew.{grp}.{i}")))
+    return items
+
+
 def assembly(ctx, types, groups=None, seams=None):
     """Ordered steps of the outfit with their figure data. `types` maps (piece, edge) to the seam type;
     `groups` maps (piece, edge) to its notch groups (sewing.notch_groups)."""
@@ -162,8 +197,8 @@ def assembly(ctx, types, groups=None, seams=None):
     out = []
     # design steps before cutting (prep, embroidery transfer, ...)
     for grp in ctx.spec.get("before") or []:
-        for i, _ in enumerate(SM.SEWING[grp], 1):
-            out.append(dict(id=f"{grp}.{i}", garment=None, group=grp, phase=0, text=T(f"sew.{grp}.{i}"), pieces=[],
+        for i, text in _design_steps(ctx, grp):
+            out.append(dict(id=f"{grp}.{i}", garment=None, group=grp, phase=0, text=text, pieces=[],
                             joins=[], figure=False))
     steps = sorted(((order.get(s.garment, 99), s.phase, i, s) for i, s in enumerate(ctx.steps)), key=lambda t: t[:3])
     by_garment = {}
