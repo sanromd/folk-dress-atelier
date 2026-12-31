@@ -11,8 +11,8 @@
 - Embroidery must be original drawing on documented conventions; never copy designer pieces; never call an invented motif traditional.
 - Child safety: EN 14682 (no neck cords under 7), no small hard parts at size 110, ribbons <= 35 cm, hem clearance >= 15 cm.
 - Fibres: cotton, linen, wool, silk; list exceptions.
-- Done means: `make test` (`python -m pytest -q tests`) passes here and in CI, you inspected the preview PNGs after any visual change, and the seamstress-consultant agent reviewed every pattern, embroidery, or booklet change and fixed what it found.
-- Higgsfield generation spends paid credits: run Higgsfield's estimate tool, show the owner the credit cost, and generate only after the owner's yes. `.claude/settings.json` asks before each paid Higgsfield call.
+- Done means: `make test` passes here and in CI, you inspected the preview PNGs after any visual change, and the seamstress-consultant agent reviewed every pattern, embroidery, or booklet change and fixed what it found.
+- Higgsfield generation spends paid credits: run the matching `estimate_*_cost` tool, show the owner the credit cost, and generate only after the owner's yes. `.claude/settings.json` asks before each Higgsfield call.
 - Do not hand-edit tests/golden/; regenerate it with tools/freeze_golden.py only after the owner approves the new patterns. `.claude/settings.json` denies edits to tests/golden/, .github/workflows/, and .claude/settings*.json.
 - Read the design brief (designs/<slug>/brief.md) before any design work. Client items win over research defaults; safety rules win over client items, with a flag and the reason. Never delete a client item.
 - Use the skills in .claude/skills and agents in .claude/agents.
