@@ -640,7 +640,7 @@
   "user": "your measurement"
  },
  "spec": {
-  "band_over": "The band must name the garment it goes over (code {{code}} not found).",
+  "band_over": "The band must name the garment it goes over (code {{garment}} not found).",
   "component": "{{slot}} {{type}} is not a component of a {{kind}}.",
   "excludes": "{{a}} does not combine with {{b}}.",
   "garment_code": "Garment code {{code}} is missing, not 1 or 2 capital letters or digits, or used twice.",

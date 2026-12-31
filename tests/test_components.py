@@ -341,3 +341,13 @@ def test_frill_collar_seam_counts_only_the_gathered_length():
     sm = next(s for s in d["seams"] if s["a"][0]["piece"].endswith("-6"))
     assert sm["outside_a"] > 0
     assert abs(sm["length_a"] / sm["length_b"] - 1.8) < 0.01
+def test_band_over_an_unknown_garment_is_an_error_code():
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
+            {"slot": "skirt", "type": "gathered"}, {"slot": "waist", "type": "waistband"},
+            {"slot": "closure", "type": "placket"}]},
+        {"code": "E", "kind": "band", "fabric": "linen", "components": [
+            {"slot": "band", "type": "ring_band", "params": {"over": "Z"}}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    codes = [e["code"] for e in d.get("errors") or [d.get("error")] if e]
+    assert "spec.band_over" in codes, d.get("errors") or d.get("error")
