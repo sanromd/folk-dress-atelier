@@ -109,6 +109,7 @@ STEPS = {
     "tier_rings_cb": "Join the panels of each tier into a ring. Finish the seams with overlock or zigzag. In tier 1, put one seam at the centre back and leave it open above the notch ({{cm, f0}} cm) for the opening.",
     "tier_rings_side": "Join the panels of each tier into a ring. Finish the seams with overlock or zigzag. In tier 1, put one seam at the left side and leave it open above the notch ({{cm, f0}} cm) for the opening.",
     "tier_join": "Gather the top of each lower tier {{ratio, f1}} : 1 to the tier above. Sew, finish the seam, and press it up.",
+    "tier_gather_top": "Sew two rows of long stitches at the top of tier 1, 0.5 and 1.0 cm from the edge. Gather it {{ratio, f1}} : 1 to the waist edge.",
     "tier_hem": "Hem the lowest tier: turn up {{cm, g}} cm, turn 1 cm under, then the rest. Stitch at 2 mm from the fold.",
     "ruffle_edge": "Embroider or buy the eyelet edge of the ruffle. Cut away the fabric outside the buttonhole-stitched scallops after washing out the stabiliser.",
     "ruffle_edge_hemmed": "Hem the lower edge of the ruffle with a narrow rolled hem.",

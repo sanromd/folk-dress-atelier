@@ -1347,7 +1347,7 @@ def draft_a_line(ctx, p):
         for pc in out:
             pc.edges[2].seam = "plain_overlocked"
             pc.edges[2].sa = SA
-    st["skirt"] = dict(type="a_line", top=None, hem=[(out[0].code, "hem", 2), (out[1].code, "hem", 2)], panels=2,
+    st["skirt"] = dict(type="a_line", top=(out[0].code, "waist", 2), tops=[(pc.code, "waist", 2) for pc in out], hem=[(out[0].code, "hem", 2), (out[1].code, "hem", 2)], panels=2,
                        waist_len=2 * (polylen(out[0].edge("waist").pts) + polylen(out[1].edge("waist").pts)))
     ctx.g.finished_length = L
     ctx.step("a_line_seams" if cb_seam else ("a_line_seams_side" if where == "side" else "a_line_seams_fold"), 70,
@@ -1389,6 +1389,7 @@ def draft_tiered(ctx, p):
         pc.edges[0].seam = "gathered_overlocked"
         pc.edges[2].seam = "hem_double" if last else "gathered_overlocked"
         if i == 0:
+            ctx.checks.append((3, depth - cm >= 2.0 - 1e-9, T("check.tier_opening", cm=cm, depth=depth)))
             pc.edges[1].notches = [SA + cm]                   # opening stop, on the open seam only
             pc.edges[3].notches = [h - SA - cm]
             pc.labels.append((T("label.opening_notch", cm=cm), (w / panels / 2, SA + 3.0), 0.3))
@@ -1405,6 +1406,7 @@ def draft_tiered(ctx, p):
     ctx.step("tier_rings_side" if where == "side" else "tier_rings_cb", 70, pieces=codes,
              joins=[((codes[0], "right"), (codes[0], "left"))], values=dict(cm=cm))
     ctx.step("tier_join", 71, pieces=codes, joins=[((codes[1], "top"), (codes[0], "bottom"))], values=dict(ratio=p["ratio"]))
+    ctx.step("tier_gather_top", 72, pieces=codes[:1], values=dict(ratio=p["ratio"]))
     ctx.step("tier_hem", 95, pieces=codes[-1:], figure=False, values=dict(cm=p["hem"]))
     if ctx.g.kind == "dress":
         _dress_skirt_join(ctx, [(first.code, "top", first.cut_rec.n)], "gathered")
@@ -1480,6 +1482,8 @@ def draft_skirt_waistband(ctx, p):
         ctx.join("gathered", [sk["top"]], [(wb.code, "bottom", 1)])
     elif sk["type"] in ("gored", "tiered"):
         ctx.join("attached", [sk["top"]], [(wb.code, "bottom", 1)])
+    elif sk["type"] == "a_line":
+        ctx.join("attached", sk["tops"], [(wb.code, "bottom", 1)])
     ctx.ease_row("waist", "waist", sz.waist, sz.waist + EASE["waistband_waist"], garment="waistband")
     ctx.girths.append(dict(garment=ctx.g.code, measure="waist", body=sz.waist, finished=sz.waist + EASE["waistband_waist"],
                            seams=1, check=True))

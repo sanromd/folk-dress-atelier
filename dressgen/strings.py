@@ -366,6 +366,7 @@ COMPONENTS_EN = {
     "spec.excludes": "{{a}} does not combine with {{b}}.",
     "spec.needs": "{{a}} does not combine with {{b}}.",
     # seam checks (plan 8.2)
+    "check.tier_opening": "The opening ({{cm, f0}} cm) ends at least 2 cm above the first tier seam ({{depth, f1}} cm below the waist).",
     "seamcheck.sleeve_cap": "Sleeve cap {{cap, f1}} cm over the armhole {{ah, f1}} cm: ratio {{r, f2}} (range {{lo, f2}} to {{hi, f2}}).",
     "seamcheck.flutter": "Flutter edge {{span, f1}} cm matches the upper armhole between the notches.",
     "seamcheck.collar": "Collar neck edge {{collar, f1}} cm against the neckline {{neck, f1}} cm: difference {{d, f2}} cm (at most {{tol, g}} cm).",

@@ -11,7 +11,8 @@
   "gorset_strap": "Gorset strap ends {{cm, f1}} cm inside the blouse shoulder point (at least 2 cm so the puff sleeve shows).",
   "hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so she does not step on it).",
   "huipil_neck": "Huipil neck opening {{perim, f1}} cm; head {{head, f1}} cm ({{source}}); needs head + 5 cm to pass over the head.",
-  "ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled)."
+  "ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled).",
+  "tier_opening": "The opening ({{cm, f0}} cm) ends at least 2 cm above the first tier seam ({{depth, f1}} cm below the waist)."
  },
  "choice": {
   "edge": {
@@ -753,6 +754,7 @@
   "skirt_to_bodice": "Sew the skirt to the bodice at the waist seam, right sides together. Match CF, CB and the side seams. Finish the seam and press it towards the bodice.",
   "stay_stitch_neck": "Stay-stitch the necklines of the front and the backs, 0.5 cm from the edge.",
   "stay_stitch_neck_fold": "Stay-stitch the necklines of the front and the back, 0.5 cm from the edge.",
+  "tier_gather_top": "Sew two rows of long stitches at the top of tier 1, 0.5 and 1.0 cm from the edge. Gather it {{ratio, f1}} : 1 to the waist edge.",
   "tier_hem": "Hem the lowest tier: turn up {{cm, g}} cm, turn 1 cm under, then the rest. Stitch at 2 mm from the fold.",
   "tier_join": "Gather the top of each lower tier {{ratio, f1}} : 1 to the tier above. Sew, finish the seam, and press it up.",
   "tier_rings_cb": "Join the panels of each tier into a ring. Finish the seams with overlock or zigzag. In tier 1, put one seam at the centre back and leave it open above the notch ({{cm, f0}} cm) for the opening.",
