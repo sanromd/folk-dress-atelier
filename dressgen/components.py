@@ -216,9 +216,9 @@ class Ctx:
             self.g.pieces.append(p)
             self.pieces.append(p)
 
-    def join(self, kind, a, b, rev=False):
+    def join(self, kind, a, b, rev=False, outside_b=0.0):
         from .sewing import Join
-        self.joins.append(Join(kind, a, b, rev))
+        self.joins.append(Join(kind, a, b, rev, outside_b))
 
     def step(self, key, phase, **kw):
         values = kw.pop("values", {})
@@ -997,6 +997,13 @@ def _facing(ctx, body, draft, nm, code, back=False, depth=5.0):
     return p
 
 
+def _neck_beyond_cb(ctx):
+    """Length (cm) of the two back neck edges beyond the CB lines: the button extensions and facings, which a collar
+    that ends at CB does not cover."""
+    cb = ctx.g.state["cb"]
+    return 2 * (cb["ext"] + cb["fac"]) if cb["mode"] == "buttons" else 0.0
+
+
 @component("collar", "none", ("dress", "blouse"), [], interfaces=("neck",), source="golden")
 def draft_collar_none(ctx, p):
     pass
@@ -1013,7 +1020,8 @@ def draft_collar_flat(ctx, p):
         for e, t in zip(pc.edges, ("bias_bound", "bagged", "bagged")):
             e.seam = t
     ctx.add(pc)
-    ctx.join("attached", [(f"{X}-6", "neck", 2)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
+    ctx.join("attached", [(f"{X}-6", "neck", 2)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)],
+             outside_b=_neck_beyond_cb(ctx))
     late = _late(ctx)
     ctx.step("collar_make", 37 + late, pieces=[pc.code])
     ctx.step("collar_place" if st["cb"]["mode"] == "buttons" else "collar_place_open", 38 + late,
@@ -1040,7 +1048,8 @@ def draft_collar_frill(ctx, p):
     fr_.edges[0].seam = "gathered_overlocked"
     fr_.edges[2].seam = "hem_rolled"
     ctx.add(fr_)
-    ctx.join("gathered", [(fr_.code, "top", fr_.cut_rec.n)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
+    ctx.join("gathered", [(fr_.code, "top", fr_.cut_rec.n)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)],
+             outside_b=_neck_beyond_cb(ctx))
     ctx.step("frill_collar", 38 + _late(ctx), pieces=[fr_.code, f"{X}-1"], joins=[((fr_.code, "top"), (f"{X}-1", "neck"))],
              values=dict(ratio=p["ratio"]))
     st["collar_len"] = L

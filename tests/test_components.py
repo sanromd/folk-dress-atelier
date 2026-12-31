@@ -314,3 +314,22 @@ def test_example_skirt_plackets_are_in_a_seam():
         step = next(a for a in d["assembly"] if a["id"].startswith("B.placket_stay"))
         assert step["id"] == "B.placket_stay_seam", did
         assert "Trim the allowance of the opening to 1 cm" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("closure", ["back_buttons", "back_zip"])
+def test_collar_seam_record_covers_cb_to_cb(closure):
+    """A collar ends at the CB line: its seam record leaves out the back button facings, so it compares the collar
+    with the same CB-to-CB neckline as the seam check (flat collar within 0.3 cm). The frill is gathered to the same
+    neckline."""
+    recs = {}
+    for collar in ("flat", "frill"):
+        d = api.draft(dict(spec=dress_spec(("fitted", "round", collar, "cap", "plain", "a_line", "plain", closure)),
+                           size="110"))
+        assert "error" not in d, d.get("error")
+        recs[collar] = next(r for r in d["seams"] if r["a"][0]["piece"] == "T-A-6")
+        assert (recs[collar]["outside_b"] > 0) == (closure == "back_buttons")
+        if collar == "flat":
+            chk = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.collar")
+            assert abs(recs[collar]["length_b"] - chk["text"]["values"]["neck"]) < 1e-3
+            assert abs(recs[collar]["diff"]) <= 0.3
+    assert abs(recs["flat"]["length_b"] - recs["frill"]["length_b"]) < 1e-6

@@ -189,3 +189,16 @@ def test_vest_interfacing_is_not_fused_on_velvet(fabric, key):
     step = next(a for a in d["assembly"] if a["id"].startswith("G.vest_interface"))
     assert step["id"] == key
     assert ("Do not fuse velvet" in api.render(step["text"])) == key.endswith("_pile")
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_collar_seam_record_matches_the_seam_check(drafts, s):
+    """D4: the seams[] record of the flat collar compares it with the CB-to-CB neckline (the back button facings are
+    outside the seam), and gives the same lengths as seamcheck.collar."""
+    d = drafts[("D4", s)]
+    rec = next(r for r in d["seams"] if r["a"][0]["piece"] == "D4-A-6" and r["a"][0]["edge"] == "neck")
+    chk = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.collar")
+    v = chk["text"]["values"]
+    assert rec["outside_b"] > 0
+    assert abs(rec["length_a"] - v["collar"]) < 1e-3 and abs(rec["length_b"] - v["neck"]) < 1e-3
+    assert abs(abs(rec["diff"]) - v["d"]) < 1e-3 and abs(rec["diff"]) <= 0.3
