@@ -79,7 +79,7 @@ def seam_checks(ctx):
         if cb["mode"] in ("buttons", "zip"):
             slit = st["low_yb"] - bk.pts["CN"][1]
             if g.kind == "dress":
-                slit += 12.0 if cb["mode"] == "buttons" else cb["into_skirt"]
+                slit += cb["below"]
         if st["neck"]["shape"] == "keyhole":
             slit = max(slit, st["neck"]["slit"])
         perim = neck + 2 * slit
@@ -112,7 +112,9 @@ def seam_checks(ctx):
                 girth = j["girth"] + 2 * slit
                 ok = girth >= need
             elif cb.get("side"):
-                girth = j["girth"] + 2 * cb["side"]
+                # the side opening crosses the waist seam: it opens the ring by its longer part, above or below
+                so = st["side_open"]
+                girth = j["girth"] + 2 * max(so["above"], so["below"])
                 ok = girth >= need
             else:
                 girth = j["girth"]
