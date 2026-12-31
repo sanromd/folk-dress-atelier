@@ -260,3 +260,35 @@ def test_new_skirts_draft_as_skirt_garments(skirt):
     assert all(c["ok"] for c in d["checks"] + d["seam_checks"] + d["assembly_checks"])
     if skirt == "tiered":
         assert "tier_gather_top" in _ids(d)
+
+
+@pytest.mark.parametrize("sleeve", ["puff_short", "puff_34", "long_cuff"])
+@pytest.mark.parametrize("kind", ["blouse", "dress"])
+def test_sleeve_band_is_a_ring_before_it_is_sewn(kind, sleeve):
+    """The sleeve hem is already a tube when the band is sewn to it: the band ends are joined into a ring first,
+    and that seam is a join that the assembly checks count."""
+    combo = ("fitted", "round", "none", sleeve, "plain", "gathered", "plain", "back_buttons")
+    sp = dress_spec(combo)
+    if kind == "blouse":
+        sp["garments"][0]["kind"] = "blouse"
+        sp["garments"][0]["components"] = [c for c in sp["garments"][0]["components"]
+                                           if c["slot"] in ("bodice", "neckline", "collar", "sleeve", "closure")]
+        sp["garments"][0]["components"][0]["type"] = "blouse"
+    d = api.draft(dict(spec=sp, size="110"))
+    assert "error" not in d, d.get("error")
+    band = "T-A-4"
+    ring = [s for s in d["seams"] if {(x["piece"], x["edge"]) for x in s["a"] + s["b"]} == {(band, "left"), (band, "right")}]
+    assert len(ring) == 1 and ring[0]["kind"] == "seam" and abs(ring[0]["diff"]) < 1e-9
+    P = {p["code"]: p for p in d["pieces"]}
+    assert {e["seam"] for e in P[band]["edges"] if e["name"] in ("left", "right")} == {"plain_enclosed"}
+    ids = [a["id"] for a in d["assembly"]]
+    hem = next(i for i in ids if i.startswith("A.gather_sleeve_hem"))
+    assert ids.index("A.band_ring") < ids.index(hem)
+    assert all(c["ok"] for c in d["assembly_checks"])
+
+
+def test_example_blouses_join_the_sleeve_band_ends():
+    for did in ("D1", "D2", "D4"):
+        d = api.draft(dict(design=did, size="110"))
+        ids = [a["id"] for a in d["assembly"]]
+        assert ids.index("A.band_ring") + 1 == ids.index("A.gather_sleeve_hem"), did

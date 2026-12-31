@@ -41,6 +41,7 @@ STEPS = {
     "side_and_sleeve_french": "Sew the side seam and the sleeve seam in one pass with a French seam.",
     "side_seams": "Sew the side seams ({{seam}}).",
     "side_seams_french": "Sew the side seams with a French seam (0.4 cm, then 0.6 cm).",
+    "band_ring": "Sew the ends of each band together, right sides together, 1 cm. Press the seam open.",
     "gather_sleeve_hem": "Gather the sleeve hem to the band length. Baste the lace or randa edge to the right side of the sleeve hem.",
     "gather_sleeve_hem_nolace": "Gather the sleeve hem to the band length.",
     "sew_band": "Sew the band over the lace. Fold the band to the inside. Slip-stitch it on the seam line.",

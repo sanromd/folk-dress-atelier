@@ -743,10 +743,15 @@ def _set_in(ctx, style, p):
                       2 * band_w + 2 * SA, Cut(2), sa=0.0, fabric=ctx.g.fabric,
                       note=T("note.finished_size", l=band_len, w=band_w), grain="horizontal", garment=ctx.g.kind_name)
     band.lines.append(("fold", [(0, band_w + SA), (band_len + 2 * SA, band_w + SA)]))
+    for e in band.edges:
+        if e.name in ("left", "right"):      # the band ends are sewn into a ring; the folded band encloses the seam
+            e.seam = "plain_enclosed"
     ctx.add(band)
+    ctx.join("seam", [(band.code, "right", 1)], [(band.code, "left", 1)], rev=True)
     ctx.join("gathered", [(f"{X}-3", "hem", 1)], [(f"{X}-4", "top", 1)])
     ctx.ease_row(loc, loc, getattr(sz, loc), band_len)
     lace = "" if p.get("lace", True) else "_nolace"
+    ctx.step("band_ring", 64.5, pieces=[band.code], joins=[((band.code, "right"), (band.code, "left"))])
     ctx.step("gather_sleeve_hem" + lace, 65, pieces=[f"{X}-3", band.code], joins=[((f"{X}-3", "hem"), (band.code, "top"))])
     ctx.step("sew_band" + lace, 66, pieces=[band.code], figure=False)
 
