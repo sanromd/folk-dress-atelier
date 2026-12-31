@@ -57,4 +57,4 @@ A design is a spec: JSON that names its garments and the component in each slot.
 
 ## Regression
 
-`tests/test_golden.py` drafts D1 to D4 from their specs against the approved golden files. `tests/test_steps.py` checks the step wording against `tests/golden/steps.json`. `tests/test_components.py` drafts a pairwise sample of dress combinations (every compatible pair of component types at least once) on the size grid 104 to 140 cm plus 110, 122, and 152, and requires every check to pass.
+`tests/test_golden.py` drafts D1 to D4 from their specs against the approved golden files. `tests/test_steps.py` checks the step wording against `tests/golden/steps.json`. `tests/test_components.py` drafts a pairwise sample of dress combinations (every compatible pair of component types at least once) on the size grid 104 to 140 cm in 6 cm steps plus 152 cm, and requires every check to pass.
