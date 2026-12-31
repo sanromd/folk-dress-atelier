@@ -181,6 +181,7 @@ class Join:
     reverse: bool = False             # edge b runs against edge a when the two are sewn
     outside_b: float = 0.0            # cm of side b that the seam does not cover (the back button facings beyond the
                                       # CB lines, under a collar that ends at CB)
+    outside_a: float = 0.0            # cm of side a that is not sewn to side b (the end allowances of a frill strip)
 
 
 SEAM_TOL = {"seam": 0.5, "eased": 0.6}     # cm; a larger difference raises a flag
@@ -196,10 +197,11 @@ def seams_and_notches(pieces, joins):
         return sum(polylen(P[c].edge(e).pts) * k for c, e, k in side)
 
     for j in joins:
-        la, lb = length(j.a), length(j.b) - j.outside_b
+        la, lb = length(j.a) - j.outside_a, length(j.b) - j.outside_b
         rec = dict(kind=j.kind, a=[dict(piece=c, edge=e, times=k) for c, e, k in j.a],
                    b=[dict(piece=c, edge=e, times=k) for c, e, k in j.b], reverse=j.reverse,
-                   length_a=la, length_b=lb, diff=la - lb, outside_b=j.outside_b)
+                   length_a=la, length_b=lb, diff=la - lb, outside_b=j.outside_b,
+                   outside_a=j.outside_a)
         seams.append(rec)
         if j.kind in SEAM_TOL and abs(la - lb) > SEAM_TOL[j.kind] + 1e-9:
             flags.append(dict(severity="warning", text=T("flag.seam_length", a=f"{j.a[0][0]} {j.a[0][1]}",

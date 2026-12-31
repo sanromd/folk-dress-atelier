@@ -216,9 +216,9 @@ class Ctx:
             self.g.pieces.append(p)
             self.pieces.append(p)
 
-    def join(self, kind, a, b, rev=False, outside_b=0.0):
+    def join(self, kind, a, b, rev=False, outside_b=0.0, outside_a=0.0):
         from .sewing import Join
-        self.joins.append(Join(kind, a, b, rev, outside_b))
+        self.joins.append(Join(kind, a, b, rev, outside_b, outside_a))
 
     def step(self, key, phase, **kw):
         values = kw.pop("values", {})
@@ -1048,8 +1048,10 @@ def draft_collar_frill(ctx, p):
     fr_.edges[0].seam = "gathered_overlocked"
     fr_.edges[2].seam = "hem_rolled"
     ctx.add(fr_)
+    # the strip's end and panel-join allowances are not gathered onto the neckline
+    ends = fr_.cut_rec.n * polylen(fr_.edges[0].pts) - L
     ctx.join("gathered", [(fr_.code, "top", fr_.cut_rec.n)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)],
-             outside_b=_neck_beyond_cb(ctx))
+             outside_b=_neck_beyond_cb(ctx), outside_a=max(0.0, ends))
     ctx.step("frill_collar", 38 + _late(ctx), pieces=[fr_.code, f"{X}-1"], joins=[((fr_.code, "top"), (f"{X}-1", "neck"))],
              values=dict(ratio=p["ratio"]))
     st["collar_len"] = L

@@ -333,3 +333,11 @@ def test_collar_seam_record_covers_cb_to_cb(closure):
             assert abs(recs[collar]["length_b"] - chk["text"]["values"]["neck"]) < 1e-3
             assert abs(recs[collar]["diff"]) <= 0.3
     assert abs(recs["flat"]["length_b"] - recs["frill"]["length_b"]) < 1e-6
+
+
+def test_frill_collar_seam_counts_only_the_gathered_length():
+    """The frill strip's end allowances are not gathered onto the neckline: the seam record gives the set ratio."""
+    d, _ = _draft(("fitted", "round", "frill", "cap", "plain", "gathered", "plain", "back_buttons"))
+    sm = next(s for s in d["seams"] if s["a"][0]["piece"].endswith("-6"))
+    assert sm["outside_a"] > 0
+    assert abs(sm["length_a"] / sm["length_b"] - 1.8) < 0.01
