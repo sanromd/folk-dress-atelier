@@ -464,7 +464,11 @@ class Flat:
                 for sgn in (1, -1):
                     self.sawtooth([(sgn * 1.5, cn + 0.3), (sgn * 1.5, yw - 0.2)], w=1.1, col="teal", period=0.75)
                 n, xt, r = DZ.D4_TRIM_PER_SIDE, DZ.D4_TRIM_FROM_CF, DZ.D4_TRIM_MM / 20.0
-                ys = [cn + 1.2 + i * (yw - cn - 2.2) / (n - 1) for i in range(n)]
+                ys = DZ.trim_rows(cn, yw)
+                # stitched-down rosa cord: one zigzag from row to row, its corners on the buttons or dots of
+                # alternate sides; drawn first, so it ends at the edge of each button or dot
+                zz = DZ.d4_cord_points(xt, ys)
+                self.layers.append(f'<path d="{_d(zz, False)}" fill="none" stroke="{self.fill("rosa") if self.colour else INK}" stroke-width="0.16" stroke-linejoin="round"/>')
                 for sgn in (1, -1):
                     for y in ys:
                         if DZ.trim_kind(self.sz) == "button":
@@ -472,11 +476,6 @@ class Flat:
                         else:                       # padded satin-stitch dot: a raised disc, no holes
                             self.layers.append(f'<circle cx="{sgn * xt:.3f}" cy="{y:.3f}" r="{r}" fill="{self.fill("#c8186f")}" '
                                                f'stroke="{INK}" stroke-width="0.05"/>')
-                zz = []
-                for i, y in enumerate(ys):
-                    zz.append((xt if i % 2 == 0 else -xt, y))
-                    zz.append((-xt if i % 2 == 0 else xt, y))
-                self.layers.append(f'<path d="{_d(zz, False)}" fill="none" stroke="{self.fill("rosa") if self.colour else INK}" stroke-width="0.16" stroke-linejoin="round"/>')
                 self.callout((xt, ys[2]), (-14, ys[2] - 4), 11)
             # embroidery
             key = "d2_gorset_spray" if did == "D2" else "d4_gorset_spray"

@@ -104,7 +104,7 @@ def generate(design_id, measurements="110"):
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          anchor=pl.anchor, repeat=pl.repeat, transfer=bool(MOTIFS.get(pl.key))) for pl in pls],
         fabrics=[dict(fabric=f, width_cm=v["width_cm"], length_cm=v["length_cm"], buy_m=v["buy_m"]) for f, v in lay.items()],
-        notions=DZ.notions(design_id, sz),
+        notions=DZ.notions(design_id, sz, ps),
     ))
 
 

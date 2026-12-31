@@ -29,7 +29,7 @@ from . import embroidery as E
 from . import seamstress as SM
 from . import text as TX
 from .blocks import skirt_length
-from .designs import DESIGNS, PALETTE, D2_STRIPES
+from .designs import DESIGNS, PALETTE, D2_STRIPES, notions as design_notions
 from .sizes import SIZES, ORDER
 
 from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
@@ -424,7 +424,7 @@ def build(did):
     S.append(tbl([["Fabric", "g/m²", "Width cm", "Needle", "Stitch mm", "Pressing", "How sure"]] +
                  [[P(a, SMALL), b, c, P(d, SMALL), e, P(f, SMALL), g] for a, b, c, d, e, f, g in SM.FABRIC_SPECS],
                  [38, 15, 16, 32, 14, 50, 15]))
-    S += [Spacer(1, 2 * mm), P(SM.THREAD_SPEC, SMALL), P("Notions", H2)] + [P("• " + n, SMALL) for n in D["notions"]]
+    S += [Spacer(1, 2 * mm), P(SM.THREAD_SPEC, SMALL), P("Notions", H2)] + [P("• " + n, SMALL) for n in design_notions(did)]
     S += [P("Seam finishes", H2)]
     S.append(tbl([["Garment", "Finish"]] + [[P(f"<b>{a}</b>", SMALL), P(b, SMALL)] for a, b in SM.SEAM_FINISH], [44, 136]))
     S.append(PageBreak())

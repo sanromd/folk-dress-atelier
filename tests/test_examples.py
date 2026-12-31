@@ -268,3 +268,28 @@ def test_d4_peplum_tabs_are_cotton_sateen(drafts, s):
     assert "D4-G-5" not in [p["piece"] for p in velvet["pieces"]]
     step = next(x for x in d["assembly"] if x["id"].endswith("vest_tabs"))
     assert "velvet" not in api.render(step["text"])
+
+
+@pytest.mark.parametrize("did", ["D1", "D2", "D3", "D4"])
+@pytest.mark.parametrize("s", SIZES)
+def test_notions_give_counts_and_lengths_for_the_size(drafts, did, s):
+    """The notions of one size give its own counts and lengths (no range, no placeholder); the blouse buttons and
+    the gorset hooks match the marks on the pieces."""
+    d = drafts[(did, s)]
+    assert not [n for n in d["notions"] if "{" in n or "4-5" in n]
+    P = {p["code"]: p for p in d["pieces"]}
+    for code, kind, word in ((f"{did}-A-2", "buttonhole", "buttons 10 mm (blouse)"),
+                             (f"{did}-G-1", "hook", "pairs hooks and eyes (gorset)")):
+        if code in P:
+            n = sum(1 for m in P[code]["marks"] if m["kind"] == kind)
+            assert any(x.startswith(f"{n} ") and word in x for x in d["notions"]), (code, d["notions"])
+    if did == "D4":
+        for word in ("rosa cotton cord", "bias binding", "brown cotton cord"):
+            assert any(word in x and (" cm" in x or " m " in x) for x in d["notions"]), word
+
+
+def test_d4_flat_draws_the_lacing_as_a_zigzag():
+    """The D4 lacing cord runs from row to row on alternate sides (a zigzag), not across each row (a ladder)."""
+    from dressgen import designs as DZ
+    pts = DZ.d4_cord_points(2.7, [10.0, 15.0, 20.0, 25.0, 30.0])
+    assert all(a[1] < b[1] and a[0] == -b[0] for a, b in zip(pts, pts[1:]))

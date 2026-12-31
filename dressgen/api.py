@@ -196,7 +196,7 @@ def draft(req: dict) -> dict:
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
-        notions=DZ.notions(did, sz) if D else sp.get("notions", []),
+        notions=DZ.notions(did, sz, ps) if D else sp.get("notions", []),
     )
     return to_json(out)
 
