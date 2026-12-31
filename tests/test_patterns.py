@@ -157,12 +157,27 @@ def test_every_skirt_has_placket_and_notches():
         assert sum(len(e.notches) for e in ps[f"{did}-C"].edges) >= 10
 
 
+def _same_api_value(a, b, tol=1.5e-3):
+    """Equal JSON values; numbers may differ by one step of the 3-decimal export rounding (CPU-specific numpy paths)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) <= tol
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same_api_value(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same_api_value(x, y, tol) for x, y in zip(a, b))
+    return a == b
+
+
 def test_api_data_is_current(tmp_path):
     """data/api/ (copied by atelier-studio) matches a fresh export: run `python -m dressgen.web` after a change."""
+    import json
     import pathlib
     from dressgen import web
     out = pathlib.Path(web.write_api_data(str(tmp_path)))
     kept = pathlib.Path(__file__).resolve().parents[1] / "data" / "api"
     assert sorted(p.name for p in out.iterdir()) == sorted(p.name for p in kept.iterdir())
-    stale = [p.name for p in out.iterdir() if p.read_bytes() != (kept / p.name).read_bytes()]
+    stale = [p.name for p in out.iterdir() if p.read_bytes() != (kept / p.name).read_bytes()
+             and not (p.suffix == ".json" and _same_api_value(json.loads(p.read_bytes()), json.loads((kept / p.name).read_bytes())))]
     assert not stale, f"data/api is out of date: {stale[:5]}"
