@@ -19,7 +19,7 @@ STEPS = {
     # ---- bodice and blouse
     "stay_stitch_neck": "Stay-stitch the necklines of the front and the backs, 0.5 cm from the edge.",
     "stay_stitch_neck_fold": "Stay-stitch the necklines of the front and the back, 0.5 cm from the edge.",
-    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it between the CB line and the facing edge.",
+    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it from {{past, g}} cm past the CB line to the facing edge.",
     "shoulders": "Sew the shoulder seams ({{seam}}).",
     "shoulders_french": "Sew the shoulder seams with a French seam (0.4 cm, then 0.6 cm).",
     "fold_facings": "Fold the back facings to the inside on the fold line. Press.",
@@ -60,6 +60,7 @@ STEPS = {
     "frill_collar": "Hem the outer edge of the frill. Gather the frill {{ratio, f1}} : 1 to the neckline. Match the notches to the shoulder seams and the centre. Baste it to the right side of the neckline, ends at the opening.",
     # ---- vest (gorset)
     "vest_interface": "Fuse or baste the interfacing (cotton or silk organza) to the centre-front pieces.",
+    "vest_interface_pile": "Baste the interfacing (cotton or silk organza) to the wrong side of the centre-front pieces. Do not fuse velvet.",
     "vest_princess": "Sew the princess seams of the outer fabric. Match the notch. Clip the curve every 1 cm to 2 mm from the stitch line.",
     "vest_press": "Press the princess seams open from the wrong side.",
     "vest_press_pile": "Press the seams open from the wrong side on a needle board or a thick towel. Do not press the pile.",

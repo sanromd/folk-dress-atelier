@@ -164,3 +164,28 @@ def test_curved_band_is_a_ring_before_it_is_topstitched(drafts, s):
     match = next(a for a in d["assembly"] if a["id"] == "E.band_match")
     assert "into a ring" in api.render(match["text"])
     assert {j["a"]["seam"] for j in match["joins"]} == {"plain_open_overlocked"}
+
+
+@pytest.mark.parametrize("did,s", [c for c in CASES if c[0] != "D3"])
+def test_button_stand_interfacing_reaches_past_cb(drafts, did, s):
+    """The step puts the interfacing from the given distance past the CB line to the facing edge; the drafted piece
+    is exactly that wide (the facing edge is the lowest x of the back neck, CB is x = 0)."""
+    d = drafts[(did, s)]
+    P = {p["code"]: p for p in d["pieces"]}
+    stand, back = P[f"{did}-A-7"], P[f"{did}-A-2"]
+    facing_x = next(e for e in back["edges"] if e["name"] == "facing")["pts"][0][0]
+    step = next(a for a in d["assembly"] if a["id"] == "A.interface_stand")
+    past = step["text"]["values"]["past"]
+    assert abs((stand["bounds"][2] - stand["bounds"][0]) - (past - facing_x)) < 1e-6
+    assert f"from {past:g} cm past the CB line to the facing edge" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("fabric,key", [("cotton velvet, black", "G.vest_interface_pile"),
+                                        ("linen, red", "G.vest_interface")])
+def test_vest_interfacing_is_not_fused_on_velvet(fabric, key):
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "G", "kind": "vest", "fabric": fabric, "components": [{"slot": "bodice", "type": "princess_vest"}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    step = next(a for a in d["assembly"] if a["id"].startswith("G.vest_interface"))
+    assert step["id"] == key
+    assert ("Do not fuse velvet" in api.render(step["text"])) == key.endswith("_pile")

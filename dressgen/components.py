@@ -32,6 +32,7 @@ HEAD_CLEARANCE = 5.0    # cm over the head girth for an opening that passes over
 PULL_ON_EASE = 4.0      # cm over the chest for a girth that passes over the shoulders (inferred)
 CIRCLE_STRETCH = 1.5    # cm the bias waist of a circle skirt grows when sewn (same rule as garments.circle_skirt_quarters)
 BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back facing (blouse rule)
+STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB line into the back (step.interface_stand)
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
@@ -361,11 +362,13 @@ def draft_back_buttons(ctx, p):
     st, cb = ctx.g.state, ctx.g.state["cb"]
     ext, fac = cb["ext"], cb["fac"]
     bk = st["bk"]
-    stand = rect_piece(T("piece.button_stand_interfacing"), ctx.code(7), ext + fac + 1.0, st["low_yb"] - bk.pts["CN"][1],
-                       Cut(2), sa=0.0, fabric=INTERFACING, note=T("note.button_stand", w=ext + fac + 1.0),
+    # from the facing edge over the facing and the extension to STAND_PAST_CB past the CB line
+    stand = rect_piece(T("piece.button_stand_interfacing"), ctx.code(7), ext + fac + STAND_PAST_CB,
+                       st["low_yb"] - bk.pts["CN"][1], Cut(2), sa=0.0, fabric=INTERFACING,
+                       note=T("note.button_stand", w=ext + fac + STAND_PAST_CB),
                        garment=ctx.g.kind_name, fabric_role="interfacing")
     ctx.add(stand)
-    ctx.step("interface_stand", 15, pieces=[stand.code, f"{ctx.g.prefix}-2"], values=dict(piece=stand.code))
+    ctx.step("interface_stand", 15, pieces=[stand.code, f"{ctx.g.prefix}-2"], values=dict(piece=stand.code, past=STAND_PAST_CB))
     ctx.step("fold_facings", 35, pieces=[f"{ctx.g.prefix}-2"], figure=False)
     ctx.step("buttons_back", 98, figure=False, values=dict(n=st["n_buttons"]))
     if ctx.g.kind == "dress":
@@ -1540,10 +1543,11 @@ def draft_vest(ctx, p):
                            seams=6, check=True))
     ctx.g.state["front"] = f"{X}-1"
     codes = [f"{X}-{i}" for i in range(1, 5)]
-    ctx.step("vest_interface", 15, pieces=[f"{X}-1"])
+    pile = "velvet" in ctx.g.fabric.lower()     # an iron crushes the pile: no fusing, seams pressed on a needle board
+    ctx.step("vest_interface_pile" if pile else "vest_interface", 15, pieces=[f"{X}-1"])
     ctx.step("vest_princess", 30, pieces=codes, joins=[((f"{X}-1", "princess"), (f"{X}-2", "princess")),
                                                         ((f"{X}-3", "princess"), (f"{X}-4", "princess"))])
-    ctx.step("vest_press_pile" if "velvet" in ctx.g.fabric.lower() else "vest_press", 31, figure=False)
+    ctx.step("vest_press_pile" if pile else "vest_press", 31, figure=False)
     ctx.step("vest_shoulders", 32, pieces=[f"{X}-1", f"{X}-3"], joins=[((f"{X}-1", "shoulder"), (f"{X}-3", "shoulder"))])
     ctx.step("vest_bag", 40, pieces=codes)
     ctx.step("vest_trim_turn", 41, figure=False)
