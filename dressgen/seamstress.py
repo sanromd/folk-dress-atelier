@@ -76,16 +76,28 @@ SEWING = {
         'Embroider the side fronts before you cut them. Use a frame, tear-away stabiliser below and water-soluble topping above.',
     ],
     "d4_gorset_trim": [
-        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the covered buttons flat, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.',
+        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.',
+    ],
+    "d4_gorset_trim_dots": [
+        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from each edge, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm. Couch the rosa cord in a zigzag between the dots. Stitch the cord down along its full length.',
     ],
 }
+
+# Design step groups that hold small hard parts: below sizes.HARD_PARTS_MIN_HEIGHT the second group replaces the first.
+HARD_PARTS_GROUPS = {"d4_gorset_trim": "d4_gorset_trim_dots"}
+
+
+def group_for(grp, sz):
+    """The design step group to use at this size (embroidery instead of small hard parts below 122 cm)."""
+    from .sizes import hard_parts_ok
+    return grp if hard_parts_ok(sz) else HARD_PARTS_GROUPS.get(grp, grp)
 
 STEP_TITLES = {"prep": "Before you cut", "embroidery_transfer": "Embroidery: transfer, threads, stitches",
                "wianek": "Wianek and hair flowers", "applique": "Appliqué flags", "d1_band": "Curved band (D1)",
                "d2_gorset": "Gorset embroidery (D2)", "d2_skirt": "Wełniak stripes and band (D2)",
                "d3_huipil": "Huipil embroidery (D3)", "d3_huipil_trim": "Huipil trim (D3)", "d3_skirt": "Enagua band (D3)",
                "d3_starch": "Holán (D3)", "d4_collar": "Randa collar (D4)", "d4_gorset": "Gorset embroidery (D4)",
-               "d4_gorset_trim": "Gorset trim (D4)"}
+               "d4_gorset_trim": "Gorset trim (D4)", "d4_gorset_trim_dots": "Gorset trim (D4)"}
 
 
 # --------------------------------------------------------------------------- fabric specs

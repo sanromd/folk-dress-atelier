@@ -463,16 +463,21 @@ class Flat:
             if did == "D4":
                 for sgn in (1, -1):
                     self.sawtooth([(sgn * 1.5, cn + 0.3), (sgn * 1.5, yw - 0.2)], w=1.1, col="teal", period=0.75)
-                ys = [cn + 1.2 + i * (yw - cn - 2.2) / 4 for i in range(5)]
+                n, xt, r = DZ.D4_TRIM_PER_SIDE, DZ.D4_TRIM_FROM_CF, DZ.D4_TRIM_MM / 20.0
+                ys = [cn + 1.2 + i * (yw - cn - 2.2) / (n - 1) for i in range(n)]
                 for sgn in (1, -1):
                     for y in ys:
-                        self.button(sgn * 2.75, y, 0.48, "#c8186f")
+                        if DZ.trim_kind(self.sz) == "button":
+                            self.button(sgn * xt, y, r, "#c8186f")
+                        else:                       # padded satin-stitch dot: a raised disc, no holes
+                            self.layers.append(f'<circle cx="{sgn * xt:.3f}" cy="{y:.3f}" r="{r}" fill="{self.fill("#c8186f")}" '
+                                               f'stroke="{INK}" stroke-width="0.05"/>')
                 zz = []
                 for i, y in enumerate(ys):
-                    zz.append((2.75 if i % 2 == 0 else -2.75, y))
-                    zz.append((-2.75 if i % 2 == 0 else 2.75, y))
+                    zz.append((xt if i % 2 == 0 else -xt, y))
+                    zz.append((-xt if i % 2 == 0 else xt, y))
                 self.layers.append(f'<path d="{_d(zz, False)}" fill="none" stroke="{self.fill("rosa") if self.colour else INK}" stroke-width="0.16" stroke-linejoin="round"/>')
-                self.callout((2.75, ys[2]), (-14, ys[2] - 4), 11)
+                self.callout((xt, ys[2]), (-14, ys[2] - 4), 11)
             # embroidery
             key = "d2_gorset_spray" if did == "D2" else "d4_gorset_spray"
             m = getattr(K, key)()
@@ -810,7 +815,7 @@ CALLOUTS = {
     "D4": {1: "Neckline: bias binding under the collar", 2: "Puff sleeve, gathered", 3: "Sleeve band 2 cm with lace edge",
            5: "Saffron waistband 3 cm", 6: "Full circle skirt in saffron linen", 7: "Appliqué flags on a brown cord, 6 cm above the hem",
            9: "Petticoat lace shows 2 cm below the hem", 10: "Three-nation spray on each side-front panel",
-           11: "Teal sawtooth ribbon, covered buttons and stitched-down rosa cord (decorative; closure = hidden hooks)",
+           11: "Teal sawtooth ribbon, padded satin-stitch dots (covered buttons from 122 cm) and stitched-down rosa cord (decorative; closure = hidden hooks)",
            12: "Peplum of folded tabs bound in rosa", 13: "Flat collar in randa-style lace"},
 }
 

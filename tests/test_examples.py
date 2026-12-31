@@ -228,3 +228,28 @@ def test_buttonhole_marks_have_their_real_length(drafts, did, s):
         (k, (x, y), length), = [m for m in wb.marks if m[0] == "buttonhole"]
         x0, x1 = (x - length / 2) * PO.MM, (x + length / 2) * PO.MM
         assert f"M{x0:.1f},{y * PO.MM:.1f} L{x1:.1f},{y * PO.MM:.1f}" in svg
+
+
+@pytest.mark.parametrize("size,height,kind", [("104", None, "dot"), ("110", None, "dot"), ("116", None, "dot"),
+                                              ("122", None, "button"), ("152", None, "button"),
+                                              ("110", 119, "dot"), ("122", 121.5, "dot"), ("116", 122, "button")])
+def test_d4_trim_has_no_small_hard_parts_below_122(size, height, kind):
+    """D4 gorset trim: padded satin-stitch dots 11 mm below 122 cm (chart sizes and custom heights), covered
+    buttons from 122 cm, in the marks, notions, flat, and steps alike."""
+    d = api.draft(dict(design="D4", size=size, measurements={"height": height} if height else {}))
+    assert "error" not in d
+    fr = next(p for p in d["pieces"] if p["code"] == "D4-G-1")
+    marks = [m for m in fr["marks"] if m["kind"] in ("dot", "button")]
+    assert len(marks) == 5 and {m["kind"] for m in marks} == {kind}
+    assert all(abs(m["x"] - 2.7) < 1e-9 for m in marks)
+    if kind == "dot":
+        assert all(m["diameter"] == 1.1 for m in marks)
+    trim = [n for n in d["notions"] if "11 mm" in n and ("dot" in n or "covered" in n)]
+    assert len(trim) == 1 and ("padded satin-stitch dots" in trim[0]) == (kind == "dot")
+    assert ("covered" in trim[0]) == (kind == "button")
+    flat = [s for s in d["flat"]["shapes"] if s["part"] == "vest" and s["kind"] in ("dot", "button")]
+    assert len(flat) == 10 and {s["kind"] for s in flat} == {kind}
+    steps = [s for s in d["assembly"] if s["group"].startswith("d4_gorset_trim")]
+    assert [s["id"] for s in steps] == ["d4_gorset_trim_dots.1" if kind == "dot" else "d4_gorset_trim.1"]
+    text = api.render(steps[0]["text"])
+    assert ("dot" in text) == (kind == "dot") and ("button" in text) == (kind == "button")

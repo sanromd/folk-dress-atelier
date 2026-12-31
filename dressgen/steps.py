@@ -270,9 +270,10 @@ def assembly(ctx, types, groups=None, seams=None):
                              pieces=[c for c in s.pieces if c in P], joins=joins, seam=seam, figure=bool(s.figure and s.pieces)))
         for n in notes:                                   # design steps inside a garment, by phase
             if n.get("garment") == gcode:
-                for i, _ in enumerate(SM.SEWING[n["group"]], 1):
-                    rows.append(dict(id=f"{n['group']}.{i}", garment=gcode, group=n["group"], phase=n["phase"] + i * 1e-3,
-                                     text=T(f"sew.{n['group']}.{i}"), pieces=[], joins=[], seam=None, figure=False))
+                grp = SM.group_for(n["group"], ctx.sz)
+                for i, _ in enumerate(SM.SEWING[grp], 1):
+                    rows.append(dict(id=f"{grp}.{i}", garment=gcode, group=grp, phase=n["phase"] + i * 1e-3,
+                                     text=T(f"sew.{grp}.{i}"), pieces=[], joins=[], seam=None, figure=False))
         rows.sort(key=lambda r: r["phase"])
         out += rows
     for grp in ctx.spec.get("after") or []:

@@ -35,6 +35,14 @@ D2_STRIPES = [("emerald", 14), ("black", 2), ("grass", 8), ("celeste", 5), ("ivo
               ("grass", 8), ("black", 2), ("marigold", 4), ("teal", 6), ("marigold", 2), ("black", 2), ("emerald", 2)]
 
 
+D4_TRIM_PER_SIDE = 5      # decorative buttons or dots on each side of the gorset front opening
+D4_TRIM_FROM_CF = 2.7     # cm from the centre-front edge to the centre of each button or dot
+D4_TRIM_MM = 11           # mm, diameter of the covered buttons and of the padded dots
+# D4 gorset trim notion for every size (booklet); designs.notions() gives the one for a size
+D4_TRIM_NOTION = (f"{2 * D4_TRIM_PER_SIDE} fabric-covered buttons {D4_TRIM_MM} mm, decorative, sewn flat (122 cm and up); "
+                  f"below 122 cm, rosa embroidery cotton for {2 * D4_TRIM_PER_SIDE} padded satin-stitch dots {D4_TRIM_MM} mm "
+                  "instead (no small hard parts)")
+
 DESIGNS = {
     "D1": dict(
         id="D1", slug="d1-dos-chinas", title="Dos Chinas", countries=["Argentina", "Mexico"],
@@ -123,14 +131,14 @@ DESIGNS = {
         tagline="A Kraków gorset with three nations' flowers, a randa collar, and a twirling skirt bordered with papel picado and wycinanki.",
         story=("The gorset follows the cut of a Kraków bodice from Przewóz (Ethnographic Museum in Kraków, bought in "
                "1933): sleeveless, edge-to-edge front, sawtooth ribbons beside the opening, covered buttons and a "
-               "peplum of folded tabs. On cobalt velvet it carries the flowers of all three homelands: poppy and "
+               "peplum of folded tabs; here padded embroidered dots replace the buttons below 122 cm. On cobalt velvet it carries the flowers of all three homelands: poppy and "
                "cornflower (Poland), dahlia and cempasúchil (Mexico), ceibo (Argentina). The blouse collar is a "
                "randa-style lace from Tucumán. The saffron circle skirt — the best twirl of the four — is bordered "
                "with appliqué flags that are at once Mexican papel picado and Polish wycinanki paper cuts."),
         palette=["cobalt", "saffron", "ivory", "teal", "rosa", "emerald", "cochineal", "celeste"],
         garments=[
             ("Blouse", "Ivory cotton batiste, short puff sleeves, flat collar in randa lace (commissioned) or batiste edged with lace."),
-            ("Gorset", "Cobalt cotton velvet, Kraków cut: princess seams, narrow straps, edge-to-edge front with hidden hooks and stitched-down decorative lacing, teal sawtooth ribbon beside the opening, covered buttons, peplum of folded tabs bound in rosa; three-nation flower spray on each side-front panel."),
+            ("Gorset", "Cobalt cotton velvet, Kraków cut: princess seams, narrow straps, edge-to-edge front with hidden hooks and stitched-down decorative lacing, teal sawtooth ribbon beside the opening, covered buttons (padded satin-stitch dots below 122 cm), peplum of folded tabs bound in rosa; three-nation flower spray on each side-front panel."),
             ("Circle skirt", "Full circle in saffron linen or cotton-linen; appliqué border of cut-work flags (papel picado x wycinanki: 32 at size 110, 36 at 122, 44 at 152) in emerald, rosa, cobalt and orange hanging from a brown cord, 6 cm above the hem."),
             ("Petticoat", "White cotton voile, two tiers, lace hem."),
             ("Wianek", "Wreath with poppy, cornflower, dahlia, cempasúchil and ceibo; ribbons in three pairs of flag colours: white-red, green-white-red, celeste-white."),
@@ -139,7 +147,7 @@ DESIGNS = {
                  ("Linen or cotton-linen, saffron", "skirt"), ("Cotton poplin in 4 colours (fat quarters)", "appliqué flags"),
                  ("Cotton voile, white", "petticoat")],
         notions=["Randa lace collar (commission) or 2 cm cotton lace", "4-5 buttons 10 mm (blouse)", "4-5 hooks and eyes (gorset)",
-                 "Teal sawtooth ribbon 12 mm, 2 x front length", "8-10 fabric-covered buttons 11 mm (decorative, sewn flat)",
+                 "Teal sawtooth ribbon 12 mm, 2 x front length", D4_TRIM_NOTION,
                  "Narrow rosa cotton cord or bias, stitched down (decorative lacing)", "Fusible web (cotton-compatible) for appliqué",
                  "Ribbons 15 mm, 6 colours x 35 cm", "1 button 15 mm (waistband)", "20 mm elastic (petticoat)"],
         embroidery=["d4_gorset_spray", "cutwork_flags", "randa_collar_chart"],
@@ -168,9 +176,43 @@ def draft(design_id: str, sz: Size):
     return SP.draft(SP.load(design_id), sz)
 
 
+def trim_kind(sz) -> str:
+    """D4 gorset trim: covered buttons ("button") from 122 cm, padded satin-stitch dots ("dot") below."""
+    from .sizes import hard_parts_ok
+    return "button" if hard_parts_ok(sz) else "dot"
+
+
+def notions(design_id: str, sz: Size):
+    """The notions of an example design for one size."""
+    out = []
+    for n in DESIGNS[design_id]["notions"]:
+        if n is D4_TRIM_NOTION:
+            n = (f"{2 * D4_TRIM_PER_SIDE} fabric-covered buttons {D4_TRIM_MM} mm (decorative, sewn flat)"
+                 if trim_kind(sz) == "button" else
+                 f"Rosa embroidery cotton for {2 * D4_TRIM_PER_SIDE} padded satin-stitch dots {D4_TRIM_MM} mm (decorative)")
+        out.append(n)
+    return out
+
+
+def _mark_trim(design_id, sz, out):
+    """D4: mark the centres of the decorative buttons or dots on the gorset front (left front as drafted)."""
+    if design_id != "D4":
+        return
+    fr = next((p for p in out if p.code == "D4-G-1"), None)
+    if fr is None:
+        return
+    cf = fr.edge("cf").pts
+    cn, yw = cf[-1][1], cf[0][1]
+    k = trim_kind(sz)
+    for i in range(D4_TRIM_PER_SIDE):
+        at = (D4_TRIM_FROM_CF, cn + 1.2 + i * (yw - cn - 2.2) / (D4_TRIM_PER_SIDE - 1))
+        fr.marks.append((k, at) if k == "button" else (k, at, D4_TRIM_MM / 10.0))   # a dot carries its diameter (cm)
+
+
 def _mark_placements(design_id, sz, out):
-    """Draw each embroidery placement on its pattern piece (outline + label)."""
+    """Draw each embroidery placement on its pattern piece (outline + label), and the D4 trim marks."""
     from .placement import placements
+    _mark_trim(design_id, sz, out)
     P = {p.code: p for p in out}
     for pl in placements(design_id, sz.code, out, sz):
         pc = P[pl.piece]

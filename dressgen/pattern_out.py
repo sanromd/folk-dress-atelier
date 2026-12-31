@@ -85,6 +85,9 @@ def piece_svg(piece: Piece, ox: float, oy: float, size_label: str) -> str:
             h = m[2] * MM / 2
             out.append(f'<path class="cut" d="M{x-h:.1f},{y:.1f} L{x+h:.1f},{y:.1f}"/>'
                        f'<path class="cut" d="M{x-h:.1f},{y-1.5:.1f} L{x-h:.1f},{y+1.5:.1f} M{x+h:.1f},{y-1.5:.1f} L{x+h:.1f},{y+1.5:.1f}"/>')
+        elif kind == "dot":                         # padded embroidered dot, its outline at its real size
+            r = m[2] * MM / 2
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" class="place"/><path class="place" d="M{x-1.5:.1f},{y:.1f} L{x+1.5:.1f},{y:.1f} M{x:.1f},{y-1.5:.1f} L{x:.1f},{y+1.5:.1f}"/>')
         elif kind == "hook":
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.6" class="cut"/><text class="small" x="{x+2.5:.1f}" y="{y+1.5:.1f}" font-size="3.5">hook</text>')
         else:

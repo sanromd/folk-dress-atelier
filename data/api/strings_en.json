@@ -591,7 +591,11 @@
    "title": "Gorset embroidery (D4)"
   },
   "d4_gorset_trim": {
-   "1": "Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the covered buttons flat, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.",
+   "1": "Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.",
+   "title": "Gorset trim (D4)"
+  },
+  "d4_gorset_trim_dots": {
+   "1": "Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from each edge, in rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm. Couch the rosa cord in a zigzag between the dots. Stitch the cord down along its full length.",
    "title": "Gorset trim (D4)"
   },
   "embroidery_transfer": {

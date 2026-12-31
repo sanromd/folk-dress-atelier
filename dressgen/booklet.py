@@ -583,7 +583,7 @@ DESIGN_FLAGS = {
     "D3": ["Tehuana huipils are densely embroidered front and back; this huipil has the field on both sides (scaled to 90 % at 110 to fit between neck and hem).",
            "The square neck opening is at least head girth + 5 cm, so the huipil passes over the head.",
            "Kraków eyelet (haft dziurkowy) on the holán is drawn from the technique (recalled), not from a dated museum piece. Cotton broderie anglaise is an acceptable substitute."],
-    "D4": ["The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; embroidery replaces beads for safety.",
+    "D4": ["The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; embroidery replaces beads for safety. From 122 cm the trim has 10 decorative covered buttons 11 mm, sewn flat; below 122 cm padded satin-stitch dots of the same size replace them, because a 4-year-old must have no small hard parts.",
            "The three-nation spray sits on the side-front panels: the centre-front panel has no room for it beside the Kraków trim.",
            "The cut-work flags are an original design (papel picado × wycinanki), not a historical tradition. At 110 the border needs 32 flags.",
            "Decorative lacing is stitched down; the real closure is hooks and eyes (EN 14682)."],
