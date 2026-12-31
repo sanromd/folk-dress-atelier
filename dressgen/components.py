@@ -1643,6 +1643,7 @@ def draft_ring_band(ctx, p):
     join = polylen(out)
     band = (polylen(b.edge("inner").pts) + polylen(b.edge("outer").pts)) / 2
     ctx.checks.append((3, abs(join - band) < 0.3, T("check.band_match", band=band, join=join)))
-    for k, ph in (("band_turn", 76), ("band_topstitch", 77), ("band_match", 78)):
+    # the quarters are joined into a ring first, then the edges are turned and topstitched over the join
+    for k, ph in (("band_match", 76), ("band_turn", 77), ("band_topstitch", 78)):
         ctx.step(k, ph, pieces=[b.code], figure=k == "band_topstitch",
                  joins=[((b.code, "seam_a"), (b.code, "seam_b"))] if k == "band_match" else [])

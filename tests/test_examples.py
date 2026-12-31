@@ -153,3 +153,14 @@ def test_separate_skirt_waistband_names_its_opening(skirt, at):
     first = next(l["text"]["code"] for l in wb["labels"] if l["text"]["code"] in ("label.cb", "label.side"))
     assert first == f"label.{at}"
     assert any(a["id"] == ("B.waistband_match_side" if at == "side" else "B.waistband_match") for a in d["assembly"])
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_curved_band_is_a_ring_before_it_is_topstitched(drafts, s):
+    """D1-E: the band quarters are joined into a ring (pressed open), then the edges are turned and topstitched."""
+    d = drafts[("D1", s)]
+    ids = [a["id"] for a in d["assembly"] if a["garment"] == "E"]
+    assert ids == ["E.band_match", "E.band_turn", "E.band_topstitch"]
+    match = next(a for a in d["assembly"] if a["id"] == "E.band_match")
+    assert "into a ring" in api.render(match["text"])
+    assert {j["a"]["seam"] for j in match["joins"]} == {"plain_open_overlocked"}

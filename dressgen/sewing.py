@@ -112,7 +112,7 @@ EDGE_TYPES = [
     ("sash", "*", "*", "hem_double"),
     ("band", "*", "inner", "turned_topstitched"),
     ("band", "*", "outer", "turned_topstitched"),
-    ("band", "*", "*", "plain_overlocked"),
+    ("band", "*", "*", "plain_open_overlocked"),     # quarter seams, pressed open under the turned edges
     ("waistband", "*", "*", "included"),
     ("placket", "*", "*", "included"),
     ("apron", "*", "*", "included"),

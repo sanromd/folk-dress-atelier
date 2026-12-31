@@ -93,9 +93,9 @@ STEPS = {
     "circle_hang": "Hang the skirt from the waist for 24 h. The bias areas drop.",
     "circle_mark_hem": "Put the skirt on the child or on a form. Mark the hem at an even height from the floor. Trim.",
     "circle_hem": "Finish the hem with a narrow rolled hem (0.5 cm, then 0.5 cm) or with a 1 cm bias facing.",
+    "band_match": "Join the band quarters into a ring with 1 cm seams. Press open. Match each seam to a skirt seam.",
     "band_turn": "Turn under 1 cm on both curved edges of each band quarter. Press with steam to the curve.",
     "band_topstitch": "Pin the band over the join, centred on the seam. Topstitch both edges at 2 mm.",
-    "band_match": "Join the band quarters at the skirt seams. Match the band at every seam.",
     # ---- gathered, gored, A-line, tiered skirts
     "gathered_seams": "Sew the two panels together on one side. Leave {{cm, f0}} cm open at the top of the second seam for the placket. Press the seams open. Finish with overlock or pinking.",
     "gathered_seams_n": "Join the {{n}} panels into a ring. Leave {{cm, f0}} cm open at the top of the last seam for the opening. Press the seams open. Finish with overlock or pinking.",
