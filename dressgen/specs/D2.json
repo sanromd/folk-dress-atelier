@@ -1,0 +1,117 @@
+{
+ "spec": 1,
+ "id": "D2",
+ "title": "Pampa i Łowicz",
+ "length": "midi",
+ "placements": "D2",
+ "before": [
+  "prep",
+  "embroidery_transfer"
+ ],
+ "after": [
+  "wianek"
+ ],
+ "notes": [
+  {
+   "garment": "G",
+   "group": "d2_gorset",
+   "phase": 3
+  },
+  {
+   "garment": "B",
+   "group": "d2_skirt",
+   "phase": 4
+  }
+ ],
+ "garments": [
+  {
+   "code": "A",
+   "kind": "blouse",
+   "fabric": "linen, ivory",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "blouse"
+    },
+    {
+     "slot": "neckline",
+     "type": "round"
+    },
+    {
+     "slot": "sleeve",
+     "type": "puff_34"
+    },
+    {
+     "slot": "collar",
+     "type": "none"
+    },
+    {
+     "slot": "closure",
+     "type": "back_buttons"
+    }
+   ]
+  },
+  {
+   "code": "G",
+   "kind": "vest",
+   "fabric": "cotton velvet, black",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "princess_vest"
+    },
+    {
+     "slot": "peplum",
+     "type": "none"
+    }
+   ]
+  },
+  {
+   "code": "B",
+   "kind": "skirt",
+   "fabric": "wool, striped (pasiak)",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "gathered",
+     "params": {
+      "ratio": 2.2,
+      "hem": 4.0,
+      "panels": 2,
+      "name": "welniak_skirt"
+     }
+    },
+    {
+     "slot": "waist",
+     "type": "waistband",
+     "params": {
+      "code": "C",
+      "fabric": "cotton velvet, black"
+     }
+    },
+    {
+     "slot": "closure",
+     "type": "placket",
+     "params": {
+      "code": "K",
+      "fabric": "wool, striped (pasiak)"
+     }
+    }
+   ]
+  },
+  {
+   "code": "P",
+   "kind": "petticoat",
+   "fabric": "cotton voile (white)",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "petticoat",
+     "params": {
+      "show": 2.0
+     }
+    }
+   ]
+  }
+ ]
+}

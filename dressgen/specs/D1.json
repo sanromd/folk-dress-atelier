@@ -1,0 +1,136 @@
+{
+ "spec": 1,
+ "id": "D1",
+ "title": "Dos Chinas",
+ "length": "midi",
+ "placements": "D1",
+ "before": [
+  "prep",
+  "embroidery_transfer"
+ ],
+ "after": [
+  "wianek"
+ ],
+ "notes": [
+  {
+   "garment": "B",
+   "group": "d1_band",
+   "phase": 4
+  }
+ ],
+ "garments": [
+  {
+   "code": "A",
+   "kind": "blouse",
+   "fabric": "cotton lawn, ivory",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "blouse"
+    },
+    {
+     "slot": "neckline",
+     "type": "round"
+    },
+    {
+     "slot": "sleeve",
+     "type": "puff_short",
+     "params": {
+      "band_w": 3.2
+     }
+    },
+    {
+     "slot": "collar",
+     "type": "none"
+    },
+    {
+     "slot": "closure",
+     "type": "back_buttons"
+    }
+   ]
+  },
+  {
+   "code": "B",
+   "kind": "skirt",
+   "fabric": "cotton-linen",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "circle",
+     "params": {
+      "bands": [
+       {
+        "ratio": 0.55,
+        "fabric": "cotton-linen, cochineal"
+       },
+       {
+        "ratio": 0.45,
+        "fabric": "cotton-linen, emerald"
+       }
+      ],
+      "hem": 1.0
+     }
+    },
+    {
+     "slot": "waist",
+     "type": "waistband",
+     "params": {
+      "code": "C",
+      "fabric": "cotton-linen, cochineal"
+     }
+    },
+    {
+     "slot": "closure",
+     "type": "placket",
+     "params": {
+      "code": "K",
+      "fabric": "cotton-linen, cochineal"
+     }
+    }
+   ]
+  },
+  {
+   "code": "P",
+   "kind": "petticoat",
+   "fabric": "cotton voile (white)",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "petticoat",
+     "params": {
+      "show": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "code": "S",
+   "kind": "sash",
+   "fabric": "cotton stripe celeste/ivory",
+   "components": [
+    {
+     "slot": "sash",
+     "type": "rebozo",
+     "params": {
+      "width": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "code": "E",
+   "kind": "band",
+   "fabric": "linen, ivory",
+   "components": [
+    {
+     "slot": "band",
+     "type": "ring_band",
+     "params": {
+      "over": "B",
+      "width": 5.0
+     }
+    }
+   ]
+  }
+ ]
+}

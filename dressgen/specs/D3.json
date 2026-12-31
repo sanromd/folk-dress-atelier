@@ -1,0 +1,106 @@
+{
+ "spec": 1,
+ "id": "D3",
+ "title": "Wianek Tehuano",
+ "length": "midi",
+ "placements": "D3",
+ "before": [
+  "prep",
+  "embroidery_transfer"
+ ],
+ "after": [
+  "wianek"
+ ],
+ "notes": [
+  {
+   "garment": "H",
+   "group": "d3_huipil",
+   "phase": 3
+  },
+  {
+   "garment": "H",
+   "group": "d3_huipil_trim",
+   "phase": 96
+  },
+  {
+   "garment": "B",
+   "group": "d3_skirt",
+   "phase": 70.5
+  },
+  {
+   "garment": "B",
+   "group": "d3_starch",
+   "phase": 75.5
+  }
+ ],
+ "garments": [
+  {
+   "code": "H",
+   "kind": "overblouse",
+   "fabric": "cotton velvet, garnet",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "huipil"
+    }
+   ]
+  },
+  {
+   "code": "B",
+   "kind": "skirt",
+   "fabric": "cotton velvet, garnet",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "gored",
+     "params": {
+      "gores": 6,
+      "hem_flare": 2.4
+     }
+    },
+    {
+     "slot": "hem",
+     "type": "ruffle",
+     "params": {
+      "depth": 0.3,
+      "ratio": 2.5,
+      "edge": "scalloped",
+      "code": "R",
+      "name": "holan",
+      "fabric": "cotton batiste, white"
+     }
+    },
+    {
+     "slot": "waist",
+     "type": "waistband",
+     "params": {
+      "code": "C",
+      "fabric": "cotton velvet, garnet"
+     }
+    },
+    {
+     "slot": "closure",
+     "type": "placket",
+     "params": {
+      "code": "K",
+      "fabric": "cotton lawn, garnet (velvet is too thick for a placket)"
+     }
+    }
+   ]
+  },
+  {
+   "code": "P",
+   "kind": "petticoat",
+   "fabric": "cotton voile (white)",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "petticoat",
+     "params": {
+      "show": -3.0
+     }
+    }
+   ]
+  }
+ ]
+}

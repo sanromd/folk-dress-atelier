@@ -136,8 +136,8 @@ def test_custom_sizes_pass_all_checks():
     for h in (104, 110, 116, 128, 140):
         sz = custom_size(**_interp(h))
         for did in ("D1", "D2", "D3", "D4"):
-            ps = pieces(did, sz)
-            bad = [t for ok, t in checks.run(did, sz, ps) if not ok]
+            from dressgen.designs import draft
+            bad = [t for ok, t in checks.run(draft(did, sz)) if not ok]
             assert not bad, (h, did, bad)
 
 

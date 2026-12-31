@@ -5,6 +5,10 @@ The files in tests/golden/ hold the approved patterns of D1 to D4. Every engine 
 run hides any drift. For an approved change, replace only the pieces that change.
 
 Run from the repository root:  python3 tools/freeze_golden.py
+Approved step wording:           python3 tools/freeze_golden.py --steps   (tests/golden/steps.json, size 110)
+For an approved change:          python3 tools/freeze_golden.py --replace D1-S D3-H-1
+    replaces those pieces in every golden file, with the checks and the fabric lines that change with them, and
+    prints what changed.
 """
 import json
 import math
@@ -59,17 +63,68 @@ def piece_snapshot(p):
 
 
 def snapshot(did, sz):
-    ps = DZ.pieces(did, sz)
+    ctx = DZ.draft(did, sz)
+    ps = ctx.pieces
     pls = placements(did, sz.code, ps, sz)
     lay = LY.yardage(ps, {pl.piece for pl in pls}, DZ.DESIGNS[did]["fabrics"])
     return dict(design=did, size=sz.code, pieces=[piece_snapshot(p) for p in ps],
-                checks=[dict(ok=bool(ok), text=str(t)) for ok, t in CK.run(did, sz, ps)],
+                checks=[dict(ok=bool(ok), text=str(t)) for ok, t in CK.run(ctx)],
                 warnings=[str(w) for w in check(sz)] if sz.code not in SIZES else [],
                 fabrics=[dict(fabric=f, width_cm=v["width_cm"], length_cm=v["length_cm"], buy_m=v["buy_m"])
                          for f, v in lay.items()])
 
 
+def cases():
+    for did in DZ.DESIGNS:
+        for s in SIZES:
+            yield did, s, SIZES[s]
+        for h, m in CUSTOM.items():
+            yield did, f"custom{h}", custom_size(code=f"custom{h}", label=f"custom {h}", **m)
+
+
+def replace(codes):
+    """Replace the named pieces (an approved pattern change), with the checks and fabric lines that change."""
+    for did, s, sz in cases():
+        path = os.path.join(OUT, f"{did}_{s}.json")
+        old = json.load(open(path))
+        new = snapshot(did, sz)
+        changed = []
+        fabrics = set()
+        for i, p in enumerate(old["pieces"]):
+            if p["code"] in codes:
+                q = next(x for x in new["pieces"] if x["code"] == p["code"])
+                if q != p:
+                    old["pieces"][i] = q
+                    changed.append(p["code"])
+                    fabrics.add(q["fabric"])
+        if changed and old["checks"] != new["checks"]:
+            old["checks"] = new["checks"]
+            changed.append("checks")
+        for i, f in enumerate(old["fabrics"]):
+            if f["fabric"] in fabrics:
+                g = next(x for x in new["fabrics"] if x["fabric"] == f["fabric"])
+                if g != f:
+                    old["fabrics"][i] = g
+                    changed.append(f"fabric {f['fabric']}")
+        if changed:
+            json.dump(old, open(path, "w"), indent=0)
+            print(f"{did}_{s}: {', '.join(changed)}")
+
+
+def steps_snapshot():
+    """The assembly steps of D1 to D4 at size 110, in English, grouped by title (the approved wording)."""
+    from dressgen.booklet import construction
+    return {did: [dict(title=t, steps=st) for t, st in construction(did)] for did in DZ.DESIGNS}
+
+
 def main():
+    if "--steps" in sys.argv:
+        json.dump(steps_snapshot(), open(os.path.join(OUT, "steps.json"), "w"), indent=1, ensure_ascii=False)
+        print("wrote tests/golden/steps.json")
+        return
+    if "--replace" in sys.argv:
+        replace(set(sys.argv[sys.argv.index("--replace") + 1:]))
+        return
     os.makedirs(OUT, exist_ok=True)
     n = 0
     for did in DZ.DESIGNS:

@@ -8,9 +8,10 @@ It was extracted from [multicultural-dress-designs](https://github.com/sanromd/m
 
 | Path | What it is |
 |---|---|
-| `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are defined in `designs.py`, `compositions.py` and `text.py`. |
+| `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, the component library and garment specs, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are specs in `dressgen/specs/`, with their story and embroidery in `designs.py`, `compositions.py` and `text.py`. |
+| `dressgen/components.py`, `dressgen/spec.py` | Component library (bodices, necklines, collars, sleeves, waists, skirts, hems, closures, and the D1 to D4 garments) and the spec format that combines them. See `docs/spec.md`. |
 | `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
-| `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, and assembly steps, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
+| `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Drafts an example design or any spec. Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, seam checks, tolerance stack-up, assembly steps with figure data, and a front flat, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
 | `data/api/` | Precomputed drafts of D1 to D4 at chart heights 104 to 152 cm in the `dressgen.api` format, with `meta.json` and the English text table. The web app, [atelier-studio](https://github.com/sanromd/atelier-studio), copies this folder. See `docs/api.md`. |
 | `tests/` | Seam-matching, fit and safety tests (pytest), the golden-file regression against the approved patterns in `tests/golden/`, and the projector geometry test (Node). |
 | `.claude/skills/` | `design-brief`, `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |

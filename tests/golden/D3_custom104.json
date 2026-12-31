@@ -7,7 +7,7 @@
 "name": "Huipil (front + back in one, fold at shoulders)",
 "cut": "Cut 1 on fold (fold = CF/CB); lining the same in cotton voile",
 "fabric": "cotton velvet, garnet",
-"note": "finished width 34.0 cm, length 26.0 cm front and back; neck 17.6 x 10.8 cm (opening 57 cm)",
+"note": "finished width 34.0 cm, length 26.0 cm front and back; neck 18.2 x 10.8 cm (opening 58.1 cm)",
 "sa_summary": "SA 1.5 cm; hem back, hem front 2.5",
 "edges": [
 {
@@ -138,11 +138,11 @@
 7.82
 ],
 [
-8.825,
+9.1089,
 7.82
 ],
 [
-8.825,
+9.1089,
 -3.0
 ],
 [
@@ -3255,7 +3255,7 @@
 "checks": [
 {
 "ok": true,
-"text": "Huipil neck opening 56.9 cm; head 50.6 cm (estimated); needs head + 5 cm to pass over the head."
+"text": "Huipil neck opening 58.1 cm; head 50.6 cm (estimated); needs head + 5 cm to pass over the head."
 },
 {
 "ok": true,

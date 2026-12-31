@@ -1,0 +1,2203 @@
+{
+ "spec": 1,
+ "kinds": [
+  {
+   "key": "dress",
+   "label": {
+    "code": "kind.dress",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "neckline",
+     "label": {
+      "code": "slot.neckline",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "closure",
+     "label": {
+      "code": "slot.closure",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "sleeve",
+     "label": {
+      "code": "slot.sleeve",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "bodice",
+     "label": {
+      "code": "slot.bodice",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "collar",
+     "label": {
+      "code": "slot.collar",
+      "values": {}
+     },
+     "required": false
+    },
+    {
+     "key": "waist",
+     "label": {
+      "code": "slot.waist",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "hem",
+     "label": {
+      "code": "slot.hem",
+      "values": {}
+     },
+     "required": false
+    },
+    {
+     "key": "skirt",
+     "label": {
+      "code": "slot.skirt",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  },
+  {
+   "key": "blouse",
+   "label": {
+    "code": "kind.blouse",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "neckline",
+     "label": {
+      "code": "slot.neckline",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "closure",
+     "label": {
+      "code": "slot.closure",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "sleeve",
+     "label": {
+      "code": "slot.sleeve",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "bodice",
+     "label": {
+      "code": "slot.bodice",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "collar",
+     "label": {
+      "code": "slot.collar",
+      "values": {}
+     },
+     "required": false
+    }
+   ]
+  },
+  {
+   "key": "vest",
+   "label": {
+    "code": "kind.vest",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "bodice",
+     "label": {
+      "code": "slot.bodice",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "peplum",
+     "label": {
+      "code": "slot.peplum",
+      "values": {}
+     },
+     "required": false
+    }
+   ]
+  },
+  {
+   "key": "overblouse",
+   "label": {
+    "code": "kind.overblouse",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "bodice",
+     "label": {
+      "code": "slot.bodice",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  },
+  {
+   "key": "skirt",
+   "label": {
+    "code": "kind.skirt",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "hem",
+     "label": {
+      "code": "slot.hem",
+      "values": {}
+     },
+     "required": false
+    },
+    {
+     "key": "skirt",
+     "label": {
+      "code": "slot.skirt",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "waist",
+     "label": {
+      "code": "slot.waist",
+      "values": {}
+     },
+     "required": true
+    },
+    {
+     "key": "closure",
+     "label": {
+      "code": "slot.closure",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  },
+  {
+   "key": "petticoat",
+   "label": {
+    "code": "kind.petticoat",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "skirt",
+     "label": {
+      "code": "slot.skirt",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  },
+  {
+   "key": "sash",
+   "label": {
+    "code": "kind.sash",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "sash",
+     "label": {
+      "code": "slot.sash",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  },
+  {
+   "key": "band",
+   "label": {
+    "code": "kind.band",
+    "values": {}
+   },
+   "slots": [
+    {
+     "key": "band",
+     "label": {
+      "code": "slot.band",
+      "values": {}
+     },
+     "required": true
+    }
+   ]
+  }
+ ],
+ "components": [
+  {
+   "slot": "neckline",
+   "type": "round",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.neckline.round",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 0.8,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "lower_front",
+     "unit": "cm",
+     "default": 0.6,
+     "label": {
+      "code": "param.lower_front",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 6.0,
+     "step": 0.1
+    },
+    {
+     "key": "lower_back",
+     "unit": "cm",
+     "default": 0.0,
+     "label": {
+      "code": "param.lower_back",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    {
+     "key": "finish",
+     "unit": "choice",
+     "default": "binding",
+     "label": {
+      "code": "param.finish",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "binding",
+       "label": {
+        "code": "choice.finish.binding",
+        "values": {}
+       }
+      },
+      {
+       "key": "facing",
+       "label": {
+        "code": "choice.finish.facing",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "neckline",
+   "type": "keyhole",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.neckline.keyhole",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 0.8,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "lower_front",
+     "unit": "cm",
+     "default": 0.6,
+     "label": {
+      "code": "param.lower_front",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "slit",
+     "unit": "cm",
+     "default": 0.0,
+     "label": {
+      "code": "param.slit",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 16.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "neckline",
+   "type": "square",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.neckline.square",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 1.5,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 0.5,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "depth",
+     "unit": "cm",
+     "default": 7.0,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 4.0,
+     "max": 12.0,
+     "step": 0.5
+    },
+    {
+     "key": "finish",
+     "unit": "choice",
+     "default": "facing",
+     "label": {
+      "code": "param.finish",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "facing",
+       "label": {
+        "code": "choice.finish.facing",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "neckline",
+   "type": "v",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.neckline.v",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 1.0,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 0.5,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "depth",
+     "unit": "cm",
+     "default": 9.0,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 5.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "finish",
+     "unit": "choice",
+     "default": "facing",
+     "label": {
+      "code": "param.finish",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "facing",
+       "label": {
+        "code": "choice.finish.facing",
+        "values": {}
+       }
+      },
+      {
+       "key": "binding",
+       "label": {
+        "code": "choice.finish.binding",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "neckline",
+   "type": "boat",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.neckline.boat",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 3.0,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 2.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    {
+     "key": "lower_front",
+     "unit": "cm",
+     "default": 0.0,
+     "label": {
+      "code": "param.lower_front",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    {
+     "key": "finish",
+     "unit": "choice",
+     "default": "facing",
+     "label": {
+      "code": "param.finish",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "facing",
+       "label": {
+        "code": "choice.finish.facing",
+        "values": {}
+       }
+      },
+      {
+       "key": "binding",
+       "label": {
+        "code": "choice.finish.binding",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "neckline",
+   "type": "sweetheart",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.neckline.sweetheart",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "widen",
+     "unit": "cm",
+     "default": 1.5,
+     "label": {
+      "code": "param.widen",
+      "values": {}
+     },
+     "min": 0.5,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "depth",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 5.0,
+     "max": 12.0,
+     "step": 0.5
+    },
+    {
+     "key": "lobe",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.lobe",
+      "values": {}
+     },
+     "min": 1.0,
+     "max": 3.5,
+     "step": 0.1
+    },
+    {
+     "key": "finish",
+     "unit": "choice",
+     "default": "facing",
+     "label": {
+      "code": "param.finish",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "facing",
+       "label": {
+        "code": "choice.finish.facing",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "closure",
+   "type": "back_buttons",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.closure.back_buttons",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "buttons",
+     "unit": "count",
+     "default": 0,
+     "label": {
+      "code": "param.buttons",
+      "values": {}
+     },
+     "min": 0,
+     "max": 8,
+     "step": 1
+    }
+   ],
+   "interfaces": [
+    "cb"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "closure",
+   "type": "back_zip",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.closure.back_zip",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "into_skirt",
+     "unit": "cm",
+     "default": 12.0,
+     "label": {
+      "code": "param.into_skirt",
+      "values": {}
+     },
+     "min": 8.0,
+     "max": 20.0,
+     "step": 1.0
+    }
+   ],
+   "interfaces": [
+    "cb"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "closure",
+   "type": "side_placket",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.closure.side_placket",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "into_skirt",
+     "unit": "cm",
+     "default": 12.0,
+     "label": {
+      "code": "param.into_skirt",
+      "values": {}
+     },
+     "min": 8.0,
+     "max": 16.0,
+     "step": 1.0
+    }
+   ],
+   "interfaces": [
+    "side"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {
+    "neckline": [
+     "keyhole"
+    ]
+   }
+  },
+  {
+   "slot": "closure",
+   "type": "placket",
+   "kinds": [
+    "skirt"
+   ],
+   "label": {
+    "code": "component.closure.placket",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "opening",
+     "unit": "cm",
+     "default": 12.0,
+     "label": {
+      "code": "param.opening",
+      "values": {}
+     },
+     "min": 10.0,
+     "max": 16.0,
+     "step": 1.0
+    }
+   ],
+   "interfaces": [
+    "cb"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "blouse",
+   "kinds": [
+    "blouse"
+   ],
+   "label": {
+    "code": "component.bodice.blouse",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 10.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 6.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "length_below_waist",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.length_below_waist",
+      "values": {}
+     },
+     "min": 4.0,
+     "max": 15.0,
+     "step": 0.5
+    },
+    {
+     "key": "flare",
+     "unit": "cm",
+     "default": 1.5,
+     "label": {
+      "code": "param.flare",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "side",
+    "hem",
+    "cb"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "fitted",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.bodice.fitted",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 6.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "ease_waist",
+     "unit": "cm",
+     "default": 4.0,
+     "label": {
+      "code": "param.ease_waist",
+      "values": {}
+     },
+     "min": 2.0,
+     "max": 10.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "side",
+    "waist",
+    "cb"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "empire",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.bodice.empire",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 6.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "level",
+     "unit": "fraction",
+     "default": 0.35,
+     "label": {
+      "code": "param.level",
+      "values": {}
+     },
+     "min": 0.2,
+     "max": 0.6,
+     "step": 0.05
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "side",
+    "waist",
+    "cb"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "dropped_waist",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.bodice.dropped_waist",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 6.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "ease_hip",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.ease_hip",
+      "values": {}
+     },
+     "min": 4.0,
+     "max": 14.0,
+     "step": 0.5
+    },
+    {
+     "key": "drop",
+     "unit": "cm",
+     "default": 10.0,
+     "label": {
+      "code": "param.drop",
+      "values": {}
+     },
+     "min": 5.0,
+     "max": 16.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "side",
+    "waist",
+    "cb"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "yoke",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.bodice.yoke",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 8.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 6.0,
+     "max": 14.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "yoke",
+    "cb"
+   ],
+   "source": "inferred",
+   "excludes": {
+    "skirt": [
+     "circle",
+     "gored",
+     "a_line"
+    ],
+    "waist": [
+     "inset_band",
+     "elastic_casing"
+    ]
+   },
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "puff_short",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.sleeve.puff_short",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "band_w",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.band_w",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "lace",
+     "unit": "bool",
+     "default": true,
+     "label": {
+      "code": "param.lace",
+      "values": {}
+     }
+    }
+   ],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "puff_34",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.sleeve.puff_34",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "band_w",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.band_w",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 4.0,
+     "step": 0.1
+    },
+    {
+     "key": "lace",
+     "unit": "bool",
+     "default": true,
+     "label": {
+      "code": "param.lace",
+      "values": {}
+     }
+    }
+   ],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "long_cuff",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.sleeve.long_cuff",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "band_w",
+     "unit": "cm",
+     "default": 3.0,
+     "label": {
+      "code": "param.band_w",
+      "values": {}
+     },
+     "min": 2.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    {
+     "key": "lace",
+     "unit": "bool",
+     "default": false,
+     "label": {
+      "code": "param.lace",
+      "values": {}
+     }
+    }
+   ],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "cap",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.sleeve.cap",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "sleeveless",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.sleeve.sleeveless",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sleeve",
+   "type": "flutter",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.sleeve.flutter",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "depth",
+     "unit": "cm",
+     "default": 6.0,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 3.0,
+     "max": 10.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "armhole"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "collar",
+   "type": "none",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.collar.none",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "collar",
+   "type": "flat",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.collar.flat",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {
+    "neckline": [
+     "round",
+     "keyhole"
+    ]
+   }
+  },
+  {
+   "slot": "collar",
+   "type": "frill",
+   "kinds": [
+    "dress",
+    "blouse"
+   ],
+   "label": {
+    "code": "component.collar.frill",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "depth",
+     "unit": "cm",
+     "default": 4.0,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 2.5,
+     "max": 7.0,
+     "step": 0.5
+    },
+    {
+     "key": "ratio",
+     "unit": "ratio",
+     "default": 1.8,
+     "label": {
+      "code": "param.ratio",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 2.5,
+     "step": 0.1
+    }
+   ],
+   "interfaces": [
+    "neck"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {
+    "neckline": [
+     "round",
+     "keyhole",
+     "square",
+     "v",
+     "sweetheart"
+    ]
+   }
+  },
+  {
+   "slot": "waist",
+   "type": "plain",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.waist.plain",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "waist"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "waist",
+   "type": "inset_band",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.waist.inset_band",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "width",
+     "unit": "cm",
+     "default": 3.0,
+     "label": {
+      "code": "param.width",
+      "values": {}
+     },
+     "min": 2.0,
+     "max": 6.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "waist",
+   "type": "sash",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.waist.sash",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "width",
+     "unit": "cm",
+     "default": 6.0,
+     "label": {
+      "code": "param.width",
+      "values": {}
+     },
+     "min": 3.0,
+     "max": 10.0,
+     "step": 0.5
+    },
+    {
+     "key": "free_end",
+     "unit": "cm",
+     "default": 30.0,
+     "label": {
+      "code": "param.free_end",
+      "values": {}
+     },
+     "min": 15.0,
+     "max": 35.0,
+     "step": 1.0
+    }
+   ],
+   "interfaces": [
+    "side"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "waist",
+   "type": "elastic_casing",
+   "kinds": [
+    "dress"
+   ],
+   "label": {
+    "code": "component.waist.elastic_casing",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "elastic",
+     "unit": "cm",
+     "default": 1.0,
+     "label": {
+      "code": "param.elastic",
+      "values": {}
+     },
+     "min": 0.6,
+     "max": 2.0,
+     "step": 0.1
+    }
+   ],
+   "interfaces": [
+    "waist"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "circle",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.skirt.circle",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "length",
+     "unit": "choice",
+     "default": "midi",
+     "label": {
+      "code": "param.length",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "knee",
+       "label": {
+        "code": "choice.length.knee",
+        "values": {}
+       }
+      },
+      {
+       "key": "midi",
+       "label": {
+        "code": "choice.length.midi",
+        "values": {}
+       }
+      },
+      {
+       "key": "tea",
+       "label": {
+        "code": "choice.length.tea",
+        "values": {}
+       }
+      }
+     ]
+    },
+    {
+     "key": "fraction",
+     "unit": "fraction",
+     "default": 1.0,
+     "label": {
+      "code": "param.fraction",
+      "values": {}
+     },
+     "min": 0.25,
+     "max": 1.0,
+     "step": 0.25
+    },
+    {
+     "key": "hem",
+     "unit": "cm",
+     "default": 1.0,
+     "label": {
+      "code": "param.hem",
+      "values": {}
+     },
+     "min": 1.0,
+     "max": 3.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "gathered",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.skirt.gathered",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "length",
+     "unit": "choice",
+     "default": "midi",
+     "label": {
+      "code": "param.length",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "knee",
+       "label": {
+        "code": "choice.length.knee",
+        "values": {}
+       }
+      },
+      {
+       "key": "midi",
+       "label": {
+        "code": "choice.length.midi",
+        "values": {}
+       }
+      },
+      {
+       "key": "tea",
+       "label": {
+        "code": "choice.length.tea",
+        "values": {}
+       }
+      }
+     ]
+    },
+    {
+     "key": "ratio",
+     "unit": "ratio",
+     "default": 2.2,
+     "label": {
+      "code": "param.ratio",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 3.0,
+     "step": 0.1
+    },
+    {
+     "key": "hem",
+     "unit": "cm",
+     "default": 4.0,
+     "label": {
+      "code": "param.hem",
+      "values": {}
+     },
+     "min": 2.0,
+     "max": 6.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "gored",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.skirt.gored",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "length",
+     "unit": "choice",
+     "default": "midi",
+     "label": {
+      "code": "param.length",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "knee",
+       "label": {
+        "code": "choice.length.knee",
+        "values": {}
+       }
+      },
+      {
+       "key": "midi",
+       "label": {
+        "code": "choice.length.midi",
+        "values": {}
+       }
+      },
+      {
+       "key": "tea",
+       "label": {
+        "code": "choice.length.tea",
+        "values": {}
+       }
+      }
+     ]
+    },
+    {
+     "key": "gores",
+     "unit": "count",
+     "default": 6,
+     "label": {
+      "code": "param.gores",
+      "values": {}
+     },
+     "min": 4,
+     "max": 12,
+     "step": 1
+    },
+    {
+     "key": "hem_flare",
+     "unit": "ratio",
+     "default": 2.4,
+     "label": {
+      "code": "param.hem_flare",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 3.0,
+     "step": 0.1
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "a_line",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.skirt.a_line",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "length",
+     "unit": "choice",
+     "default": "midi",
+     "label": {
+      "code": "param.length",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "knee",
+       "label": {
+        "code": "choice.length.knee",
+        "values": {}
+       }
+      },
+      {
+       "key": "midi",
+       "label": {
+        "code": "choice.length.midi",
+        "values": {}
+       }
+      },
+      {
+       "key": "tea",
+       "label": {
+        "code": "choice.length.tea",
+        "values": {}
+       }
+      }
+     ]
+    },
+    {
+     "key": "hem_flare",
+     "unit": "ratio",
+     "default": 1.6,
+     "label": {
+      "code": "param.hem_flare",
+      "values": {}
+     },
+     "min": 1.2,
+     "max": 2.2,
+     "step": 0.1
+    },
+    {
+     "key": "hem",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.hem",
+      "values": {}
+     },
+     "min": 1.0,
+     "max": 4.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "tiered",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.skirt.tiered",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "length",
+     "unit": "choice",
+     "default": "midi",
+     "label": {
+      "code": "param.length",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "knee",
+       "label": {
+        "code": "choice.length.knee",
+        "values": {}
+       }
+      },
+      {
+       "key": "midi",
+       "label": {
+        "code": "choice.length.midi",
+        "values": {}
+       }
+      },
+      {
+       "key": "tea",
+       "label": {
+        "code": "choice.length.tea",
+        "values": {}
+       }
+      }
+     ]
+    },
+    {
+     "key": "tiers",
+     "unit": "count",
+     "default": 3,
+     "label": {
+      "code": "param.tiers",
+      "values": {}
+     },
+     "min": 2,
+     "max": 3,
+     "step": 1
+    },
+    {
+     "key": "ratio",
+     "unit": "ratio",
+     "default": 1.5,
+     "label": {
+      "code": "param.ratio",
+      "values": {}
+     },
+     "min": 1.3,
+     "max": 2.0,
+     "step": 0.1
+    },
+    {
+     "key": "hem",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.hem",
+      "values": {}
+     },
+     "min": 1.0,
+     "max": 3.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "inferred",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "hem",
+   "type": "plain",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.hem.plain",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "hem",
+   "type": "ruffle",
+   "kinds": [
+    "dress",
+    "skirt"
+   ],
+   "label": {
+    "code": "component.hem.ruffle",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "depth",
+     "unit": "fraction",
+     "default": 0.3,
+     "label": {
+      "code": "param.depth",
+      "values": {}
+     },
+     "min": 0.15,
+     "max": 0.4,
+     "step": 0.01
+    },
+    {
+     "key": "ratio",
+     "unit": "ratio",
+     "default": 2.5,
+     "label": {
+      "code": "param.ratio",
+      "values": {}
+     },
+     "min": 1.5,
+     "max": 3.0,
+     "step": 0.1
+    },
+    {
+     "key": "edge",
+     "unit": "choice",
+     "default": "scalloped",
+     "label": {
+      "code": "param.edge",
+      "values": {}
+     },
+     "choices": [
+      {
+       "key": "scalloped",
+       "label": {
+        "code": "choice.edge.scalloped",
+        "values": {}
+       }
+      },
+      {
+       "key": "hemmed",
+       "label": {
+        "code": "choice.edge.hemmed",
+        "values": {}
+       }
+      }
+     ]
+    }
+   ],
+   "interfaces": [
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {
+    "skirt": [
+     "gored",
+     "a_line",
+     "gathered"
+    ]
+   }
+  },
+  {
+   "slot": "waist",
+   "type": "waistband",
+   "kinds": [
+    "skirt"
+   ],
+   "label": {
+    "code": "component.waist.waistband",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "width",
+     "unit": "cm",
+     "default": 3.0,
+     "label": {
+      "code": "param.width",
+      "values": {}
+     },
+     "min": 2.5,
+     "max": 5.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "princess_vest",
+   "kinds": [
+    "vest"
+   ],
+   "label": {
+    "code": "component.bodice.princess_vest",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "neck",
+    "shoulder",
+    "armhole",
+    "side",
+    "waist",
+    "cf"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "peplum",
+   "type": "none",
+   "kinds": [
+    "vest"
+   ],
+   "label": {
+    "code": "component.peplum.none",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "peplum",
+   "type": "tabs",
+   "kinds": [
+    "vest"
+   ],
+   "label": {
+    "code": "component.peplum.tabs",
+    "values": {}
+   },
+   "params": [],
+   "interfaces": [
+    "waist"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "bodice",
+   "type": "huipil",
+   "kinds": [
+    "overblouse"
+   ],
+   "label": {
+    "code": "component.bodice.huipil",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "ease_chest",
+     "unit": "cm",
+     "default": 10.0,
+     "label": {
+      "code": "param.ease_chest",
+      "values": {}
+     },
+     "min": 8.0,
+     "max": 14.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "neck",
+    "side",
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "skirt",
+   "type": "petticoat",
+   "kinds": [
+    "petticoat"
+   ],
+   "label": {
+    "code": "component.skirt.petticoat",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "show",
+     "unit": "cm",
+     "default": 2.0,
+     "label": {
+      "code": "param.show",
+      "values": {}
+     },
+     "min": -5.0,
+     "max": 3.0,
+     "step": 0.5
+    },
+    {
+     "key": "lace",
+     "unit": "cm",
+     "default": 3.0,
+     "label": {
+      "code": "param.lace",
+      "values": {}
+     },
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [
+    "waist",
+    "hem"
+   ],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "sash",
+   "type": "rebozo",
+   "kinds": [
+    "sash"
+   ],
+   "label": {
+    "code": "component.sash.rebozo",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "width",
+     "unit": "cm",
+     "default": 25.0,
+     "label": {
+      "code": "param.width",
+      "values": {}
+     },
+     "min": 15.0,
+     "max": 35.0,
+     "step": 1.0
+    },
+    {
+     "key": "free_end",
+     "unit": "cm",
+     "default": 35.0,
+     "label": {
+      "code": "param.free_end",
+      "values": {}
+     },
+     "min": 20.0,
+     "max": 35.0,
+     "step": 1.0
+    }
+   ],
+   "interfaces": [],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  },
+  {
+   "slot": "band",
+   "type": "ring_band",
+   "kinds": [
+    "band"
+   ],
+   "label": {
+    "code": "component.band.ring_band",
+    "values": {}
+   },
+   "params": [
+    {
+     "key": "width",
+     "unit": "cm",
+     "default": 5.0,
+     "label": {
+      "code": "param.width",
+      "values": {}
+     },
+     "min": 3.0,
+     "max": 8.0,
+     "step": 0.5
+    }
+   ],
+   "interfaces": [],
+   "source": "golden",
+   "excludes": {},
+   "needs": {}
+  }
+ ],
+ "limits": {
+  "tie_max_cm": 35.0,
+  "head_clearance_cm": 5.0,
+  "pull_on_ease_cm": 4.0
+ }
+}

@@ -8,12 +8,11 @@ from __future__ import annotations
 import math
 from typing import List
 
-import numpy as np
-
-from .blocks import bodice, sleeve, circle_radius, skirt_length
-from .geom import Cut, Edge, Piece, bezier, line, arc, polylen, point_at, reverse, rect_piece, adjust_line, Pt
+from .blocks import bodice, sleeve, circle_radius
+from .geom import Cut, Edge, Piece, bezier, line, arc, polylen, point_at, reverse, rect_piece, adjust_line
 from .sizes import Size
 from .strings import T
+from .tolerance import min_opening
 
 SA = 1.0
 OPENING = 12.0      # skirt placket opening (cm below the waist seam)
@@ -33,131 +32,6 @@ EASE = dict(
     band_wrist=9.0,           # three-quarter puff sleeve band over the wrist
     petticoat_hip=4.0,        # petticoat tier 1 passes over the hip + 4 cm, then x 1.6 for the elastic gathers
 )
-
-
-# ------------------------------------------------------------------ helpers
-def _mirror(pts):
-    return [(-x, y) for x, y in pts]
-
-
-def _translate(pts, dx, dy):
-    return [(x + dx, y + dy) for x, y in pts]
-
-
-def _extend(pts, dy):
-    """Lower the last point of a polyline (used to extend a side seam)."""
-    return pts[:-1] + [(pts[-1][0], pts[-1][1] + dy)]
-
-
-# ------------------------------------------------------------------ blouse
-def blouse(sz: Size, code: str, sleeve_style="puff_short", collar=False, length_below_waist=8.0,
-           neck_lower=0.6, fabric="cotton lawn / voile (ivory)", band_w=2.0) -> List[Piece]:
-    """Gathered-sleeve blouse with back button opening (no cords at the neck, EN 14682)."""
-    pieces: List[Piece] = []
-    ease = EASE["blouse_chest"]
-    fr = bodice(sz, front=True, ease_chest=ease, neck_widen=0.8, neck_lower=neck_lower)
-    bk = bodice(sz, front=False, ease_chest=ease, neck_widen=0.8)
-    hem_y = fr.pts["CW"][1] + length_below_waist
-    hem_yb = bk.pts["CW"][1] + length_below_waist
-    flare = 1.5
-    # ---- front, cut on fold at CF (x=0). Outline must be one loop.
-    # The front side seam ends at the back hem level, so the side seams are the same length. The 0.6 cm belly
-    # allowance of the front block stays at CF: the front hem curves down from the side seam to CF (square to
-    # the side seam and to the fold).
-    xs = fr.pts["UA"][0] + flare
-    f_side = [fr.pts["UA"], (xs, hem_yb)]
-    f_hem = bezier((xs, hem_yb), (xs * 0.6, hem_yb), (xs * 0.3, hem_y), (0.0, hem_y), 16)
-    f_cf = [(0.0, hem_y), fr.pts["CN"]]
-    front = Piece(T("piece.blouse_front"), f"{code}-1", [
-        Edge("neck", reverse(reverse(fr.neck)), 0.6),
-        Edge("shoulder", fr.shoulder, SA, notches=[]),
-        Edge("armhole", fr.armhole, SA, notches=[polylen(fr.armhole) * 0.55]),
-        Edge("side", f_side, 1.5),
-        Edge("hem", f_hem, 2.0),
-        Edge("cf", f_cf, 0.0, fold=True),
-    ], cut=Cut(1, fold=True), fabric=fabric, garment="blouse",
-        grain=((fr.pts["NP"][0] * 0.5 + 2, 8), (fr.pts["NP"][0] * 0.5 + 2, hem_y - 6)))
-    # neck edge must start at CN and end at NP: fr.neck already does
-    front.edges[0] = Edge("neck", fr.neck, 0.6)
-    front.lines.append(("place", line((0, fr.pts["CW"][1]), (fr.pts["SW"][0], fr.pts["SW"][1]))))
-    front.labels.append((T("label.waist"), (fr.pts["SW"][0] * 0.5, fr.pts["CW"][1] - 0.3), 0.35))
-    pieces.append(front)
-    # ---- back (cut 2), with 2.5 cm button extension + 4 cm fold-back facing at CB
-    ext, fac = 1.5, 4.0
-    bx = -(ext + fac)          # fold-back facing edge
-    b_side = [bk.pts["UA"], (bk.pts["UA"][0] + flare, hem_yb)]
-    back = Piece(T("piece.blouse_back"), f"{code}-2", [
-        Edge("neck", [(bx, bk.pts["CN"][1])] + bk.neck, 0.6),
-        Edge("shoulder", bk.shoulder, SA),
-        Edge("armhole", bk.armhole, SA, notches=[polylen(bk.armhole) * 0.5, polylen(bk.armhole) * 0.5 + 1.0]),
-        Edge("side", b_side, 1.5),
-        Edge("hem", [(bk.pts["UA"][0] + flare, hem_yb), (bx, hem_yb)], 2.0),
-        Edge("facing", [(bx, hem_yb), (bx, bk.pts["CN"][1])], 0.0),
-    ], cut=Cut(2, mirror=True), fabric=fabric, garment="blouse",
-        grain=((bk.pts["UA"][0] * 0.55, 8), (bk.pts["UA"][0] * 0.55, hem_yb - 6)))
-    back.lines.append(("fold", [(-ext, bk.pts["CN"][1]), (-ext, hem_yb)]))
-    back.lines.append(("place", [(0, bk.pts["CN"][1]), (0, hem_yb)]))
-    back.labels.append((T("label.cb"), (0.6, hem_yb - 2), 0.4))
-    n_btn = 4 if sz.height < 140 else 5
-    for i in range(n_btn):
-        y = bk.pts["CN"][1] + 1.5 + i * (bk.pts["CW"][1] - bk.pts["CN"][1] - 1.0) / (n_btn - 1)
-        back.marks.append(("buttonhole", (-ext / 2 + 0.2, y)))
-    back.note = T("note.blouse_back")
-    pieces.append(back)
-    y_adj = (fr.pts["UA"][1] + fr.pts["CW"][1]) / 2
-    adjust_line(front, y_adj)
-    adjust_line(back, y_adj)
-    # interfacing for the button stand: extension + facing, neck to hem
-    stand = rect_piece(T("piece.button_stand_interfacing"), f"{code}-7", ext + fac + 1.0, hem_yb - bk.pts["CN"][1],
-                       Cut(2), sa=0.0, fabric=INTERFACING,
-                       note=T("note.button_stand", w=ext + fac + 1.0), garment="blouse", fabric_role="interfacing")
-    pieces.append(stand)
-    # ---- sleeve
-    ah = polylen(fr.armhole) + polylen(bk.armhole)
-    sd = sleeve(sz, ah, ease=EASE["blouse_sleeve_cap"], armhole_depth=fr.pts["UA"][1] - fr.pts["SP"][1])
-    if sleeve_style == "puff_short":
-        length, puff_w, puff_h = 0.28 * sz.arm, 1.75, 3.0
-    elif sleeve_style == "puff_34":
-        length, puff_w, puff_h = 0.72 * sz.arm, 1.6, 2.5
-    else:
-        length, puff_w, puff_h = sz.arm, 1.0, 0.0
-    hw = sd.width * puff_w
-    ch = sd.cap_h + puff_h
-    top = (0.0, 0.0)
-    capb = bezier((-hw, ch), (-hw * 0.6, ch * 0.9), (-hw * 0.4, -0.2), top, 22)
-    capf = bezier(top, (hw * 0.4, -0.2), (hw * 0.6, ch * 0.9), (hw, ch), 22)
-    yb = ch + length - (sd.cap_h * 0.15)
-    hem_curve = bezier((hw, yb), (hw * 0.4, yb + 1.2), (-hw * 0.4, yb + 1.2), (-hw, yb), 16)
-    slv = Piece(T("piece.puff_sleeve") if puff_w > 1 else T("piece.sleeve"), f"{code}-3", [
-        Edge("cap_back", capb, SA),
-        Edge("cap_front", capf, SA, notches=[polylen(capf) * 0.45]),
-        Edge("seam_front", [(hw, ch), (hw, yb)], SA),
-        Edge("hem", hem_curve, SA),
-        Edge("seam_back", [(-hw, yb), (-hw, ch)], SA),
-    ], cut=Cut(2, mirror=True), fabric=fabric, garment="blouse", grain=((0, ch * 0.4), (0, yb - 2)))
-    slv.edges[0].notches = [polylen(capb) * 0.5, polylen(capb) * 0.5 + 1.0]
-    if puff_w > 1:
-        slv.lines.append(("gather", bezier((-hw * 0.72, ch * 0.62), (-hw * 0.3, -0.2), (hw * 0.3, -0.2), (hw * 0.72, ch * 0.62), 20)))
-        slv.lines.append(("gather", line((-hw * 0.85, yb + 0.5), (hw * 0.85, yb + 0.5))))
-        slv.note = T("note.puff_sleeve")
-    if length > 15:
-        adjust_line(slv, ch + (yb - ch) * 0.5)
-    pieces.append(slv)
-    # ---- sleeve band (finished band_w wide), lace frill sewn under the band
-    band_len = sz.upper_arm + EASE["band_upper_arm"] if sleeve_style == "puff_short" else sz.wrist + EASE["band_wrist"]
-    band = rect_piece(T("piece.sleeve_band"), f"{code}-4", band_len + 2 * SA, 2 * band_w + 2 * SA, Cut(2), sa=0.0,
-                      fabric=fabric, note=T("note.finished_size", l=band_len, w=band_w), grain="horizontal",
-                      garment="blouse")
-    band.lines.append(("fold", [(0, band_w + SA), (band_len + 2 * SA, band_w + SA)]))
-    pieces.append(band)
-    # ---- neck binding (bias), finished 0.8 cm
-    neck_len = 2 * (polylen(fr.neck) + polylen(bk.neck)) + 2 * (ext + fac) + 4
-    nb = rect_piece(T("piece.neck_binding"), f"{code}-5", neck_len, 3.4, Cut(1, bias=True), sa=0.0, fabric=fabric,
-                    note=T("note.neck_binding"), grain="horizontal", garment="blouse")
-    pieces.append(nb)
-    if collar:
-        pieces.append(flat_collar(sz, code, fr, bk))
-    return pieces
 
 
 def flat_collar(sz, code, fr, bk) -> Piece:
@@ -279,17 +153,21 @@ def gorset(sz: Size, code: str, fabric="cotton velvet", tabs=True) -> List[Piece
         adjust_line(side, y_adj)
         out += [centre, side]
     if tabs:
-        # prairie-point tab: square folded twice into a triangle (Kraków peplum "ząbki")
-        s = 5.0 if sz.height < 140 else 6.0
-        # tabs overlap by half round the waist: one tab per 2.5 cm (3 cm from 140 cm)
-        n_tabs = int(round((sz.waist + 2.5) / (2.5 if sz.height < 140 else 3.0)))
-        tab = rect_piece(T("piece.peplum_tab"), f"{code}-5", s + 0.0, s + 0.0, Cut(n_tabs, text=T("cut.see_table")), sa=0.0,
-                         fabric=fabric + " + contrast binding", note=T("note.tab_square", s=s), grain="vertical",
-                         garment="gorset")
-        tab.lines.append(("fold", [(0, 0), (s, s)]))
-        tab.lines.append(("fold", [(s / 2, s / 2), (s, 0)]))
-        out.append(tab)
+        out.append(peplum_tabs(sz, code, fabric))
     return out
+
+
+def peplum_tabs(sz: Size, code: str, fabric) -> Piece:
+    """Prairie-point tab: square folded twice into a triangle (Kraków peplum "ząbki")."""
+    s = 5.0 if sz.height < 140 else 6.0
+    # tabs overlap by half round the waist: one tab per 2.5 cm (3 cm from 140 cm)
+    n_tabs = int(round((sz.waist + 2.5) / (2.5 if sz.height < 140 else 3.0)))
+    tab = rect_piece(T("piece.peplum_tab"), f"{code}-5", s + 0.0, s + 0.0, Cut(n_tabs, text=T("cut.see_table")), sa=0.0,
+                     fabric=fabric + " + contrast binding", note=T("note.tab_square", s=s), grain="vertical",
+                     garment="gorset")
+    tab.lines.append(("fold", [(0, 0), (s, s)]))
+    tab.lines.append(("fold", [(s / 2, s / 2), (s, 0)]))
+    return tab
 
 
 def gorset_waist(sz):
@@ -303,9 +181,10 @@ def huipil(sz: Size, code: str, fabric="cotton velvet (garnet)") -> List[Piece]:
     W = (sz.chest + EASE["huipil_chest"]) / 2.0  # half girth + ease (boxy, drop shoulder)
     Lf = sz.back_waist + 1.0                    # finished length from shoulder fold (to the waist)
     # Square neck. The huipil goes on over the head, so the finished opening must be at
-    # least head girth + 5 cm.
+    # least head girth + 5 cm, also after the tolerances of tracing and stitching the neck edge.
     neck_df, neck_db = 8.0 + (sz.height - 110) * 0.03, 3.0
-    neck_w = max(sz.neck / 2.0 + 4.4, (sz.head + 5.0) / 2.0 - (neck_df + neck_db))
+    # The worst-case tolerance stack-up of the stitched neck edge (tolerance.py) must still leave head + 5 cm.
+    neck_w = max(sz.neck / 2.0 + 4.4, min_opening(sz.head + 5.0, cut_opening=True) / 2.0 - (neck_df + neck_db))
     arm_open = sz.chest / 5.0 + 4.0              # shoulder fold to underarm (drop shoulder ~2.5 cm)
     hem = 2.5
     # draw full width (cut on fold at CF/CB -> half width piece), shoulder fold at y = 0
@@ -371,14 +250,18 @@ def placket(code: str, fabric, opening=OPENING) -> Piece:
     return pc
 
 
-def circle_skirt_quarters(sz: Size, code: str, length: float, fabric, bands=None, hem=1.0) -> List[Piece]:
+def circle_skirt_quarters(sz: Size, code: str, length: float, fabric, bands=None, hem=1.0, waist_len=None,
+                          fraction=1.0) -> List[Piece]:
     """Full circle skirt cut as 4 quarter panels (seams at CF, CB, sides; CB has the
     placket). `bands` = list of (radial_length, fabric) from the waist outwards to
-    split the skirt into concentric colour bands (each band = its own quarter piece)."""
+    split the skirt into concentric colour bands (each band = its own quarter piece).
+    `waist_len` replaces the waist length (a dress skirt drafts to its bodice); `fraction` < 1 gives a part circle
+    cut in round(4 x fraction) quarter panels."""
     # The bias waist edge stretches while it is sewn. Draft the radius for waist + 0.5 cm;
     # after stay-stitching it eases to the waistband (waist + 2 cm).
-    wl = sz.waist + EASE["circle_waist"]
-    rw = circle_radius(wl)
+    wl = sz.waist + EASE["circle_waist"] if waist_len is None else waist_len
+    rw = circle_radius(wl, fraction)
+    n_panels = max(1, int(round(4 * fraction)))
     bands = bands or [(length, fabric)]
     pieces = []
     r0 = rw
@@ -393,7 +276,7 @@ def circle_skirt_quarters(sz: Size, code: str, length: float, fabric, bands=None
             Edge("seam_a", [(0, r0), (0, r1)], 1.5),
             Edge("hem" if last else "join_out", outer, hem if last else SA),
             Edge("seam_b", [(r1, 0), (r0, 0)], 1.5),
-        ], cut=Cut(4, text=T("cut.quarters")), fabric=fab, garment="circle_skirt",
+        ], cut=Cut(4, text=T("cut.quarters")) if n_panels == 4 else Cut(n_panels), fabric=fab, garment="circle_skirt",
             grain=((2.0, r0 + 1.0), (2.0, r1 - 2.0)))
         # Straight grain along the CF/CB edge: the quarters nest two across 140-150 cm
         # fabric. Grain on the 45° line would need about twice the fabric.
@@ -416,8 +299,8 @@ def circle_skirt_quarters(sz: Size, code: str, length: float, fabric, bands=None
 
 
 def gathered_skirt(sz: Size, code: str, length: float, ratio: float, fabric, hem=4.0, panels=2,
-                   name=None, fabric_width=140.0) -> List[Piece]:
-    total = ratio * (sz.waist + EASE["skirt_waist"])
+                   name=None, fabric_width=140.0, waist_len=None) -> List[Piece]:
+    total = ratio * (sz.waist + EASE["skirt_waist"] if waist_len is None else waist_len)
     pw = total / panels
     pc = rect_piece(T("piece.gathered_panel", skirt=name or T("piece.gathered_skirt")), f"{code}-1", pw + 2 * 1.5,
                     length + SA + hem, Cut(panels), sa=0.0, fabric=fabric, note=T("note.gathered_panel", ratio=ratio, hem=hem),
@@ -432,9 +315,9 @@ def gathered_skirt(sz: Size, code: str, length: float, ratio: float, fabric, hem
     return [pc]
 
 
-def gored_skirt(sz: Size, code: str, length: float, gores: int, hem_flare: float, fabric) -> List[Piece]:
+def gored_skirt(sz: Size, code: str, length: float, gores: int, hem_flare: float, fabric, waist_len=None) -> List[Piece]:
     """A-line gored skirt (enagua). hem_flare = hem circumference / waist circumference."""
-    wl = sz.waist + EASE["skirt_waist"]
+    wl = sz.waist + EASE["skirt_waist"] if waist_len is None else waist_len
     top = wl / gores
     bot = top * hem_flare
     h = length

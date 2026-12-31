@@ -21,7 +21,7 @@ Goal: a seamstress-ready package (booklet PDF, vector patterns for 3 sizes, embr
 0. Brief: `python -m dressgen.brief new <slug>` (or read the existing brief), fill it from the client's files and chat, run `python -m dressgen.brief check <slug>` and `trace <slug>`, and ask the open questions.
 1. Research: run the `costume-researcher` agent (or do it yourself) for each country/region. Look at images with the remote browser on museum pages; zoom in on embroidery and construction.
 2. Concept: add an entry to `DESIGNS` in `dressgen/designs.py` (copy an existing one). Fill story, palette, garments, fabrics, notions, embroidery keys, render recipe.
-3. Patterns: add or reuse garment generators in `dressgen/garments.py` (see `pattern-drafting` skill). Add the piece list in `designs.pieces()`.
+3. Patterns: write the design's spec in `dressgen/specs/<id>.json` from the component library (`docs/spec.md`; `python -m dressgen.api --components` lists the components). A new garment shape is a new component in `dressgen/components.py` (see `pattern-drafting` skill). Run the draft and fix every failing check, seam check, tolerance row, and assembly check.
 4. Embroidery: add compositions in `dressgen/compositions.py` from motifs in `dressgen/embroidery.py` / charts in `dressgen/charts.py` (see `folk-embroidery-charting`).
 5. Build: `python -m dressgen.build Dn && python -m dressgen.textures Dn && python -m dressgen.flats Dn && python -m dressgen.prompts`.
 6. Render: `python blender/scene.py Dn` in the Python 3.11 environment that has bpy (see `dress-rendering`). Add a `dress()` branch for the new design.

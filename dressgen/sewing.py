@@ -1,8 +1,8 @@
-"""Sewing data for a drafted design: seam joins, notch kinds and pairs, seam types per edge, and the ease table
-(atelier-studio plan, sections 5.2 to 5.4).
+"""Sewing data for a drafted design: seam lengths of the joins, notch kinds and pairs, seam types per edge, and the
+ease table (atelier-studio plan, sections 5.2 to 5.4).
 
-Nothing here changes the geometry. Joins and seam types are read from the garment type of each piece
-(Piece.garment) and its edge names, so every design that uses the garment functions gets them.
+Nothing here changes the geometry. The components declare the joins and the ease rows while they draft; a seam type
+comes from the component (Edge.seam) or else from the garment type of the piece and its edge name (EDGE_TYPES).
 """
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from .garments import EASE
 from .geom import point_at, polylen
 from .strings import T
 
@@ -26,6 +25,7 @@ SEAM_TYPES = {
     "fold": (None, None, []),
     "included": (None, None, []),
     "french": ({"machine", "hand"}, 1.0, []),
+    "flat_felled": ({"machine"}, 1.5, ["french"]),
     "plain_overlocked": ({"overlocker"}, 0.6, ["plain_zigzag", "plain_hand"]),
     "plain_zigzag": ({"machine"}, 0.6, ["plain_hand"]),
     "plain_hand": ({"hand"}, 0.6, []),
@@ -50,6 +50,13 @@ SEAM_TYPES = {
     "lace_edge": ({"machine", "hand"}, None, []),
     "fringe": ({"hand"}, None, []),
 }
+
+# Default seam allowance of each seam type (cm), used when the spec chooses a seam type for a joint
+# (plan section 5.3; recalled home-sewing practice, medium confidence). None: the component's allowance stays.
+DEFAULT_SA = {"french": 1.0, "flat_felled": 1.5, "plain_overlocked": 1.0, "plain_zigzag": 1.0, "plain_hand": 1.0,
+              "plain_open_overlocked": 1.5, "plain_open_pinked": 1.5, "plain_enclosed": 1.0, "bias_bound": 0.6,
+              "bagged": 0.6, "enclosed": 1.0, "hem_double": 2.0, "hem_rolled": 1.0, "hem_catch": 4.0, "hem_lined": 2.5,
+              "turned_topstitched": 1.0, "gathered_overlocked": 1.0, "gathered_zigzag": 1.0}
 
 DEFAULT_EQUIPMENT = {"machine": True, "overlocker": True, "coverstitch": False, "hand": True}
 
@@ -119,9 +126,12 @@ def _tier(p):
 def preferred_type(p, e) -> str:
     if e.fold:
         return "fold"
+    if getattr(e, "seam", None):
+        return e.seam
     code = getattr(p.name, "code", "")
+    garments = (p.garment, "blouse") if p.garment == "dress" else (p.garment,)    # a dress bodice sews like a blouse
     for g, pc, en, st in EDGE_TYPES:
-        if g == p.garment and pc in ("*", code) and en in ("*", e.name):
+        if g in garments and pc in ("*", code) and en in ("*", e.name):
             if st is None:      # petticoat tiers: tier 1 has the casing at the top, tier 2 the lace at the bottom
                 tier = _tier(p)
                 if e.name == "top":
@@ -171,79 +181,11 @@ class Join:
     reverse: bool = False             # edge b runs against edge a when the two are sewn
 
 
-def _prefix(code):
-    return code.rsplit("-", 1)[0] if re.search(r"-\d+$", code) else code
-
-
-def joins(pieces) -> List[Join]:
-    P = {p.code: p for p in pieces}
-    out: List[Join] = []
-
-    def has(code, edge):
-        return code in P and any(e.name == edge for e in P[code].edges)
-
-    def add(kind, a, b, rev=False):
-        if all(has(c, e) for c, e, _ in a + b):
-            out.append(Join(kind, a, b, rev))
-
-    by_garment: Dict[str, List] = {}
-    for p in pieces:
-        by_garment.setdefault(p.garment, []).append(p)
-    wb = next((p.code for p in pieces if p.garment == "waistband" and p.fabric_role == "main"), None)
-    for g, ps in by_garment.items():
-        prefixes = sorted({_prefix(p.code) for p in ps})
-        for X in prefixes:
-            if g == "blouse" and f"{X}-1" in P:
-                add("seam", [(f"{X}-1", "side", 1)], [(f"{X}-2", "side", 1)])
-                add("eased", [(f"{X}-1", "shoulder", 1)], [(f"{X}-2", "shoulder", 1)])
-                add("gathered", [(f"{X}-3", "cap_front", 1)], [(f"{X}-1", "armhole", 1)])
-                add("gathered", [(f"{X}-3", "cap_back", 1)], [(f"{X}-2", "armhole", 1)], rev=True)
-                add("seam", [(f"{X}-3", "seam_front", 1)], [(f"{X}-3", "seam_back", 1)], rev=True)
-                add("gathered", [(f"{X}-3", "hem", 1)], [(f"{X}-4", "top", 1)])
-                add("attached", [(f"{X}-5", "top", 1)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
-                add("attached", [(f"{X}-6", "neck", 2)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
-            if g == "gorset" and f"{X}-1" in P:
-                add("seam", [(f"{X}-1", "princess", 1)], [(f"{X}-2", "princess", 1)], rev=True)
-                add("seam", [(f"{X}-3", "princess", 1)], [(f"{X}-4", "princess", 1)], rev=True)
-                add("eased", [(f"{X}-1", "shoulder", 1)], [(f"{X}-3", "shoulder", 1)])
-                add("seam", [(f"{X}-2", "side", 1)], [(f"{X}-4", "side", 1)])
-        if g == "circle_skirt":
-            qs = sorted(ps, key=lambda p: p.code)
-            for i, q in enumerate(qs):
-                add("seam", [(q.code, "seam_a", 1)], [(q.code, "seam_b", 1)], rev=True)
-                if i + 1 < len(qs):
-                    add("seam", [(q.code, "join_out", 1)], [(qs[i + 1].code, "join_in", 1)], rev=True)
-            if wb:
-                add("attached", [(qs[0].code, "waist", 4)], [(wb, "bottom", 1)])
-        if g in ("gathered_skirt", "ruffle"):
-            for p in ps:
-                add("seam", [(p.code, "right", 1)], [(p.code, "left", 1)], rev=True)
-                if g == "gathered_skirt" and wb:
-                    add("gathered", [(p.code, "top", p.cut_rec.n)], [(wb, "bottom", 1)])
-        if g == "gored_skirt":
-            for p in ps:
-                add("seam", [(p.code, "seam_r", 1)], [(p.code, "seam_l", 1)], rev=True)
-                if wb:
-                    add("attached", [(p.code, "waist", p.cut_rec.n)], [(wb, "bottom", 1)])
-                for r in by_garment.get("ruffle", []):
-                    add("gathered", [(r.code, "top", r.cut_rec.n)], [(p.code, "hem", p.cut_rec.n)])
-        if g == "petticoat":
-            t = {_tier(p): p for p in ps}
-            for p in ps:
-                add("seam", [(p.code, "right", 1)], [(p.code, "left", 1)], rev=True)
-            if 1 in t and 2 in t:
-                add("gathered", [(t[2].code, "top", t[2].cut_rec.n)], [(t[1].code, "bottom", t[1].cut_rec.n)])
-        if g == "band":
-            for p in ps:
-                add("seam", [(p.code, "seam_a", 1)], [(p.code, "seam_b", 1)], rev=True)
-    return out
-
-
 SEAM_TOL = {"seam": 0.5, "eased": 0.6}     # cm; a larger difference raises a flag
 
 
-def seams_and_notches(pieces):
-    """Seam records, notch groups by (piece, edge), and flags."""
+def seams_and_notches(pieces, joins):
+    """Seam records, notch groups by (piece, edge), and flags. `joins` come from the components (spec.draft)."""
     P = {p.code: p for p in pieces}
     groups = {(p.code, e.name): notch_groups(p.code, e) for p in pieces for e in p.edges}
     seams, flags = [], []
@@ -251,7 +193,7 @@ def seams_and_notches(pieces):
     def length(side):
         return sum(polylen(P[c].edge(e).pts) * k for c, e, k in side)
 
-    for j in joins(pieces):
+    for j in joins:
         la, lb = length(j.a), length(j.b)
         rec = dict(kind=j.kind, a=[dict(piece=c, edge=e, times=k) for c, e, k in j.a],
                    b=[dict(piece=c, edge=e, times=k) for c, e, k in j.b], reverse=j.reverse,
@@ -284,67 +226,14 @@ def notch_json(e, gs):
 
 
 # ---------------------------------------------------------------------------------------------- ease table
-def ease_table(pieces, sz):
-    by = {}
-    for p in pieces:
-        by.setdefault(p.garment, []).append(p)
+def ease_rows(ctx):
+    """Ease rows of the components (body, ease, finished), with their texts."""
     rows = []
-
-    def row(garment, loc, measure, body, finished, ratio=None, **kw):
-        r = dict(garment=garment, location=loc, measure=measure, body_cm=body, ease_cm=finished - body,
-                 finished_cm=finished)
-        if ratio is not None:
-            r["ratio"] = ratio
-        r.update(kw)
-        rows.append(r)
-
-    if "blouse" in by:
-        row("blouse", "chest", "chest", sz.chest, sz.chest + EASE["blouse_chest"])
-        P = {p.name.code: p for p in by["blouse"] if hasattr(p.name, "code")}
-        f, b = P.get("piece.blouse_front"), P.get("piece.blouse_back")
-        sl = P.get("piece.puff_sleeve") or P.get("piece.sleeve")
-        if f and b and sl:
-            ah = polylen(f.edge("armhole").pts) + polylen(b.edge("armhole").pts)
-            cap = polylen(sl.edge("cap_front").pts) + polylen(sl.edge("cap_back").pts)
-            row("blouse", "sleeve_cap", "armhole", ah, cap, ratio=cap / ah)
-        band = P.get("piece.sleeve_band")
-        if band:
-            x0, _, x1, _ = band.bounds(with_sa=False)
-            blen = (x1 - x0) - 2.0
-            if abs(blen - sz.upper_arm - EASE["band_upper_arm"]) < 1e-6:
-                row("blouse", "upper_arm", "upper_arm", sz.upper_arm, blen)
-            else:
-                row("blouse", "wrist", "wrist", sz.wrist, blen)
-    if "gorset" in by:
-        row("gorset", "chest", "chest", sz.chest, sz.chest + EASE["gorset_chest"])
-        row("gorset", "waist", "waist", sz.waist, sz.waist + EASE["gorset_waist"])
-    if "huipil" in by:
-        h = by["huipil"][0]
-        row("huipil", "chest", "chest", sz.chest, sz.chest + EASE["huipil_chest"])
-        neck = [l for k, l in h.lines if k == "place"][0]
-        row("huipil", "head", "head", sz.head, 2 * polylen(neck))
-    if "waistband" in by:
-        row("waistband", "waist", "waist", sz.waist, sz.waist + EASE["waistband_waist"])
-    if "circle_skirt" in by:
-        q = sorted(by["circle_skirt"], key=lambda p: p.code)[0]
-        row("circle_skirt", "waist", "waist", sz.waist, 4 * polylen(q.edge("waist").pts))
-    if "gathered_skirt" in by:
-        p = by["gathered_skirt"][0]
-        x0, _, x1, _ = p.bounds(with_sa=False)
-        total = (x1 - x0 - 3.0) * p.cut_rec.n
-        row("gathered_skirt", "gathers", "waist", sz.waist, total, ratio=total / (sz.waist + EASE["skirt_waist"]))
-    if "gored_skirt" in by:
-        p = by["gored_skirt"][0]
-        x0, _, x1, _ = p.bounds(with_sa=False)
-        row("gored_skirt", "waist", "waist", sz.waist, sz.waist + EASE["skirt_waist"])
-    if "petticoat" in by:
-        t1 = next(p for p in by["petticoat"] if _tier(p) == 1)
-        x0, _, x1, _ = t1.bounds(with_sa=False)
-        w1 = (x1 - x0 - 3.0) * t1.cut_rec.n
-        row("petticoat", "hip", "hip", sz.hip, w1, ratio=w1 / (sz.hip + EASE["petticoat_hip"]))
-    for r in rows:
+    for r in ctx.ease:
+        r = dict(r)
         r["garment_text"] = T(f"garment.{r['garment']}")
         r["location_text"] = T(f"ease.{r['location']}")
+        rows.append(r)
     return rows
 
 

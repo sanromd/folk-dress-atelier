@@ -14,7 +14,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 ## D1
 
 - The china poblana skirt is usually red over green (recalled from museum pieces and folkloric dance dress); the castor wool and sequins are replaced here by cotton-linen and embroidery to keep organic fibres and a child-safe surface.
-- The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real rebozo from Santa María del Río (blue-and-white ikat) could replace the striped cotton.
+- The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real rebozo from Santa María del Río (blue-and-white ikat) could replace the striped cotton. Its length is the waistband girth plus two free ends of 35 cm (128 cm at 110), so each end, untied and measured from the tie point at the centre back, stays within the 35 cm rule (EN 14682 allows 36 cm for waist ties; verified on the Danish Business Authority guidance, see references).
 - The poblana band is counted cross stitch instead of glass beads (choking hazard at 110). It runs straight across the front yoke, because a counted band cannot follow a round neckline. For 152 beads are possible.
 - The ivory band over the skirt join is cut as curved quarters, because a straight tape cannot lie flat on a circle skirt. Circle-skirt quarters are cut with the grain along CF and CB.
 
@@ -28,7 +28,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 - Tehuana huipils are densely embroidered front and back; the huipil has the same field on both sides, scaled to fit between neck and hem.
 - Kraków eyelet (haft dziurkowy) on the holán is drawn from memory of the technique, not from a dated museum piece. Ready-made cotton broderie anglaise is an acceptable substitute.
-- The huipil is cut with +10 cm ease and ends at the waist; Isthmus huipils vary in length and are often boxier.
+- The huipil is cut with +10 cm ease and ends at the waist; Isthmus huipils vary in length and are often boxier. The square neck opening is at least head + 5 cm after the worst-case tolerances of tracing and stitching the neck edge (dressgen/tolerance.py), so at small sizes it is about 0.5 cm larger than head + 5 cm.
 
 ## D4
 
@@ -46,3 +46,13 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 - Skirt length = 0.68 x outside leg (45 cm at 110), mid-calf, ~20 cm floor clearance. Inferred as a safe parade length.
 - Movement: D1 and D4 full circle skirts (D4 = best twirl), D2 gathered 2.2:1 wool, D3 gored skirt with 2.5:1 holán; ribbons and sash add motion.
 - Ease: blouse +10 cm chest, gorset +7 cm chest and +3 cm waist over the blouse, huipil +10 cm chest (boxy). The full table is `EASE` in dressgen/garments.py. Make a toile.
+
+## Component library
+
+- **Spec format.** A design is a spec (`dressgen/specs/<id>.json`, format in docs/spec.md): an outfit of garments, each a set of components in slots. D1 to D4 are specs; their patterns match the approved golden files. The construction steps come from the components; design-only steps (embroidery, decoration, accessories) stay in `seamstress.SEWING` and the spec places them.
+- **First component set (inferred, for the pilot user to extend).** Dress bodice: fitted, empire, dropped waist, yoke. Neckline: round, square, V, boat, keyhole, sweetheart. Collar: none, flat, frill. Sleeve: sleeveless, cap, flutter, short puff, three-quarter puff, long with cuff. Waist: plain, inset band, sash ties, elastic casing. Skirt: circle (part circles in quarter panels), gathered, gored, A-line, tiered. Hem: plain or ruffle. Closure: back buttons, back zip, side placket. The blouse, vest, huipil, skirt, petticoat, sash, and band components draft D1 to D4.
+- **Compatibility.** A yoke takes a gathered or tiered skirt and a plain or sash waist. A flat collar needs a round or keyhole neckline; a frill collar does not go on a boat neck. A ruffle hem goes on gored, A-line, and gathered skirts. A side placket needs a keyhole, because no other neckline passes over the head without a back opening (checked: the opening must be head + 5 cm after the worst-case tolerance stack-up).
+- **Opening rules.** An opening that passes over the head is at least head + 5 cm, and a waist that passes over the shoulders is at least chest + 4 cm (inferred), both after the worst-case tolerance stack-up. The keyhole slit and an elastic waist are drafted to meet them.
+- **Tolerances (plan 5.4, inferred values).** Drafting 0.1 mm, print scale 0.5 mm per 100 mm, projector 1 mm per 100 mm, cutting 2 mm, stitching 3 mm. Girths use the root-sum-square against the ease; openings use the worst case against their margin.
+- **Seam choices.** A spec can choose the seam type of a joint; the joined edges then get the default allowance of that type (`sewing.DEFAULT_SA`, recalled home-sewing practice): French 1.0 cm, flat-felled 1.5 cm, pressed-open seams 1.5 cm, overlocked 1.0 cm, bound and faced edges 0.6 cm.
+- **Live flat.** `dressgen/flat.py` draws a front flat of any spec from its pieces. Skirt fullness in the flat is a drawing rule (factors in the file), not a measurement. The booklet flats of D1 to D4 stay hand-ruled (`flats.py`).

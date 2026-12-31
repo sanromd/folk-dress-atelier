@@ -80,7 +80,8 @@ def transfer(key, scale=1.0, design_id=None, measurements=None):
 def generate(design_id, measurements="110"):
     sz = size_from(measurements)
     D = DZ.DESIGNS[design_id]
-    ps = DZ.pieces(design_id, sz)
+    ctx = DZ.draft(design_id, sz)
+    ps = ctx.pieces
     pls = placements(design_id, sz.code, ps, sz)
     lay = LY.yardage(ps, {pl.piece for pl in pls}, D["fabrics"])
     meas = {}
@@ -96,7 +97,7 @@ def generate(design_id, measurements="110"):
     return json.dumps(dict(
         design=design_id, title=D["title"], slug=D["slug"], countries=D["countries"], size=sz.code,
         measurements=meas, warnings=check(sz) if sz.code not in SIZES else [],
-        checks=[dict(ok=bool(ok), text=t) for ok, t in CK.run(design_id, sz, ps)],
+        checks=[dict(ok=bool(ok), text=t) for ok, t in CK.run(ctx)],
         pieces=[piece_json(p) for p in ps],
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          anchor=pl.anchor, repeat=pl.repeat, transfer=bool(MOTIFS.get(pl.key))) for pl in pls],
@@ -107,7 +108,8 @@ def generate(design_id, measurements="110"):
 
 ENGINE_FILES = ["__init__.py", "strings.py", "sizes.py", "geom.py", "blocks.py", "garments.py", "embroidery.py", "charts.py",
                 "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "seamstress.py", "sewing.py",
-                "api.py", "web.py"]
+                "components.py", "spec.py", "steps.py", "tolerance.py", "flat.py", "api.py", "web.py",
+                "specs/D1.json", "specs/D2.json", "specs/D3.json", "specs/D4.json"]
 
 # Chart heights precomputed in the API format (data/api/): the heights that the golden-file regression
 # covers and the rows between them (atelier-studio plan, section 5.5).
@@ -131,6 +133,7 @@ def write_api_data(out_dir=None):
     m["engine_files"] = ENGINE_FILES
     open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(m, indent=1, ensure_ascii=False))
     open(os.path.join(out_dir, "strings_en.json"), "w").write(json.dumps(api.strings_en(), indent=1, ensure_ascii=False))
+    open(os.path.join(out_dir, "components.json"), "w").write(json.dumps(api.components(), indent=1, ensure_ascii=False))
     return out_dir
 
 
