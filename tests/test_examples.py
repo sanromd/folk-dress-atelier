@@ -75,3 +75,13 @@ def test_separate_skirts_take_a_waistband():
         band = [s for s in d["seams"] if s["b"][0]["piece"] == "T-B-8"]
         assert band and abs(band[0]["length_b"] - 63.0) < 0.01, sk
         assert all(c["ok"] for c in d["seam_checks"]), sk
+
+
+@pytest.mark.parametrize("did,s", CASES)
+def test_flat_petticoat_stays_under_the_skirt(drafts, did, s):
+    """The petticoat lace in the front flat is never wider than the widest skirt hem over it."""
+    shapes = drafts[(did, s)]["flat"]["shapes"]
+    lace = [x for sh in shapes if sh["part"] == "lace" for x, _ in sh["pts"]]
+    skirt = [x for sh in shapes if sh["part"] in ("skirt", "ruffle") and sh["kind"] in ("body", "lace") for x, _ in sh["pts"]]
+    if lace and skirt:
+        assert max(abs(x) for x in lace) <= max(abs(x) for x in skirt) + 0.01

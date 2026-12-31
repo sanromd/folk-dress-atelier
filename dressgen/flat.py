@@ -96,6 +96,13 @@ def flat(ctx) -> dict:
                 hw = hw0 + (hw1 - hw0) * depth / L
                 w = g.comps["band"][1]["width"]
                 F.add(g.code, "band", "body", [(-hw, y - w / 2), (hw, y - w / 2), (hw * 1.02, y + w / 2), (-hw * 1.02, y + w / 2)], True)
+    # the petticoat lace lies under the skirt: never wider than the widest skirt hem over it
+    if skirt_hem:
+        cap = max(h[1] for h in skirt_hem.values())
+        for sh in F.shapes:
+            if sh["part"] == "lace" and sh["kind"] == "lace":
+                k = min(1.0, cap / max(abs(x) for x, _ in sh["pts"]))
+                sh["pts"] = [[_r(x * k), y] for x, y in sh["pts"]]
     xs = [p[0] for s in F.shapes for p in s["pts"]]
     ys = [p[1] for s in F.shapes for p in s["pts"]]
     b = [_r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))] if xs else [0, 0, 0, 0]
