@@ -86,6 +86,9 @@ STEPS = {
     "circle_seams_zip": "Sew the side seams and the centre-front seam. Leave {{cm, f0}} cm open at the top of the centre-back seam for the zip. Finish with overlock.",
     "circle_seams_side": "Sew the centre-front, the centre-back and the right side seam. Sew the left side seam only below {{cm, f0}} cm from the top (the opening). Finish with overlock.",
     "circle_seams": "Sew the side seams and the centre-front seam. Leave {{cm, f0}} cm open at the top of the centre-back seam for the placket. Finish with overlock.",
+    "circle_seams_n": "Sew the {{n}} panels edge to edge into a ring. Put one seam at the centre back and leave {{cm, f0}} cm open at its top for the placket. Finish with overlock.",
+    "circle_seams_n_zip": "Sew the {{n}} panels edge to edge into a ring. Put one seam at the centre back and leave {{cm, f0}} cm open at its top for the zip. Finish with overlock.",
+    "circle_seams_n_side": "Sew the {{n}} panels edge to edge into a ring. Put one seam at the left side and leave {{cm, f0}} cm open at its top for the placket. Finish with overlock.",
     "circle_hang": "Hang the skirt from the waist for 24 h. The bias areas drop.",
     "circle_mark_hem": "Put the skirt on the child or on a form. Mark the hem at an even height from the floor. Trim.",
     "circle_hem": "Finish the hem with a narrow rolled hem (0.5 cm, then 0.5 cm) or with a 1 cm bias facing.",
@@ -206,6 +209,25 @@ def _design_steps(ctx, grp):
     return items
 
 
+def _whole_joins(ctx, pairs):
+    """The step's pairs of joined edges, widened to every edge of each seam they name: a step that sews the front
+    edge of a seam also shows the back edge sewn to the same piece, so the figure holds the whole seam."""
+    out = list(pairs)
+    have = set(out) | {(b, a) for a, b in out}
+    for a, b in pairs:
+        for j in ctx.joins:
+            sa = {(c, e) for c, e, _ in j.a}
+            sb = {(c, e) for c, e, _ in j.b}
+            if not ((a in sa and b in sb) or (a in sb and b in sa)):
+                continue
+            for x in sorted(sa):
+                for y in sorted(sb):
+                    if (x, y) not in have and x != y:
+                        out.append((x, y))
+                        have |= {(x, y), (y, x)}
+    return out
+
+
 def assembly(ctx, types, groups=None, seams=None):
     """Ordered steps of the outfit with their figure data. `types` maps (piece, edge) to the seam type;
     `groups` maps (piece, edge) to its notch groups (sewing.notch_groups)."""
@@ -229,7 +251,7 @@ def assembly(ctx, types, groups=None, seams=None):
         for s in ss:
             seam = None
             joins = []
-            for (pa, ea), (pb, eb) in s.joins:
+            for (pa, ea), (pb, eb) in _whole_joins(ctx, s.joins):
                 if pa not in P or pb not in P:
                     continue
                 ta, tb = types.get((pa, ea)), types.get((pb, eb))

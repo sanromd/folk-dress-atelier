@@ -69,6 +69,10 @@ def test_sampled_dress_passes_all_checks(combo):
         bad += [api.render(f["text"]) for f in d["flags"] if f["severity"] == "warning"]
         assert not bad, (size, bad)
         assert d["flat"]["shapes"]
+        # the app draws each step figure from the step's joins: every edge that a seam joins is in a step
+        drawn = {(x["piece"], x["edge"]) for st in d["assembly"] for j in st["joins"] for x in (j["a"], j["b"])}
+        joined = {(x["piece"], x["edge"]) for sm in d["seams"] for x in sm["a"] + sm["b"]}
+        assert not joined - drawn, (size, sorted(joined - drawn))
 
 
 def test_examples_pass_assembly_checks():

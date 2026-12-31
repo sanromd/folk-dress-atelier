@@ -374,6 +374,9 @@ COMPONENTS_EN = {
     "seamcheck.head": "Opening over the head {{perim, f1}} cm (neckline and the opening below it); head {{head, f1}} cm ({{source}}) + 5 cm = {{req, f1}} cm.",
     "seamcheck.gathers": "Skirt top {{skirt, f1}} cm gathered {{r, f1}} : 1 to the bodice {{bodice, f1}} cm (at least 1.3 : 1).",
     "seamcheck.waist": "Skirt waist {{skirt, f1}} cm against the bodice {{bodice, f1}} cm: the bodice is {{d, f1}} cm longer.",
+    "seamcheck.waistband": "Skirt waist {{skirt, f1}} cm against the waistband {{band, f1}} cm (without the underlap): waistband minus skirt {{d, f1}} cm.",
+    "seamcheck.gathers_band": "Skirt top {{skirt, f1}} cm gathered {{r, f1}} : 1 to the waistband {{band, f1}} cm (at least 1.3 : 1).",
+    "seamcheck.head_neck": "Neck opening {{perim, f1}} cm over the head; head {{head, f1}} cm ({{source}}) + 5 cm = {{req, f1}} cm.",
     "seamcheck.pull_on": "The waist opens to {{girth, f1}} cm to pass over the shoulders; chest {{chest, f1}} cm + 4 cm = {{need, f1}} cm.",
     "seamcheck.tie": "Free end of {{piece}}: {{free, f1}} cm untied, from the tie point (at most {{max, f0}} cm).",
     # tolerance stack-up (plan 5.4)
