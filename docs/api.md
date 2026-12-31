@@ -47,7 +47,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size). |
 | `assembly[]` | Ordered steps: `n`, `id`, `garment` (null for design steps before cutting or after the garments), `group`, `phase`, `text`, `pieces[]`, `joins[]` (`a` and `b` with piece, edge, seam, sa, and length; `notches[]` with id, kind, and mate), `seam`, and `figure`. |
 | `assembly_checks[]` | Assembly checks of plan section 6 (`ok`, `text`). |
-| `design`, `notions` | Design data, as plain text. |
+| `design`, `notions` | Design data, as plain text. The notions of an example design give the counts and lengths of the drafted size (buttons, hooks, cords, bias); a spec gives its own `notions` list. |
 
 Every text outside `design` and `notions` is `{"code": "...", "values": {...}}`. A value can be a number, a plain string, another text object, or a list (joined with ", ", or with "; " where the template says `semicolons`). Templates use i18next interpolation, `{{name}}` or `{{name, format}}`; the formats are `f0`, `f1`, `f2` (fixed decimals) and `g` (shortest form of the number). An error comes back as `{"api": 1, "error": {"code": "flag.size_unknown", ...}}`.
 
