@@ -45,8 +45,8 @@ D4_TRIM_NOTION = (f"{2 * D4_TRIM_PER_SIDE} fabric-covered buttons {D4_TRIM_MM} m
                   "instead (no small hard parts)")
 
 # D1 hair bow notion for every size (booklet); designs.notions() gives the one for a size
-D1_HAIR_NOTION = ("Hair clip 6 cm covered in ivory cotton (122 cm and up); below 122 cm an elastic hair tie covered in cotton, "
-                  "with no metal join, instead (no small hard parts)")
+D1_HAIR_NOTION = ("Hair clip, single-prong alligator clip 6 cm; the knot covers its top arm (122 cm and up); below 122 cm an elastic "
+                  "hair tie covered in cotton, with no metal join, instead (no small hard parts)")
 
 DESIGNS = {
     "D1": dict(
@@ -65,14 +65,14 @@ DESIGNS = {
             ("Circle skirt", "Full circle in mid-weight cotton-linen: upper 55 % cochineal red, lower 45 % emerald. The join is covered by a curved 5 cm ivory linen band (four quarters cut on the curve) embroidered with ceibo, dahlia and cempasúchil."),
             ("Petticoat", "White cotton voile, two tiers, 3 cm cotton lace showing 2 cm below the skirt."),
             ("Rebozo sash", "Celeste-and-ivory striped cotton, 25 x 128 cm (110), knotted fringe (rapacejo) 6 cm pulled from each end inside the length, tied at the back; each free end 35 cm or shorter with the fringe, untied."),
-            ("Hair", "Ivory ribbon bow with one fabric ceibo flower and one dahlia, on a covered clip from 122 cm and on a covered elastic hair tie below 122 cm (no small hard parts)."),
+            ("Hair", "Ivory ribbon bow with one fabric ceibo flower and one dahlia, on a hair clip from 122 cm (the knot covers its top arm) and on a covered elastic hair tie below 122 cm (no small hard parts)."),
         ],
         fabrics=[("Cotton lawn, ivory", "blouse"), ("Cotton-linen 55/45 or linen, cochineal red, 180-220 g/m²", "skirt top band"),
                  ("Cotton-linen, emerald", "skirt lower band"), ("Linen tape or strip, ivory, 5 cm", "embroidered band"),
                  ("Cotton voile, white", "petticoat"), ("Cotton, celeste/ivory stripe (or hand-dyed)", "rebozo sash")],
         notions=["{blouse_buttons} shell or wooden buttons 10 mm (blouse)", "1 button 15 mm (waistband)", "20 mm elastic (petticoat), natural rubber core",
                  "Cotton lace 3 cm x hem length (petticoat)", "Cotton or randa lace 1.5 cm x 2 band lengths (sleeves)",
-                 "DMC mouliné cotton per thread key", "Waste canvas 14-count for the counted band", "Ivory cotton ribbon 25 mm, 50 cm (hair bow)", "Felted wool or stiffened cotton, red and pink, 10 x 10 cm each (hair flowers)", D1_HAIR_NOTION],
+                 "DMC mouliné cotton per thread key", "Waste canvas 14-count for the counted band", "Ivory cotton ribbon 25 mm, 50 cm (hair bow)", "Felted wool or stiffened cotton, red and pink, 15 x 15 cm each (hair flowers; fits a 10 cm frame)", "Fray stop liquid, clear (bow ribbon ends)", D1_HAIR_NOTION],
         embroidery=["d1_skirt_band", "poblana_band", "randa_collar_chart"],
         machine=["poblana_band"],
         renders=dict(skirt="circle_two_band", top="blouse", gorset=None),
@@ -272,7 +272,7 @@ def notions(design_id: str, sz: Size = None, pieces=None):
     for n in DESIGNS[design_id]["notions"]:
         if n is D1_HAIR_NOTION and sz is not None:
             from .sizes import hard_parts_ok
-            n = ("Hair clip 6 cm covered in ivory cotton" if hard_parts_ok(sz) else
+            n = ("Hair clip, single-prong alligator clip 6 cm; the knot covers its top arm" if hard_parts_ok(sz) else
                  "Elastic hair tie covered in cotton, with no metal join (no clip: no small hard parts)")
         if n is D4_TRIM_NOTION and sz is not None:
             n = (f"{2 * D4_TRIM_PER_SIDE} fabric-covered buttons {D4_TRIM_MM} mm (decorative, sewn flat)"
