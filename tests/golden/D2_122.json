@@ -1800,28 +1800,28 @@
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 3.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 12.6
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 22.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 31.6
 ]
 }
@@ -6930,7 +6930,7 @@
 ],
 "labels": [
 {
-"text": "CB",
+"text": "side",
 "pos": [
 4.0,
 3.6
@@ -6938,7 +6938,7 @@
 "size": 0.3
 },
 {
-"text": "side",
+"text": "CF",
 "pos": [
 19.0,
 3.6
@@ -6946,7 +6946,7 @@
 "size": 0.3
 },
 {
-"text": "CF",
+"text": "side",
 "pos": [
 34.0,
 3.6
@@ -6954,7 +6954,7 @@
 "size": 0.3
 },
 {
-"text": "side",
+"text": "CB",
 "pos": [
 49.0,
 3.6
@@ -6962,7 +6962,7 @@
 "size": 0.3
 },
 {
-"text": "CB",
+"text": "side",
 "pos": [
 64.0,
 3.6
@@ -6980,9 +6980,16 @@
 ],
 "marks": [
 {
-"kind": "buttonhole",
+"kind": "button",
 "pos": [
 2.5,
+2.5
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+61.95,
 2.5
 ]
 }

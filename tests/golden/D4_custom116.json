@@ -1800,28 +1800,28 @@
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 3.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 12.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 21.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 30.1
 ]
 }
@@ -4784,6 +4784,41 @@
 0.3,
 29.1
 ]
+},
+{
+"kind": "dot",
+"pos": [
+2.7,
+10.25
+]
+},
+{
+"kind": "dot",
+"pos": [
+2.7,
+15.3625
+]
+},
+{
+"kind": "dot",
+"pos": [
+2.7,
+20.475
+]
+},
+{
+"kind": "dot",
+"pos": [
+2.7,
+25.5875
+]
+},
+{
+"kind": "dot",
+"pos": [
+2.7,
+30.7
+]
 }
 ]
 },
@@ -7070,7 +7105,7 @@
 "code": "D4-G-5",
 "name": "Peplum tab (fold to triangle)",
 "cut": "Cut see table",
-"fabric": "cotton velvet, cobalt + contrast binding",
+"fabric": "cotton sateen, cobalt + contrast binding",
 "note": "square 5 cm, no SA",
 "sa_summary": "Allowances included in the rectangle (1 cm unless the note says otherwise)",
 "edges": [
@@ -8826,9 +8861,16 @@
 ],
 "marks": [
 {
-"kind": "buttonhole",
+"kind": "button",
 "pos": [
 2.5,
+2.5
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+60.95,
 2.5
 ]
 }
@@ -9451,12 +9493,6 @@
 "buy_m": 0.4
 },
 {
-"fabric": "cotton velvet, cobalt + contrast binding",
-"width_cm": 140.0,
-"length_cm": 12.0,
-"buy_m": 0.2
-},
-{
 "fabric": "linen, saffron",
 "width_cm": 150.0,
 "length_cm": 168.0,
@@ -9467,6 +9503,12 @@
 "width_cm": 140.0,
 "length_cm": 83.0,
 "buy_m": 1.0
+},
+{
+"fabric": "cotton sateen, cobalt + contrast binding",
+"width_cm": 140.0,
+"length_cm": 12.0,
+"buy_m": 0.2
 }
 ]
 }
