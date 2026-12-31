@@ -376,7 +376,9 @@ class Flat:
             self.shape(wb, self.fill(wbcol), w=W_SEAM)
             self.topstitch([(-waist_half, wb_top + 0.3), (waist_half, wb_top + 0.3)])
             self.topstitch([(-waist_half, wb_top + wb_h - 0.3), (waist_half, wb_top + wb_h - 0.3)])
-            if not front:
+            if not front and did == "D2":       # the wełniak opens at the left side seam (left in the back view)
+                self.button(-waist_half + 1.0, wb_top + wb_h / 2, 0.6, "#f2ead8")
+            elif not front:                     # the other skirts open at CB
                 self.button(-0.8, wb_top + wb_h / 2, 0.6, "#f2ead8")
                 self.line([(0, wb_top), (0, wb_top + wb_h + 12)], W_SEAM)
             self.callout((waist_half * 0.7, wb_top + 1.5), (hem_half + 4, wb_top + 1.0), 5)

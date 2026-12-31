@@ -121,3 +121,35 @@ def test_rebozo_fringe_inside_the_length(drafts, s):
     assert abs(length - (d["measurements"]["waist"]["value"] + EASE["waistband_waist"] + 2 * free)) < 1e-6
     step = next(a for a in d["assembly"] if a["id"] == "S.rebozo_fringe")
     assert "Pull out the cross threads for 6 cm" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("did,s", CASES)
+def test_waistband_labels_follow_the_opening(drafts, did, s):
+    """The D2 wełniak opens at the left side seam, the other skirts at CB: the waistband labels and the waistband
+    steps name the opening the skirt has. The notches stay at the quarter points."""
+    d = drafts[(did, s)]
+    wb = next(p for p in d["pieces"] if p["code"] == f"{did}-C")
+    names = [l["text"]["code"] for l in wb["labels"] if l["text"]["code"] in ("label.cb", "label.cf", "label.side")]
+    side = did == "D2"
+    want = ["side", "cf", "side", "cb", "side"] if side else ["cb", "side", "cf", "side", "cb"]
+    assert names == [f"label.{t}" for t in want]
+    steps = {a["id"]: api.render(a["text"]) for a in d["assembly"] if a["garment"] == "B"}
+    match = steps.get("B.waistband_match_side" if side else "B.waistband_match")
+    sew = steps.get("B.waistband_sew_side" if side else "B.waistband_sew")
+    assert match and sew
+    assert ("back of the left side seam" in match and "back of the left side seam" in sew) == side
+    assert ("left back" in match) == (not side)
+
+
+@pytest.mark.parametrize("skirt,at", [("gathered", "side"), ("circle", "cb"), ("gored", "cb"), ("a_line", "cb"),
+                                      ("tiered", "cb")])
+def test_separate_skirt_waistband_names_its_opening(skirt, at):
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
+            {"slot": "skirt", "type": skirt}, {"slot": "waist", "type": "waistband"},
+            {"slot": "closure", "type": "placket"}, {"slot": "hem", "type": "plain"}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    wb = next(p for p in d["pieces"] if p["code"] == "T-B-8")
+    first = next(l["text"]["code"] for l in wb["labels"] if l["text"]["code"] in ("label.cb", "label.side"))
+    assert first == f"label.{at}"
+    assert any(a["id"] == ("B.waistband_match_side" if at == "side" else "B.waistband_match") for a in d["assembly"])

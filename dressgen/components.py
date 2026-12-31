@@ -1267,6 +1267,8 @@ def draft_gathered(ctx, p):
                        waist_len=n * (pc.bounds(with_sa=False)[2] - pc.bounds(with_sa=False)[0] - 3.0), ratio=p["ratio"])
     ctx.g.finished_length = L
     if ctx.g.kind == "skirt":
+        # two panels: the seams are at the sides (panel centres at CF and CB), and the placket is in one of them
+        st["opening_at"] = "side" if n == 2 else "cb"
         x0, _, x1, _ = pc.bounds(with_sa=False)
         total = (x1 - x0 - 3.0) * n
         ctx.ease_row("gathers", "waist", sz.waist, total, ratio=total / (sz.waist + EASE["skirt_waist"]), garment="gathered_skirt")
@@ -1495,7 +1497,8 @@ def draft_hem_ruffle(ctx, p):
 def draft_skirt_waistband(ctx, p):
     sz, st = ctx.sz, ctx.g.state
     code = ctx.code(8, p.get("code"))
-    wb = G.waistband(sz, code, p.get("fabric") or ctx.g.fabric, width=p["width"])
+    at = st.get("opening_at", "cb")       # where the skirt opens (set by the skirt component)
+    wb = G.waistband(sz, code, p.get("fabric") or ctx.g.fabric, width=p["width"], opening=at)
     wi = G.waistband_interfacing(sz, f"{code}-i", width=p["width"])
     ctx.add(wb, wi)
     sk = st["skirt"]
@@ -1506,7 +1509,8 @@ def draft_skirt_waistband(ctx, p):
     ctx.girths.append(dict(garment=ctx.g.code, measure="waist", body=sz.waist, finished=sz.waist + EASE["waistband_waist"],
                            seams=1, check=True))
     for k, ph in (("waistband_interface", 86), ("waistband_match", 87), ("waistband_sew", 88), ("waistband_close", 89)):
-        ctx.step(k, ph, pieces=[wb.code, wi.code] if k == "waistband_interface" else [wb.code],
+        key = f"{k}_side" if at == "side" and k in ("waistband_match", "waistband_sew") else k
+        ctx.step(key, ph, pieces=[wb.code, wi.code] if k == "waistband_interface" else [wb.code],
                  figure=k in ("waistband_sew",), joins=[((t[0], t[1]), (wb.code, "bottom")) for t in tops]
                  if k == "waistband_sew" else [], values=dict(piece=wi.code))
     ctx.step("waistband_button", 98, figure=False)

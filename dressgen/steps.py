@@ -140,7 +140,9 @@ STEPS = {
     # ---- waistband
     "waistband_interface": "Baste the waistband interfacing (piece {{piece}}) to the half of the waistband that is sewn to the skirt.",
     "waistband_match": "Match the waistband notches: CB, side, CF, side, CB. The 3 cm underlap is at the left back.",
+    "waistband_match_side": "Match the waistband notches: side, CF, side, CB, side. The 3 cm underlap is at the back of the left side seam.",
     "waistband_sew": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
+    "waistband_sew_side": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the back of the left side seam.",
     "waistband_close": "Fold the band on the fold line. Close the ends. Slip-stitch the inside edge on the seam line.",
     "waistband_button": "Make one buttonhole 17 mm. Sew one flat 15 mm button through 4 times.",
     # ---- petticoat, sash

@@ -215,12 +215,15 @@ def huipil(sz: Size, code: str, fabric="cotton velvet (garnet)") -> List[Piece]:
 
 
 # ------------------------------------------------------------------ skirts
-def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3.0) -> Piece:
+def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3.0, opening="cb") -> Piece:
+    """Waistband with a 3 cm underlap. `opening`: where the skirt opens, "cb" (the underlap at the left back) or
+    "side" (the left side seam, the underlap at the back of it). The notches are at quarter points of the girth from
+    the underlap end; only their labels follow the opening."""
     L = sz.waist + ease + 3.0  # 3 cm underlap for button
     wb = rect_piece(T("piece.waistband"), code, L + 2 * SA, 2 * width + 2 * SA, Cut(1, text=T("cut.interface_half")), sa=0.0,
                     fabric=fabric, note=T("note.waistband", l=L, w=width), grain="horizontal", garment="waistband")
     wb.lines.append(("fold", [(0, width + SA), (L + 2 * SA, width + SA)]))
-    # match points: CB (underlap end), sides, CF, CB. The opening is at the left back.
+    # match points from the underlap end: the opening, then round the body to the opening again
     g = sz.waist + ease
     xs = [SA + 3.0 + g * f for f in (0.0, 0.25, 0.5, 0.75, 1.0)]
     W = L + 2 * SA
@@ -231,7 +234,8 @@ def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3
     wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - 0.85, yb)))
     wb.edges[0].notches = list(xs)                       # top edge runs left -> right
     wb.edges[2].notches = [W - x for x in xs]            # bottom edge runs right -> left
-    for x, t in zip(xs, ("cb", "side", "cf", "side", "cb")):
+    marks = ("side", "cf", "side", "cb", "side") if opening == "side" else ("cb", "side", "cf", "side", "cb")
+    for x, t in zip(xs, marks):
         wb.labels.append((T(f"label.{t}"), (x, width + SA - 0.4), 0.3))
     wb.labels.append((T("label.underlap"), (SA + 1.5, width + SA - 0.4), 0.28))
     return wb
