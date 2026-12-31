@@ -7,7 +7,7 @@ front view is a drawing rule, not a measurement: the hem is drawn wider for more
 
 Output (cm, x from CF to the right, y down from the neck-point level): {"view": "front", "bounds": [x0, y0, x1, y1],
 "shapes": [{"garment", "part", "kind", "pts", "closed"}]}. kind: body (filled with the garment's fabric), lace,
-seam, gather, fold, button, hook, edge. The app colours a body by the garment's fabric (or the project palette).
+seam, gather, fold, button, hook, dot (padded embroidered dot), edge. The app colours a body by the garment's fabric (or the project palette).
 """
 from __future__ import annotations
 
@@ -318,9 +318,10 @@ def _vest(F, g):
     poly = max(getattr(body, "geoms", [body]), key=lambda q: q.area)
     F.both(g.code, "vest", "body", list(poly.exterior.coords), True)
     F.both(g.code, "vest", "seam", fr.edge("princess").pts)
-    for k, (x, y) in fr.marks:
-        if k == "hook":
-            F.both(g.code, "vest", "hook", [(x, y), (x, y)])
+    for m in fr.marks:
+        k, (x, y) = m[0], m[1]
+        if k in ("hook", "button", "dot"):      # hooks at CF; decorative buttons or padded dots (D4 trim)
+            F.both(g.code, "vest", k, [(x, y), (x, y)])
     tabs = next((p for p in g.pieces if p.code.endswith("-5")), None)
     if tabs:
         yw = max(y for _, y in fr.edge("waist").pts)

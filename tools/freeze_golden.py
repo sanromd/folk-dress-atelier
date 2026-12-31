@@ -59,7 +59,7 @@ def piece_snapshot(p):
                 sa_summary=str(sa_summary(p)), edges=edges, sewing=pts(p.outline()), cutting=pts(p.cut_outline()),
                 grain=g, grain_angle=ang, lines=[dict(style=s, pts=pts(q)) for s, q in p.lines],
                 labels=[dict(text=str(t), pos=[r(q[0]), r(q[1])], size=r(s)) for t, q, s in p.labels],
-                marks=[dict(kind=k, pos=[r(q[0]), r(q[1])]) for k, q in p.marks])
+                marks=[dict(kind=m[0], pos=[r(m[1][0]), r(m[1][1])]) for m in p.marks])
 
 
 def snapshot(did, sz):
@@ -96,16 +96,28 @@ def replace(codes):
                 if q != p:
                     old["pieces"][i] = q
                     changed.append(p["code"])
-                    fabrics.add(q["fabric"])
+                    fabrics |= {p["fabric"], q["fabric"]}     # a piece can move to another fabric
         if changed and old["checks"] != new["checks"]:
             old["checks"] = new["checks"]
             changed.append("checks")
-        for i, f in enumerate(old["fabrics"]):
-            if f["fabric"] in fabrics:
-                g = next(x for x in new["fabrics"] if x["fabric"] == f["fabric"])
-                if g != f:
-                    old["fabrics"][i] = g
+        # fabric lines of the replaced pieces: updated, dropped when no piece uses the fabric now, or added
+        new_f = {x["fabric"]: x for x in new["fabrics"]}
+        kept = []
+        for f in old["fabrics"]:
+            if f["fabric"] not in fabrics:
+                kept.append(f)
+            elif f["fabric"] not in new_f:
+                changed.append(f"fabric {f['fabric']} removed")
+            else:
+                kept.append(new_f[f["fabric"]])
+                if new_f[f["fabric"]] != f:
                     changed.append(f"fabric {f['fabric']}")
+        have = {f["fabric"] for f in kept}
+        for name in fabrics:
+            if name in new_f and name not in have:
+                kept.append(new_f[name])
+                changed.append(f"fabric {name} added")
+        old["fabrics"] = kept
         if changed:
             json.dump(old, open(path, "w"), indent=0)
             print(f"{did}_{s}: {', '.join(changed)}")

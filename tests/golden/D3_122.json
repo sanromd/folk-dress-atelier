@@ -2939,9 +2939,16 @@
 ],
 "marks": [
 {
-"kind": "buttonhole",
+"kind": "button",
 "pos": [
 2.5,
+2.5
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+61.95,
 2.5
 ]
 }

@@ -200,7 +200,7 @@ def placements(did: str, size: str, pieces, sz=None) -> List[Placement]:
         out.append(Placement(did, size, "D3-R", "d3_holan_edge", "edge", g, 1.0, repeat=T("place.holan_repeat"),
                              anchor=T("place.holan_anchor")))
     if did == "D4":
-        # The centre-front panel holds the Kraków trim (sawtooth ribbon, covered buttons,
+        # The centre-front panel holds the Kraków trim (sawtooth ribbon, covered buttons or padded dots,
         # couched cord: 3.2 cm from CF). At 110 only 2.7 cm remain before the princess
         # seam, so the three-nation spray goes on the side-front panel instead.
         g2 = P["D4-G-2"]

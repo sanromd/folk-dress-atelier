@@ -32,9 +32,14 @@ HEAD_CLEARANCE = 5.0    # cm over the head girth for an opening that passes over
 PULL_ON_EASE = 4.0      # cm over the chest for a girth that passes over the shoulders (inferred)
 CIRCLE_STRETCH = 1.5    # cm the bias waist of a circle skirt grows when sewn (same rule as garments.circle_skirt_quarters)
 BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back facing (blouse rule)
+STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB line into the back (step.interface_stand)
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
+BUTTON_SPACING = 7.0    # cm, largest spacing of the back buttons of a dress bodice (owner decision)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
+REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
+SLIT_MAX = 10.0         # cm, longest automatic keyhole slit: one button and loop hold it (owner decision)
+SLIT_CLEAR = 2.0        # cm from the end of the keyhole slit to the lower seam of the front bodice (inferred)
 
 
 # ================================================================================================ catalogue model
@@ -214,9 +219,9 @@ class Ctx:
             self.g.pieces.append(p)
             self.pieces.append(p)
 
-    def join(self, kind, a, b, rev=False):
+    def join(self, kind, a, b, rev=False, outside_b=0.0, outside_a=0.0):
         from .sewing import Join
-        self.joins.append(Join(kind, a, b, rev))
+        self.joins.append(Join(kind, a, b, rev, outside_b, outside_a))
 
     def step(self, key, phase, **kw):
         values = kw.pop("values", {})
@@ -253,20 +258,27 @@ def configure_round(ctx, p):
            interfaces=("neck",))
 def configure_keyhole(ctx, p):
     ctx.g.state["neck"] = dict(shape="keyhole", widen=p["widen"], lower_front=p["lower_front"], lower_back=0.0,
-                               finish="binding", slit=p["slit"] or None)
+                               finish="binding", slit_set=p["slit"] or None, slit=None)
 
 
-def keyhole_slit(ctx, neck_len):
-    """Slit length (cm): the given value, or (0 = auto) the shortest slit whose opening passes the head with the
-    worst-case tolerance stack-up (tolerance.min_opening), at least 5 cm."""
+def keyhole_need(ctx):
+    """Smallest opening over the head (cm) for a keyhole that is the only head opening: head + 5 cm plus the
+    worst-case tolerance stack-up of the head check (tolerance.min_opening)."""
     from .tolerance import min_opening
+    return min_opening(ctx.sz.head + HEAD_CLEARANCE, crossing_seams=2)
+
+
+def keyhole_slit(ctx, neck_len, room):
+    """Slit length (cm): the given value, or (0 = auto) the shortest slit whose opening passes the head
+    (keyhole_need), at least 5 cm, at most SLIT_MAX and at most `room` - SLIT_CLEAR (room = CF length of the front
+    bodice from the neck to its lower edge)."""
     n = ctx.g.state["neck"]
-    if n["slit"]:
-        return n["slit"]
+    if n["slit_set"]:
+        return n["slit_set"]
     if ctx.g.state["cb"]["mode"] in ("buttons", "zip"):      # the back opening passes the head
         return 5.0
-    need = min_opening(ctx.sz.head + HEAD_CLEARANCE, crossing_seams=2)
-    return max(5.0, math.ceil((need - neck_len) / 2.0 * 2.0) / 2.0)
+    want = max(5.0, math.ceil((keyhole_need(ctx) - neck_len) / 2.0 * 2.0) / 2.0)
+    return min(want, SLIT_MAX, math.floor((room - SLIT_CLEAR) * 2.0) / 2.0)
 
 
 @component("neckline", "square", ("dress", "blouse"), [Param("widen", "cm", 1.5, 0.5, 4.0, 0.1),
@@ -322,7 +334,7 @@ def shape_necks(fr, bk, n):
     elif shape == "sweetheart":
         d, h = n["depth"], n["lobe"]
         crest = (nx * 0.5, d - h)
-        fr.neck = bezier((0.0, d), (nx * 0.08, d - h * 0.9), (nx * 0.3, d - h), crest, 12) + \
+        fr.neck = bezier((0.0, d), (nx * 0.25, d - h * 0.6), (nx * 0.3, d - h), crest, 12) + \
             bezier(crest, (nx * 0.75, d - h), (nx * 0.95, d * 0.45), NP, 12)[1:]
         fr.pts["CN"] = (0.0, d)
     elif shape == "boat":
@@ -335,7 +347,7 @@ def neck_lengths(fr, bk):
 
 
 # ================================================================================================ closures
-@component("closure", "back_buttons", ("dress", "blouse"), [Param("buttons", "count", 0, 0, 8, 1)],
+@component("closure", "back_buttons", ("dress", "blouse"), [Param("buttons", "count", 0, 0, 12, 1)],
            interfaces=("cb",), source="golden")
 def configure_back_buttons(ctx, p):
     ctx.g.state["cb"] = dict(mode="buttons", ext=BUTTON_EXT, fac=BUTTON_FACING, buttons=int(p["buttons"]))
@@ -349,7 +361,7 @@ def configure_back_zip(ctx, p):
 
 @component("closure", "side_placket", ("dress",), [Param("into_skirt", "cm", SKIRT_OPENING, 8.0, 16.0, 1.0)],
            interfaces=("side",), needs={"neckline": ("keyhole",)},
-           excludes={"waist": ("sash", "elastic_casing"), "skirt": ("gored",)})
+           excludes={"waist": ("sash", "elastic_casing"), "skirt": ("gored",), "bodice": ("yoke",)})
 def configure_side_placket(ctx, p):
     ctx.g.state["cb"] = dict(mode="fold", side=p["into_skirt"])
 
@@ -360,11 +372,13 @@ def draft_back_buttons(ctx, p):
     st, cb = ctx.g.state, ctx.g.state["cb"]
     ext, fac = cb["ext"], cb["fac"]
     bk = st["bk"]
-    stand = rect_piece(T("piece.button_stand_interfacing"), ctx.code(7), ext + fac + 1.0, st["low_yb"] - bk.pts["CN"][1],
-                       Cut(2), sa=0.0, fabric=INTERFACING, note=T("note.button_stand", w=ext + fac + 1.0),
+    # from the facing edge over the facing and the extension to STAND_PAST_CB past the CB line
+    stand = rect_piece(T("piece.button_stand_interfacing"), ctx.code(7), ext + fac + STAND_PAST_CB,
+                       st["low_yb"] - bk.pts["CN"][1], Cut(2), sa=0.0, fabric=INTERFACING,
+                       note=T("note.button_stand", w=ext + fac + STAND_PAST_CB),
                        garment=ctx.g.kind_name, fabric_role="interfacing")
     ctx.add(stand)
-    ctx.step("interface_stand", 15, pieces=[stand.code, f"{ctx.g.prefix}-2"], values=dict(piece=stand.code))
+    ctx.step("interface_stand", 15, pieces=[stand.code, f"{ctx.g.prefix}-2"], values=dict(piece=stand.code, past=STAND_PAST_CB))
     ctx.step("fold_facings", 35, pieces=[f"{ctx.g.prefix}-2"], figure=False)
     ctx.step("buttons_back", 98, figure=False, values=dict(n=st["n_buttons"]))
     if ctx.g.kind == "dress":
@@ -396,7 +410,7 @@ def draft_side_placket(ctx, p):
     so["below"] = st["cb"]["below"] = _opening_below(ctx, p["into_skirt"])
     opening = so["above"] + so["below"]
     X = ctx.g.prefix
-    ctx.step("side_opening" if so["above"] else "side_opening_yoke", 59, pieces=[f"{X}-1", f"{X}-2"], figure=False,
+    ctx.step("side_opening", 59, pieces=[f"{X}-1", f"{X}-2"], figure=False,
              values=dict(above=so["above"], below=so["below"]))
     _skirt_placket(ctx, "side", opening)
     n = max(2, math.ceil(opening / 7.0))
@@ -420,9 +434,18 @@ def _skirt_placket(ctx, where, opening):
     if where == "side":
         pk.name = T("piece.side_placket")
     ctx.add(pk)
-    ctx.g.state["placket"] = dict(code=pk.code, where=where)
-    for i, (k, ph) in enumerate((("placket_stay", 82), ("placket_sew", 83), ("placket_fold", 84), ("placket_bartack", 84.5))):
-        ctx.step(k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
+    # the opening is a slash only in a gathered skirt opened at CB (cut down the CB line of a panel); every other
+    # opening is the top of a seam, and the placket is sewn on its seam line
+    slash = where == "cb" and ctx.ctype("skirt") == "gathered"
+    ctx.g.state["placket"] = dict(code=pk.code, where=where, slash=slash)
+    # a CB opening is in the skirt only: its placket goes on before the skirt is sewn to the bodice (skirt_to_bodice,
+    # phase 79), so the strip ends are caught in the waist seam; a side opening crosses the waist seam, so after it
+    base = 82 if where == "side" else 74
+    for k, ph in (("placket_stay", 0), ("placket_sew", 1), ("placket_fold", 2), ("placket_bartack", 2.5)):
+        key = "placket_stay_seam" if k == "placket_stay" and not slash else k
+        if k == "placket_bartack" and where == "cb":
+            key = "placket_bartack_cb"             # both sides are backs: the left back (button side) is the underlap
+        ctx.step(key, base + ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
 
 
 # skirt garments (D1 to D4): continuous lap placket with its own code
@@ -431,10 +454,11 @@ def _skirt_placket(ctx, where, opening):
 def draft_placket(ctx, p):
     pk = G.placket(ctx.code(9, p.get("code")), p.get("fabric") or ctx.g.fabric, opening=p["opening"])
     ctx.add(pk)
-    ctx.g.state["placket"] = dict(code=pk.code, where="seam")
-    for k, ph in (("placket_cut", 81), ("placket_stay", 82), ("placket_sew", 83), ("placket_fold", 84),
+    ctx.g.state["placket"] = dict(code=pk.code, where="seam", slash=False)   # every skirt garment opens at a seam
+    cb = ctx.g.state.get("opening_at", "cb") == "cb"     # a CB opening: the left back (button side) is the underlap
+    for k, ph in (("placket_cut", 81), ("placket_stay_seam", 82), ("placket_sew", 83), ("placket_fold", 84),
                   ("placket_bartack", 84.5)):
-        ctx.step(k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=p["opening"]))
+        ctx.step("placket_bartack_cb" if k == "placket_bartack" and cb else k, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=p["opening"]))
 
 
 # ================================================================================================ bodices (dress, blouse)
@@ -476,6 +500,20 @@ def draft_yoke(ctx, p):
     _bodice(ctx, "yoke", p)
 
 
+def _front_cf_y(style, p, fr, bk, sz):
+    """Level (cm, y) of the lower edge of the front bodice at CF, for each bodice style."""
+    UAf, yw_f, yw_b = fr.pts["UA"], fr.pts["CW"][1], bk.pts["CW"][1]
+    if style == "blouse":
+        return yw_f + p["length_below_waist"]
+    if style == "fitted":
+        return yw_f
+    if style == "empire":
+        return UAf[1] + p["level"] * (yw_b - UAf[1])
+    if style == "dropped_waist":
+        return yw_b + p["drop"]
+    return UAf[1]                                  # yoke
+
+
 def _bodice(ctx, style, p):
     """Front (cut on fold) and back of a blouse or dress bodice: the block, the neckline shape, the closure at CB,
     and the lower edge of the style. The blouse branch is the approved D1 to D4 blouse (golden files)."""
@@ -496,19 +534,43 @@ def _bodice(ctx, style, p):
         ease_w = max(ease_w, min_opening(sz.chest + PULL_ON_EASE, crossing_seams=2) - sz.waist)
     # the block measures the shoulder from the widened neck point; a dress, and any neckline but the approved round
     # one, keeps the shoulder point of the round neckline (widen 0.8 cm) so the armhole stays on the shoulder
-    sh_f, sh_b = {}, {}
-    if (ctx.g.kind == "dress" or n["shape"] != "round") and n["widen"] > 0.8:
-        def keep(front):
-            ref = block_bodice(sz, front=front, ease_chest=ease_c, ease_waist=ease_w, neck_widen=0.8)
-            nx = ref.pts["NP"][0] + n["widen"] - 0.8
-            sl = math.hypot(ref.pts["SP"][0] - nx, ref.pts["SP"][1]) - (0.0 if front else 0.4)   # block adds 0.4 at the back
-            return dict(shoulder_len=sl)
-        sh_f, sh_b = keep(True), keep(False)
-    fr = block_bodice(sz, front=True, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=n["widen"],
-                      neck_lower=n["lower_front"], **sh_f)
-    bk = block_bodice(sz, front=False, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=n["widen"],
-                      **({"neck_lower": n["lower_back"]} if n["lower_back"] else {}), **sh_b)
-    shape_necks(fr, bk, n)
+    def blocks(widen, lower_front):
+        sh_f, sh_b = {}, {}
+        if (ctx.g.kind == "dress" or n["shape"] != "round") and widen > 0.8:
+            def keep(front):
+                ref = block_bodice(sz, front=front, ease_chest=ease_c, ease_waist=ease_w, neck_widen=0.8)
+                nx = ref.pts["NP"][0] + widen - 0.8
+                sl = math.hypot(ref.pts["SP"][0] - nx, ref.pts["SP"][1]) - (0.0 if front else 0.4)   # block adds 0.4 at the back
+                return dict(shoulder_len=sl)
+            sh_f, sh_b = keep(True), keep(False)
+        f = block_bodice(sz, front=True, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=widen,
+                         neck_lower=lower_front, **sh_f)
+        b = block_bodice(sz, front=False, ease_chest=ease_c, ease_waist=ease_w, scye_extra=scye, neck_widen=widen,
+                         **({"neck_lower": n["lower_back"]} if n["lower_back"] else {}), **sh_b)
+        shape_necks(f, b, n)
+        return f, b
+
+    fr, bk = blocks(n["widen"], n["lower_front"])
+    if n["shape"] == "keyhole":
+        # a keyhole that is the only head opening (no back opening): the slit is at most SLIT_MAX, and the neckline
+        # widens, and lowers at the front, in 0.1 cm steps (each within its range) until neck + 2 x slit passes the
+        # head. Where the bodice limits the slit (room), lowering the front only shortens the slit: it widens only.
+        rng = {q.key: q.max for q in REGISTRY[("neckline", "keyhole")].params}
+        n["need"] = keyhole_need(ctx)
+        while True:
+            neck_len = 2 * (polylen(fr.neck) + polylen(bk.neck))
+            room = _front_cf_y(style, p, fr, bk, sz) - fr.pts["CN"][1]
+            n["slit"] = keyhole_slit(ctx, neck_len, room)
+            if cb["mode"] != "fold" or neck_len + 2 * n["slit"] >= n["need"] - 1e-9:
+                break
+            lower = not n["slit_set"] and room - SLIT_CLEAR >= SLIT_MAX and n["lower_front"] < rng["lower_front"]
+            if n["widen"] >= rng["widen"] and not lower:
+                n["short"] = True          # the ranges cannot open the keyhole enough: the head check fails
+                break
+            n["widen"] = min(rng["widen"], round(n["widen"] + 0.1, 2))
+            if lower:
+                n["lower_front"] = min(rng["lower_front"], round(n["lower_front"] + 0.1, 2))
+            fr, bk = blocks(n["widen"], n["lower_front"])
     st["fr"], st["bk"] = fr, bk
     UAf, UAb = fr.pts["UA"], bk.pts["UA"]
     yw_f, yw_b = fr.pts["CW"][1], bk.pts["CW"][1]
@@ -547,7 +609,7 @@ def _bodice(ctx, style, p):
     side_seam = "plain_open_overlocked" if cb.get("side") else ("plain_overlocked" if st.get("sash") else None)
     side_notch = [3.0] if cb.get("side") and f_side else []
     if cb.get("side"):
-        st["side_open"] = dict(above=polylen(f_side) - 3.0 if f_side else 0.0, below=None)
+        st["side_open"] = dict(above=polylen(f_side) - 3.0, below=None)
     # ---- front
     sa_neck = 0.6
     edges = [Edge("neck", fr.neck, sa_neck), Edge("shoulder", fr.shoulder, SA, notches=[]),
@@ -569,7 +631,7 @@ def _bodice(ctx, style, p):
     if side_notch:
         front.labels.append((T("label.left_side_opening"), (UAf[0] - 3.5, UAf[1] + 4.0), 0.3))
     if n["shape"] == "keyhole":
-        slit = n["slit"] = keyhole_slit(ctx, 2 * (polylen(fr.neck) + polylen(bk.neck)))
+        slit = n["slit"]
         cny = fr.pts["CN"][1]
         front.lines.append(("place", [(0.0, cny), (0.0, cny + slit)]))
         front.labels.append((T("label.keyhole_slit", cm=slit), (1.2, cny + slit * 0.5), 0.3))
@@ -617,13 +679,19 @@ def _bodice(ctx, style, p):
         back.lines.append(("fold", [(-ext, CNb[1]), (-ext, low_yb)]))
         back.lines.append(("place", [(0, CNb[1]), (0, low_yb)]))
         back.labels.append((T("label.cb"), (0.6, low_yb - 2), 0.4))
-        n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
-        span = (bk.pts["CW"][1] - CNb[1] - 1.0) if style == "blouse" else (low_yb - CNb[1] - 2.5)
+        if style == "blouse":
+            n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
+            span = bk.pts["CW"][1] - CNb[1] - 1.0
+        else:
+            # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
+            # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
+            n_btn = cb["buttons"] or max(4, math.ceil((low_yb - CNb[1]) / BUTTON_SPACING) + 1)
+            span = low_yb - CNb[1] - 2.5
         for i in range(n_btn):
             y = CNb[1] + 1.5 + i * span / (n_btn - 1)
             # horizontal buttonhole, 12 mm: from 0.3 cm past the CB line (in the extension) into the body, so the
             # button sewn on the CB line of the other back sits at its outer end (recalled practice)
-            back.marks.append(("buttonhole", (-0.3 + BUTTONHOLE / 2, y)))
+            back.marks.append(("buttonhole", (-0.3 + BUTTONHOLE / 2, y), BUTTONHOLE))
         back.note = T("note.blouse_back")
     st["n_buttons"] = n_btn
     ctx.add(back)
@@ -742,10 +810,15 @@ def _set_in(ctx, style, p):
                       2 * band_w + 2 * SA, Cut(2), sa=0.0, fabric=ctx.g.fabric,
                       note=T("note.finished_size", l=band_len, w=band_w), grain="horizontal", garment=ctx.g.kind_name)
     band.lines.append(("fold", [(0, band_w + SA), (band_len + 2 * SA, band_w + SA)]))
+    for e in band.edges:
+        if e.name in ("left", "right"):      # the band ends are sewn into a ring; the folded band encloses the seam
+            e.seam = "plain_enclosed"
     ctx.add(band)
+    ctx.join("seam", [(band.code, "right", 1)], [(band.code, "left", 1)], rev=True)
     ctx.join("gathered", [(f"{X}-3", "hem", 1)], [(f"{X}-4", "top", 1)])
     ctx.ease_row(loc, loc, getattr(sz, loc), band_len)
     lace = "" if p.get("lace", True) else "_nolace"
+    ctx.step("band_ring", 64.5, pieces=[band.code], joins=[((band.code, "right"), (band.code, "left"))])
     ctx.step("gather_sleeve_hem" + lace, 65, pieces=[f"{X}-3", band.code], joins=[((f"{X}-3", "hem"), (band.code, "top"))])
     ctx.step("sew_band" + lace, 66, pieces=[band.code], figure=False)
 
@@ -984,6 +1057,13 @@ def _facing(ctx, body, draft, nm, code, back=False, depth=5.0):
     return p
 
 
+def _neck_beyond_cb(ctx):
+    """Length (cm) of the two back neck edges beyond the CB lines: the button extensions and facings, which a collar
+    that ends at CB does not cover."""
+    cb = ctx.g.state["cb"]
+    return 2 * (cb["ext"] + cb["fac"]) if cb["mode"] == "buttons" else 0.0
+
+
 @component("collar", "none", ("dress", "blouse"), [], interfaces=("neck",), source="golden")
 def draft_collar_none(ctx, p):
     pass
@@ -1000,10 +1080,13 @@ def draft_collar_flat(ctx, p):
         for e, t in zip(pc.edges, ("bias_bound", "bagged", "bagged")):
             e.seam = t
     ctx.add(pc)
-    ctx.join("attached", [(f"{X}-6", "neck", 2)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
+    ctx.join("attached", [(f"{X}-6", "neck", 2)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)],
+             outside_b=_neck_beyond_cb(ctx))
     late = _late(ctx)
     ctx.step("collar_make", 37 + late, pieces=[pc.code])
-    ctx.step("collar_place" if st["cb"]["mode"] == "buttons" else "collar_place_open", 38 + late,
+    place = ("collar_place_dress" if ctx.g.kind == "dress" else "collar_place") if st["cb"]["mode"] == "buttons" \
+        else "collar_place_open"
+    ctx.step(place, 38 + late,
              pieces=[pc.code, f"{X}-1", f"{X}-2"],
              joins=[((pc.code, "neck"), (f"{X}-1", "neck")), ((pc.code, "neck"), (f"{X}-2", "neck"))])
     ctx.step("collar_baste", 39 + late, pieces=[pc.code], figure=False)
@@ -1027,7 +1110,10 @@ def draft_collar_frill(ctx, p):
     fr_.edges[0].seam = "gathered_overlocked"
     fr_.edges[2].seam = "hem_rolled"
     ctx.add(fr_)
-    ctx.join("gathered", [(fr_.code, "top", fr_.cut_rec.n)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)])
+    # the strip's end and panel-join allowances are not gathered onto the neckline
+    ends = fr_.cut_rec.n * polylen(fr_.edges[0].pts) - L
+    ctx.join("gathered", [(fr_.code, "top", fr_.cut_rec.n)], [(f"{X}-1", "neck", 2), (f"{X}-2", "neck", 2)],
+             outside_b=_neck_beyond_cb(ctx), outside_a=max(0.0, ends))
     ctx.step("frill_collar", 38 + _late(ctx), pieces=[fr_.code, f"{X}-1"], joins=[((fr_.code, "top"), (f"{X}-1", "neck"))],
              values=dict(ratio=p["ratio"]))
     st["collar_len"] = L
@@ -1261,6 +1347,8 @@ def draft_gathered(ctx, p):
                        waist_len=n * (pc.bounds(with_sa=False)[2] - pc.bounds(with_sa=False)[0] - 3.0), ratio=p["ratio"])
     ctx.g.finished_length = L
     if ctx.g.kind == "skirt":
+        # two panels: the seams are at the sides (panel centres at CF and CB), and the placket is in one of them
+        st["opening_at"] = "side" if n == 2 else "cb"
         x0, _, x1, _ = pc.bounds(with_sa=False)
         total = (x1 - x0 - 3.0) * n
         ctx.ease_row("gathers", "waist", sz.waist, total, ratio=total / (sz.waist + EASE["skirt_waist"]), garment="gathered_skirt")
@@ -1274,7 +1362,7 @@ def draft_gathered(ctx, p):
                  values=dict(cm=p["hem"]))
     ctx.step("gather_rows", 72, pieces=[pc.code], values=dict(ratio=p["ratio"]))
     if ctx.g.kind == "skirt":
-        ctx.step("gathered_fullness", 88.5, pieces=[pc.code], figure=False)
+        ctx.step("gathered_fullness", 87.5, pieces=[pc.code], figure=False)   # before waistband_sew (88)
     if ctx.g.kind == "dress":
         _dress_skirt_join(ctx, [(pc.code, "top", n)], "gathered")
 
@@ -1489,7 +1577,8 @@ def draft_hem_ruffle(ctx, p):
 def draft_skirt_waistband(ctx, p):
     sz, st = ctx.sz, ctx.g.state
     code = ctx.code(8, p.get("code"))
-    wb = G.waistband(sz, code, p.get("fabric") or ctx.g.fabric, width=p["width"])
+    at = st.get("opening_at", "cb")       # where the skirt opens (set by the skirt component)
+    wb = G.waistband(sz, code, p.get("fabric") or ctx.g.fabric, width=p["width"], opening=at)
     wi = G.waistband_interfacing(sz, f"{code}-i", width=p["width"])
     ctx.add(wb, wi)
     sk = st["skirt"]
@@ -1500,7 +1589,8 @@ def draft_skirt_waistband(ctx, p):
     ctx.girths.append(dict(garment=ctx.g.code, measure="waist", body=sz.waist, finished=sz.waist + EASE["waistband_waist"],
                            seams=1, check=True))
     for k, ph in (("waistband_interface", 86), ("waistband_match", 87), ("waistband_sew", 88), ("waistband_close", 89)):
-        ctx.step(k, ph, pieces=[wb.code, wi.code] if k == "waistband_interface" else [wb.code],
+        key = f"{k}_side" if at == "side" and k in ("waistband_match", "waistband_sew") else k
+        ctx.step(key, ph, pieces=[wb.code, wi.code] if k == "waistband_interface" else [wb.code],
                  figure=k in ("waistband_sew",), joins=[((t[0], t[1]), (wb.code, "bottom")) for t in tops]
                  if k == "waistband_sew" else [], values=dict(piece=wi.code))
     ctx.step("waistband_button", 98, figure=False)
@@ -1526,10 +1616,11 @@ def draft_vest(ctx, p):
                            seams=6, check=True))
     ctx.g.state["front"] = f"{X}-1"
     codes = [f"{X}-{i}" for i in range(1, 5)]
-    ctx.step("vest_interface", 15, pieces=[f"{X}-1"])
+    pile = "velvet" in ctx.g.fabric.lower()     # an iron crushes the pile: no fusing, seams pressed on a needle board
+    ctx.step("vest_interface_pile" if pile else "vest_interface", 15, pieces=[f"{X}-1"])
     ctx.step("vest_princess", 30, pieces=codes, joins=[((f"{X}-1", "princess"), (f"{X}-2", "princess")),
                                                         ((f"{X}-3", "princess"), (f"{X}-4", "princess"))])
-    ctx.step("vest_press_pile" if "velvet" in ctx.g.fabric.lower() else "vest_press", 31, figure=False)
+    ctx.step("vest_press_pile" if pile else "vest_press", 31, figure=False)
     ctx.step("vest_shoulders", 32, pieces=[f"{X}-1", f"{X}-3"], joins=[((f"{X}-1", "shoulder"), (f"{X}-3", "shoulder"))])
     ctx.step("vest_bag", 40, pieces=codes)
     ctx.step("vest_trim_turn", 41, figure=False)
@@ -1546,9 +1637,11 @@ def draft_peplum_none(ctx, p):
 
 @component("peplum", "tabs", ("vest",), [], interfaces=("waist",), source="golden")
 def draft_peplum_tabs(ctx, p):
-    tab = G.peplum_tabs(ctx.sz, ctx.g.prefix, ctx.g.fabric)
+    """Folded tabs at the waist, cut from the vest fabric or from `fabric` (a pile fabric does not hold the folds)."""
+    tab = G.peplum_tabs(ctx.sz, ctx.g.prefix, p.get("fabric") or ctx.g.fabric)
     ctx.add(tab)
     ctx.step("vest_tabs", 89, pieces=[tab.code], figure=False)
+    ctx.step("vest_tabs_sew", 89.5, pieces=[tab.code] + [f"{ctx.g.prefix}-{i}" for i in range(1, 5)], figure=False)
 
 
 @component("bodice", "huipil", ("overblouse",), [Param("ease_chest", "cm", EASE["huipil_chest"], 8.0, 14.0, 0.5)],
@@ -1602,14 +1695,20 @@ def draft_petticoat(ctx, p):
                                          Param("free_end", "cm", TIE_MAX, 20.0, TIE_MAX, 1.0)], source="golden")
 def draft_rebozo(ctx, p):
     """Rebozo sash: wraps the waistband once and is tied at the centre back. Each free end, untied and measured from
-    the tie point, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length = waistband girth + 2 x free end."""
+    the tie point to the tip of the fringe, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length =
+    waistband girth + 2 x free end. The 6 cm fringe is pulled from each end inside that length (no end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
     L = float(math.floor(girth + 2 * p["free_end"]))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
-    s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric, note=T("note.rebozo_fringe"))
+    free = (L - girth) / 2
+    s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric,
+               note=T("note.rebozo_fringe", fringe=REBOZO_FRINGE, free=free))
+    for e in s.edges:
+        if e.name in ("left", "right"):     # the fringe is pulled from the cut length: no allowance at the ends
+            e.sa = 0.0
     ctx.add(s)
-    ctx.ties.append(dict(piece=s.code, free=(L - girth) / 2))
+    ctx.ties.append(dict(piece=s.code, free=free))     # the free end includes the fringe
     for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2), ("rebozo_tie", 99)):
         ctx.step(k, ph, pieces=[s.code], figure=False)
 
@@ -1627,6 +1726,7 @@ def draft_ring_band(ctx, p):
     join = polylen(out)
     band = (polylen(b.edge("inner").pts) + polylen(b.edge("outer").pts)) / 2
     ctx.checks.append((3, abs(join - band) < 0.3, T("check.band_match", band=band, join=join)))
-    for k, ph in (("band_turn", 76), ("band_topstitch", 77), ("band_match", 78)):
+    # the quarters are joined into a ring first, then the edges are turned and topstitched over the join
+    for k, ph in (("band_match", 76), ("band_turn", 77), ("band_topstitch", 78)):
         ctx.step(k, ph, pieces=[b.code], figure=k == "band_topstitch",
                  joins=[((b.code, "seam_a"), (b.code, "seam_b"))] if k == "band_match" else [])

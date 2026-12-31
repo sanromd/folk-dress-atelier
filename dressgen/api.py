@@ -111,7 +111,9 @@ def piece_json(p, groups, types):
                 bounds=[_r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))], sewing=_pts(p.outline()),
                 cutting=_pts(cut), grain=g, grain_angle=ang, edges=edges,
                 lines=[dict(style=s, pts=_pts(q)) for s, q in p.lines],
-                marks=[dict(kind=k, x=_r(q[0]), y=_r(q[1])) for k, q in p.marks],
+                marks=[dict(kind=m[0], x=_r(m[1][0]), y=_r(m[1][1]),
+                            **({"diameter" if m[0] == "dot" else "length": _r(m[2])} if len(m) > 2 else {}))
+                       for m in p.marks],
                 labels=[dict(text=t, x=_r(q[0]), y=_r(q[1]), size=s) for t, q, s in p.labels])
 
 
@@ -194,7 +196,7 @@ def draft(req: dict) -> dict:
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
-        notions=(D or {}).get("notions", sp.get("notions", [])),
+        notions=DZ.notions(did, sz, ps) if D else sp.get("notions", []),
     )
     return to_json(out)
 

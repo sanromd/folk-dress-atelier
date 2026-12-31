@@ -16,6 +16,7 @@ from .tolerance import min_opening
 
 SA = 1.0
 OPENING = 12.0      # skirt placket opening (cm below the waist seam)
+WAISTBAND_BUTTONHOLE = 1.7   # cm, horizontal buttonhole for the 15 mm waistband button (step.waistband_button)
 INTERFACING = "sew-in silk organza or cotton organdy (natural-fibre interfacing)"
 
 # Ease (cm) added by each garment. The ease table in the API output reads these values (atelier-studio plan 5.4).
@@ -135,8 +136,6 @@ def gorset(sz: Size, code: str, fabric="cotton velvet", tabs=True) -> List[Piece
                 else Cut(1, fold=True, lining=1, text=T("cut.gorset_back"))),
             fabric=fabric, garment="gorset", grain=((xp * 0.45, d.pts["CN"][1] + 2), (xp * 0.45, yw - 1)))
         if front:
-            centre.lines.append(("place", [(0.9, d.pts["CN"][1] + 1.0), (0.9, yw)]))
-            centre.labels.append((T("label.trim_line"), (2.2, d.pts["CN"][1] + 4), 0.3))
             nh = 4 if sz.height < 140 else 5
             for i in range(nh):
                 y = d.pts["CN"][1] + 1.0 + i * (yw - d.pts["CN"][1] - 1.5) / (nh - 1)
@@ -215,12 +214,15 @@ def huipil(sz: Size, code: str, fabric="cotton velvet (garnet)") -> List[Piece]:
 
 
 # ------------------------------------------------------------------ skirts
-def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3.0) -> Piece:
+def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3.0, opening="cb") -> Piece:
+    """Waistband with a 3 cm underlap. `opening`: where the skirt opens, "cb" (the underlap at the left back) or
+    "side" (the left side seam, the underlap at the back of it). The notches are at quarter points of the girth from
+    the underlap end; only their labels follow the opening."""
     L = sz.waist + ease + 3.0  # 3 cm underlap for button
     wb = rect_piece(T("piece.waistband"), code, L + 2 * SA, 2 * width + 2 * SA, Cut(1, text=T("cut.interface_half")), sa=0.0,
                     fabric=fabric, note=T("note.waistband", l=L, w=width), grain="horizontal", garment="waistband")
     wb.lines.append(("fold", [(0, width + SA), (L + 2 * SA, width + SA)]))
-    # match points: CB (underlap end), sides, CF, CB. The opening is at the left back.
+    # match points from the underlap end: the opening, then round the body to the opening again
     g = sz.waist + ease
     xs = [SA + 3.0 + g * f for f in (0.0, 0.25, 0.5, 0.75, 1.0)]
     W = L + 2 * SA
@@ -228,10 +230,11 @@ def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3
     # runs from 0.3 cm past the button line towards the band end (recalled practice).
     yb = (width + SA) / 2 + SA * 0.5
     wb.marks.append(("button", (SA + 1.5, yb)))
-    wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - 0.85, yb)))
+    wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - WAISTBAND_BUTTONHOLE / 2, yb), WAISTBAND_BUTTONHOLE))
     wb.edges[0].notches = list(xs)                       # top edge runs left -> right
     wb.edges[2].notches = [W - x for x in xs]            # bottom edge runs right -> left
-    for x, t in zip(xs, ("cb", "side", "cf", "side", "cb")):
+    marks = ("side", "cf", "side", "cb", "side") if opening == "side" else ("cb", "side", "cf", "side", "cb")
+    for x, t in zip(xs, marks):
         wb.labels.append((T(f"label.{t}"), (x, width + SA - 0.4), 0.3))
     wb.labels.append((T("label.underlap"), (SA + 1.5, width + SA - 0.4), 0.28))
     return wb

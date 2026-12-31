@@ -29,7 +29,7 @@ from . import embroidery as E
 from . import seamstress as SM
 from . import text as TX
 from .blocks import skirt_length
-from .designs import DESIGNS, PALETTE, D2_STRIPES
+from .designs import DESIGNS, PALETTE, D2_STRIPES, notions as design_notions
 from .sizes import SIZES, ORDER
 
 from .paths import PROJECT_ROOT as ROOT  # designs/<slug>/ outputs live here
@@ -345,7 +345,7 @@ def build(did):
     S += [Section("1  Concept"), P("1  Concept, story and colours", H1), P(D["tagline"], LEAD), P(D["story"]), Spacer(1, 3 * mm),
           P("Design brief points", H2),
           P("Occasion: parades and cultural afternoons. Movement: every skirt swings — full circle, 2.2 : 1 gathers, or a 2.5 : 1 holán — and the "
-            "wianek ribbons and the rebozo move as she walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
+            "ribbons and the sash move as she walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
             "tones and warm ivory instead of optical white, chosen for olive skin, brown eyes and brown hair.")]
     S += [P("Palette", H2)]
     sw = []
@@ -424,7 +424,7 @@ def build(did):
     S.append(tbl([["Fabric", "g/m²", "Width cm", "Needle", "Stitch mm", "Pressing", "How sure"]] +
                  [[P(a, SMALL), b, c, P(d, SMALL), e, P(f, SMALL), g] for a, b, c, d, e, f, g in SM.FABRIC_SPECS],
                  [38, 15, 16, 32, 14, 50, 15]))
-    S += [Spacer(1, 2 * mm), P(SM.THREAD_SPEC, SMALL), P("Notions", H2)] + [P("• " + n, SMALL) for n in D["notions"]]
+    S += [Spacer(1, 2 * mm), P(SM.THREAD_SPEC, SMALL), P("Notions", H2)] + [P("• " + n, SMALL) for n in design_notions(did)]
     S += [P("Seam finishes", H2)]
     S.append(tbl([["Garment", "Finish"]] + [[P(f"<b>{a}</b>", SMALL), P(b, SMALL)] for a, b in SM.SEAM_FINISH], [44, 136]))
     S.append(PageBreak())
@@ -583,7 +583,8 @@ DESIGN_FLAGS = {
     "D3": ["Tehuana huipils are densely embroidered front and back; this huipil has the field on both sides (scaled to 90 % at 110 to fit between neck and hem).",
            "The square neck opening is at least head girth + 5 cm, so the huipil passes over the head.",
            "Kraków eyelet (haft dziurkowy) on the holán is drawn from the technique (recalled), not from a dated museum piece. Cotton broderie anglaise is an acceptable substitute."],
-    "D4": ["The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; embroidery replaces beads for safety.",
+    "D4": ["The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; embroidery replaces beads for safety. From 122 cm the trim has 10 decorative covered buttons 11 mm, sewn flat; below 122 cm padded satin-stitch dots of the same size replace them, because a 4-year-old must have no small hard parts.",
+           "The peplum tabs are cobalt cotton sateen bound in rosa: folded twice and overlapped by half, velvet tabs would be too thick at the waist and would not hold the folds.",
            "The three-nation spray sits on the side-front panels: the centre-front panel has no room for it beside the Kraków trim.",
            "The cut-work flags are an original design (papel picado × wycinanki), not a historical tradition. At 110 the border needs 32 flags.",
            "Decorative lacing is stitched down; the real closure is hooks and eyes (EN 14682)."],

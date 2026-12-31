@@ -85,6 +85,15 @@ CHART_SOURCE = {92: "pre-schoolers", 98: "pre-schoolers", 104: "pre-schoolers", 
 US_LABELS = {"110": "5T (4T-5T)", "122": "7T", "152": "12 (girls)"}
 
 
+# Small hard parts (decorative buttons and the like) only from this height (cm); below it embroidery replaces them
+# (project rule: no small hard parts at size 110). Keyed by height, so chart sizes and custom drafts follow it.
+HARD_PARTS_MIN_HEIGHT = 122.0
+
+
+def hard_parts_ok(sz) -> bool:
+    return sz.height >= HARD_PARTS_MIN_HEIGHT - 1e-9
+
+
 def chart_size(height, extra=None) -> "Size":
     """Size from one row of the chart (height in cm, a key of CHART_ROWS)."""
     h = int(float(height))

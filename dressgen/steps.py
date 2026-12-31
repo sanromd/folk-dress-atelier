@@ -19,7 +19,7 @@ STEPS = {
     # ---- bodice and blouse
     "stay_stitch_neck": "Stay-stitch the necklines of the front and the backs, 0.5 cm from the edge.",
     "stay_stitch_neck_fold": "Stay-stitch the necklines of the front and the back, 0.5 cm from the edge.",
-    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it between the CB line and the facing edge.",
+    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it from {{past, g}} cm past the CB line to the facing edge.",
     "shoulders": "Sew the shoulder seams ({{seam}}).",
     "shoulders_french": "Sew the shoulder seams with a French seam (0.4 cm, then 0.6 cm).",
     "fold_facings": "Fold the back facings to the inside on the fold line. Press.",
@@ -33,7 +33,7 @@ STEPS = {
     "face_neck": "Put the facing on the neckline, right sides together. Match the shoulder seams. Sew on the seam line. Trim to 0.3 cm, clip the curves and the corners to 2 mm, turn the facing to the inside, understitch, and press.",
     "face_neck_zip": "Put the facing on the neckline, right sides together. Match the shoulder seams. At the centre back, fold each facing end back 1.5 cm over the zip tape. Sew on the seam line. Trim to 0.3 cm, clip the curves and the corners to 2 mm, turn the facing to the inside, understitch, and press. Slip-stitch the facing ends to the zip tape.",
     "face_neck_buttons": "Fold each back facing on its fold line to the right side, over the end of the neck facing. Put the neck facing on the neckline, right sides together. Match the shoulder seams. Sew on the seam line from fold to fold. Trim to 0.3 cm, clip the curves and the corners to 2 mm, turn the facings to the inside, understitch, and press.",
-    "keyhole": "Put the keyhole facing (piece {{piece}}) on the front, right sides together, centred on the slit line. Sew 0.3 cm each side of the line and across the end. Cut the slit to 2 mm from the end. Turn the facing to the inside and press.",
+    "keyhole": "Finish the outer edges of the keyhole facing (piece {{piece}}) with overlock or zigzag. Put it on the front, right sides together, centred on the slit line. Sew 0.3 cm each side of the line and across the end. Cut down the line to 0.5 cm from the end. Clip into both corners to 2 mm from the stitches. Turn the facing to the inside and press.",
     "keyhole_button": "Sew one flat 10 mm button at the top of the keyhole. Make a thread loop on the other side. Do not use ties or cords.",
     "gather_cap": "Sew two rows of long stitches on the sleeve cap between the gather marks. Pull the threads to fit the armhole.",
     "set_sleeve": "Sew the sleeve to the armhole flat (before the side seam). Match the single notch (front) and the double notch (back). Finish the seam with overlock or a bias binding.",
@@ -41,6 +41,7 @@ STEPS = {
     "side_and_sleeve_french": "Sew the side seam and the sleeve seam in one pass with a French seam.",
     "side_seams": "Sew the side seams ({{seam}}).",
     "side_seams_french": "Sew the side seams with a French seam (0.4 cm, then 0.6 cm).",
+    "band_ring": "Sew the ends of each band together, right sides together, 1 cm. Press the seam open.",
     "gather_sleeve_hem": "Gather the sleeve hem to the band length. Baste the lace or randa edge to the right side of the sleeve hem.",
     "gather_sleeve_hem_nolace": "Gather the sleeve hem to the band length.",
     "sew_band": "Sew the band over the lace. Fold the band to the inside. Slip-stitch it on the seam line.",
@@ -55,10 +56,12 @@ STEPS = {
     "collar_make": "Put each upper collar on its under collar, right sides together. Sew the outer edge and the CB end. Trim to 0.3 cm, clip the curve, turn, and press.",
     "collar_place_open": "Put the two collars on the neckline, under collar on the right side of the dress. Match CF. Put the end of each collar on the edge of the opening, so the two ends meet when the opening is closed.",
     "collar_place": "Put the two collars on the neckline, under collar on the right side of the blouse. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the blouse is buttoned.",
+    "collar_place_dress": "Put the two collars on the neckline, under collar on the right side of the dress. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the dress is buttoned.",
     "collar_baste": "Baste the collar on.",
     "frill_collar": "Hem the outer edge of the frill. Gather the frill {{ratio, f1}} : 1 to the neckline. Match the notches to the shoulder seams and the centre. Baste it to the right side of the neckline, ends at the opening.",
     # ---- vest (gorset)
     "vest_interface": "Fuse or baste the interfacing (cotton or silk organza) to the centre-front pieces.",
+    "vest_interface_pile": "Baste the interfacing (cotton or silk organza) to the wrong side of the centre-front pieces. Do not fuse velvet.",
     "vest_princess": "Sew the princess seams of the outer fabric. Match the notch. Clip the curve every 1 cm to 2 mm from the stitch line.",
     "vest_press": "Press the princess seams open from the wrong side.",
     "vest_press_pile": "Press the seams open from the wrong side on a needle board or a thick towel. Do not press the pile.",
@@ -69,6 +72,7 @@ STEPS = {
     "vest_understitch": "Understitch the lining along the neckline where you can reach.",
     "vest_tabs": "Fold the tabs. Fold each square on the diagonal, then fold again to a triangle. Bind the two folded edges with contrast bias. Overlap each tab by half. Baste the tabs to the waist edge of the outer fabric, points up.",
     "vest_close_waist": "Close the waist edge: turn the lining under and slip-stitch it over the seam allowance of the outer fabric.",
+    "vest_tabs_sew": "Fold the lining away from the waist edge. Sew the tabs to the waist edge of the outer fabric only, 1 cm from the edge. Turn the tabs down. Press the seam allowance up from the wrong side.",
     "vest_close_tabs": "Close the waist edge: turn the lining under and slip-stitch it over the tab seam.",
     "vest_hooks": "Sew {{n}} hook-and-eye pairs on the inside of the centre-front edges. The edges must meet, not overlap.",
     # ---- huipil
@@ -92,9 +96,9 @@ STEPS = {
     "circle_hang": "Hang the skirt from the waist for 24 h. The bias areas drop.",
     "circle_mark_hem": "Put the skirt on the child or on a form. Mark the hem at an even height from the floor. Trim.",
     "circle_hem": "Finish the hem with a narrow rolled hem (0.5 cm, then 0.5 cm) or with a 1 cm bias facing.",
+    "band_match": "Join the band quarters into a ring with 1 cm seams. Press open. Match each seam to a skirt seam.",
     "band_turn": "Turn under 1 cm on both curved edges of each band quarter. Press with steam to the curve.",
     "band_topstitch": "Pin the band over the join, centred on the seam. Topstitch both edges at 2 mm.",
-    "band_match": "Join the band quarters at the skirt seams. Match the band at every seam.",
     # ---- gathered, gored, A-line, tiered skirts
     "gathered_seams": "Sew the two panels together on one side. Leave {{cm, f0}} cm open at the top of the second seam for the placket. Press the seams open. Finish with overlock or pinking.",
     "gathered_seams_n": "Join the {{n}} panels into a ring. Leave {{cm, f0}} cm open at the top of the last seam for the opening. Press the seams open. Finish with overlock or pinking.",
@@ -128,18 +132,21 @@ STEPS = {
     "casing_open": "Sew the casing strip over the waist seam on the inside, from one edge of the opening to the other. Turn in its ends 1 cm. Insert {{e, f0}} mm elastic, {{l, f0}} cm long. Stitch each end of the elastic across the casing end. Close the casing.",
     # ---- closures
     "side_opening": "Leave the left side seam open from the notch ({{above, f1}} cm above the waist seam) to the waist seam. The skirt stays open {{below, f0}} cm below the waist seam at the left side.",
-    "side_opening_yoke": "The dress opens at the left side of the skirt, {{below, f0}} cm below the yoke seam.",
     "side_placket_close": "Sew {{n}} flat 10 mm buttons on the underlap of the side placket: one at the waist seam, the others evenly spaced. Make a thread loop for each on the edge of the overlap (the front). Sew each button through 4 times. Do not use ties.",
     "zip_insert": "Insert a {{cm, f0}} cm invisible zip in the centre-back seam, from the neck to {{skirt, f0}} cm below the waist seam. Sew the rest of the seam below it.",
     "placket_cut": "Use the placket strip (piece {{piece}}): 2 x opening + 2 cm long, 4 cm wide. The opening is {{cm, f0}} cm, at the notches.",
     "placket_stay": "Stay-stitch round the opening 0.5 cm from the edges. Clip to the stitch at the bottom of the opening.",
+    "placket_stay_seam": "Trim the allowance of the opening to 1 cm down to the notch. Clip to the seam stitching at the bottom of the opening.",
     "placket_sew": "Spread the opening into a straight line. Sew the strip to it, right sides together, with a 1 cm seam. Match the strip centre notch to the bottom of the opening.",
     "placket_fold": "Fold the strip in half lengthwise. Turn in 1 cm. Slip-stitch it over the seam on the wrong side.",
     "placket_bartack": "Fold the back side of the placket to the inside (the underlap). Bar-tack the fold at the bottom of the opening.",
+    "placket_bartack_cb": "Fold the left-back side of the placket (the button side) to the inside as the underlap. Bar-tack the fold at the bottom of the opening.",
     # ---- waistband
     "waistband_interface": "Baste the waistband interfacing (piece {{piece}}) to the half of the waistband that is sewn to the skirt.",
     "waistband_match": "Match the waistband notches: CB, side, CF, side, CB. The 3 cm underlap is at the left back.",
+    "waistband_match_side": "Match the waistband notches: side, CF, side, CB, side. The 3 cm underlap is at the back of the left side seam.",
     "waistband_sew": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
+    "waistband_sew_side": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the back of the left side seam.",
     "waistband_close": "Fold the band on the fold line. Close the ends. Slip-stitch the inside edge on the seam line.",
     "waistband_button": "Make one buttonhole 17 mm. Sew one flat 15 mm button through 4 times.",
     # ---- petticoat, sash
@@ -148,8 +155,8 @@ STEPS = {
     "petticoat_lace": "Sew the lace to the hem of tier 2. Check on the child: the lace must show {{show, g}} cm below the skirt.",
     "petticoat_lace_hidden": "Sew the lace to the hem of tier 2. Check on the child: the lace must stay {{show, g}} cm above the skirt hem.",
     "petticoat_casing": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
-    "rebozo_hem": "Hem the long edges 0.5 cm, double fold.",
-    "rebozo_fringe": "Knot the fringe in groups of 6 to 8 threads, 6 cm long.",
+    "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
+    "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
     "rebozo_tie": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
     # ---- design steps that depend on the outfit
     "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
@@ -266,12 +273,14 @@ def assembly(ctx, types, groups=None, seams=None):
                              pieces=[c for c in s.pieces if c in P], joins=joins, seam=seam, figure=bool(s.figure and s.pieces)))
         for n in notes:                                   # design steps inside a garment, by phase
             if n.get("garment") == gcode:
-                for i, _ in enumerate(SM.SEWING[n["group"]], 1):
-                    rows.append(dict(id=f"{n['group']}.{i}", garment=gcode, group=n["group"], phase=n["phase"] + i * 1e-3,
-                                     text=T(f"sew.{n['group']}.{i}"), pieces=[], joins=[], seam=None, figure=False))
+                grp = SM.group_for(n["group"], ctx.sz)
+                for i, _ in enumerate(SM.SEWING[grp], 1):
+                    rows.append(dict(id=f"{grp}.{i}", garment=gcode, group=grp, phase=n["phase"] + i * 1e-3,
+                                     text=T(f"sew.{grp}.{i}"), pieces=[], joins=[], seam=None, figure=False))
         rows.sort(key=lambda r: r["phase"])
         out += rows
     for grp in ctx.spec.get("after") or []:
+        grp = SM.group_for(grp, ctx.sz)
         for i, _ in enumerate(SM.SEWING[grp], 1):
             out.append(dict(id=f"{grp}.{i}", garment=None, group=grp, phase=100, text=T(f"sew.{grp}.{i}"), pieces=[],
                             joins=[], figure=False))

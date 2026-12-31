@@ -50,7 +50,9 @@ def piece_json(p):
                 bounds=[_r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))], outline=_pts(cut), edges=edges,
                 lines=[dict(style=s, pts=_pts(q)) for s, q in p.lines],
                 grain=_pts(p.grain) if p.grain else None,
-                marks=[dict(kind=k, x=_r(q[0]), y=_r(q[1])) for k, q in p.marks],
+                marks=[dict(kind=m[0], x=_r(m[1][0]), y=_r(m[1][1]),
+                            **({"diameter" if m[0] == "dot" else "length": _r(m[2])} if len(m) > 2 else {}))
+                       for m in p.marks],
                 labels=[dict(text=t, x=_r(q[0]), y=_r(q[1]), size=s) for t, q, s in p.labels])
 
 
@@ -102,7 +104,7 @@ def generate(design_id, measurements="110"):
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          anchor=pl.anchor, repeat=pl.repeat, transfer=bool(MOTIFS.get(pl.key))) for pl in pls],
         fabrics=[dict(fabric=f, width_cm=v["width_cm"], length_cm=v["length_cm"], buy_m=v["buy_m"]) for f, v in lay.items()],
-        notions=D.get("notions", []),
+        notions=DZ.notions(design_id, sz, ps),
     ))
 
 

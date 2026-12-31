@@ -34,8 +34,9 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `measurements` | Every field with `value`, `source` (`user`, `size_table`, `estimate`, or `default`), `label`, and `how`. |
 | `pieces[]` | `code`, `name`, `garment`, `fabric`, `fabric_role`, `cut` (structured record), `note`, `sa_summary`, `bounds`, `sewing` (outline), `cutting` (outline with seam allowance), `grain` and `grain_angle`, `edges[]`, `lines[]`, `marks[]`, and `labels[]`. |
 | `pieces[].cut` | `n`, `mirror`, `fold`, `bias`, `lining`, `interfacing`, `grain` (straight or bias), `nap` (one way for velvet, inferred rule), and `text`. |
+| `pieces[].marks[]` | `kind` (button, buttonhole, hook, or dot: a padded embroidered dot), `x` and `y` (the centre, cm), for a buttonhole its `length` (cm, horizontal), and for a dot its `diameter` (cm). |
 | `pieces[].edges[]` | `name`, `pts`, `sa`, `fold`, `length`, `seam` (seam type for the equipment), and `notches[]` with `id`, `kind` (single, double, or triple), `pos` (arc lengths of the marks), `marks` ([x, y, nx, ny] each), and `mate` (the id of the matching notch group on the joined edge, or null). |
-| `seams[]` | Joined edges: `kind` (seam, eased, gathered, or attached), `a` and `b` (piece, edge, times), `reverse`, `length_a`, `length_b`, and `diff`. |
+| `seams[]` | Joined edges: `kind` (seam, eased, gathered, or attached), `a` and `b` (piece, edge, times), `reverse`, `length_a`, `length_b` (the part of side b that the seam covers), `outside_b` (the part it does not cover, for example the back button facings beyond the CB lines under a collar), `length_a` without `outside_a` (the part of side a that is not sewn to side b, for example the end allowances of a frill strip), and `diff`. |
 | `ease[]` | `garment`, `location`, `measure`, `body_cm`, `ease_cm`, `finished_cm`, and `ratio` for gathers and sleeve caps. |
 | `fabric[]` | Per fabric: `width_cm`, `width_source` (user or guess), `shrinkage_pct`, `length_cm`, `buy_m`, `contingency` (0.10), `gap_cm` (1), `frame_cm` (5, round embroidered pieces), and `pieces[]` (piece, layer, copies). |
 | `checks[]`, `warnings[]`, `flags[]` | Fit and safety checks (`ok`, `text`); measurement warnings; flags with `severity` (warning or info): seam lengths, small allowances, guessed fabric widths, estimated measurements. |
@@ -46,7 +47,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size). |
 | `assembly[]` | Ordered steps: `n`, `id`, `garment` (null for design steps before cutting or after the garments), `group`, `phase`, `text`, `pieces[]`, `joins[]` (`a` and `b` with piece, edge, seam, sa, and length; `notches[]` with id, kind, and mate), `seam`, and `figure`. |
 | `assembly_checks[]` | Assembly checks of plan section 6 (`ok`, `text`). |
-| `design`, `notions` | Design data, as plain text. |
+| `design`, `notions` | Design data, as plain text. The notions of an example design give the counts and lengths of the drafted size (buttons, hooks, cords, bias); a spec gives its own `notions` list. |
 
 Every text outside `design` and `notions` is `{"code": "...", "values": {...}}`. A value can be a number, a plain string, another text object, or a list (joined with ", ", or with "; " where the template says `semicolons`). Templates use i18next interpolation, `{{name}}` or `{{name, format}}`; the formats are `f0`, `f1`, `f2` (fixed decimals) and `g` (shortest form of the number). An error comes back as `{"api": 1, "error": {"code": "flag.size_unknown", ...}}`.
 

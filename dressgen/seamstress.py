@@ -40,6 +40,27 @@ SEWING = {
         'Sew the flowers to the band, the largest at the front.',
         'Sew the ribbons to a short tab at the back. Each free ribbon end is 35 cm or shorter. Never tie ribbons round the neck.',
     ],
+    # D1 hair bow: sizes of the flowers are the bounds of compositions.wianek_flowers("d1") at 100 %.
+    "d1_bow": [
+        'Cut the ivory cotton ribbon, 25 mm wide: one piece 22 cm long for the loops, one 16 cm long for the tails, and one 6 cm long for the knot. Seal the ends of the 22 cm and 6 cm pieces with a drop of fray stop. Let it dry.',
+        'Make the loops: lap the ends of the 22 cm piece 1 cm to make a ring. Flatten the ring with the lap at the centre back. Sew two rows of running stitches across the centre and pull them tight. The bow is now about 10 cm wide.',
+        'Fold the 16 cm piece at its middle into an upside-down V. Put the fold under the centre of the loops. Tack it to the loops with 3 stitches. Cut each tail end on the diagonal. Seal the tail ends with a drop of fray stop. Each tail is about 7 cm long.',
+        'Open the hair clip. Put its top arm across the back of the bow, under the tails. Wrap the 6 cm piece round the centre and the top arm as the knot. Pull it snug. Cut the end to leave a 1 cm lap at the back. Slip-stitch the lap.',
+        'Print the flower drawing hair_flowers_d1_transfer_1to1.pdf at 100 %. Check the 10 mm scale bar. Trace the ceibo on the red felted wool or stiffened cotton. Trace the dahlia on the pink.',
+        'Embroider each flower in a frame with the threads and stitches on the drawing. Then cut each flower on its outer line, in one layer. The ceibo is about 39 x 23 mm. The dahlia is about 32 mm across.',
+        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower with 4 stitches through the knot or the loop. Keep the stitches clear of the clip.',
+        'Close the clip. Make sure that it opens and closes freely. Wear the bow on one side of the low bun.',
+    ],
+    "d1_bow_tie": [
+        'Cut the ivory cotton ribbon, 25 mm wide: one piece 22 cm long for the loops, one 16 cm long for the tails, and one 6 cm long for the knot. Seal the ends of the 22 cm and 6 cm pieces with a drop of fray stop. Let it dry.',
+        'Make the loops: lap the ends of the 22 cm piece 1 cm to make a ring. Flatten the ring with the lap at the centre back. Sew two rows of running stitches across the centre and pull them tight. The bow is now about 10 cm wide.',
+        'Fold the 16 cm piece at its middle into an upside-down V. Put the fold under the centre of the loops. Tack it to the loops with 3 stitches. Cut each tail end on the diagonal. Seal the tail ends with a drop of fray stop. Each tail is about 7 cm long.',
+        'Do not use a clip: it is a small hard part at this size. Put the hair tie across the back of the bow, under the tails. Wrap the 6 cm piece round the centre and the tie as the knot. Pull it snug. Cut the end to leave a 1 cm lap at the back. Slip-stitch the lap.',
+        'Print the flower drawing hair_flowers_d1_transfer_1to1.pdf at 100 %. Check the 10 mm scale bar. Trace the ceibo on the red felted wool or stiffened cotton. Trace the dahlia on the pink.',
+        'Embroider each flower in a frame with the threads and stitches on the drawing. Then cut each flower on its outer line, in one layer. The ceibo is about 39 x 23 mm. The dahlia is about 32 mm across.',
+        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower with 4 stitches through the knot or the loop. Do not sew through the hair tie.',
+        'Put the tie round the low bun, with the bow on one side.',
+    ],
     "applique": [
         'Iron fusible web (cotton-compatible) to the back of the flag fabrics.',
         'Trace the flag template. Cut the outer shape and the cut-outs with small sharp scissors or a craft cutter.',
@@ -76,16 +97,34 @@ SEWING = {
         'Embroider the side fronts before you cut them. Use a frame, tear-away stabiliser below and water-soluble topping above.',
     ],
     "d4_gorset_trim": [
-        'Stitch the teal sawtooth ribbon 0.9 cm from each centre-front edge. Sew the covered buttons flat, 2.7 cm from each edge. Couch the rosa cord in a zigzag between the buttons. Stitch the cord down along its full length.',
+        "Work the trim on each centre-front piece before you sew the princess seams.",
+        "Put the inner points of the 12 mm teal sawtooth ribbon on the trim line, 0.9 cm from the centre-front seam line. Run the ribbon from the neck cut edge to the waist cut edge, so the seams catch its ends. Stitch it down its centre.",
+        "Couch the rosa cord on each front separately. Row 1 is at the neck. On the front that is on your left in the front view (the wearer's right front), the cord touches the button marks of rows 1, 3 and 5. On the other front, it touches the button marks of rows 2 and 4. Between two rows, the cord meets the centre-front seam line halfway between them, as the front view shows. Start the cord under the row-1 mark and stop it under the row-5 mark. Take each cord end at the seam line 0.5 cm into the seam allowance, so the edge seam catches it. The cord never crosses the opening. Stitch the cord down along its full length.",
+        "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord corners and ends.",
+    ],
+    "d4_gorset_trim_dots": [
+        "Work the trim on each centre-front piece before you sew the princess seams.",
+        "Put the inner points of the 12 mm teal sawtooth ribbon on the trim line, 0.9 cm from the centre-front seam line. Run the ribbon from the neck cut edge to the waist cut edge, so the seams catch its ends. Stitch it down its centre.",
+        "Couch the rosa cord on each front separately. Row 1 is at the neck. On the front that is on your left in the front view (the wearer's right front), the cord touches the dot marks of rows 1, 3 and 5. On the other front, it touches the dot marks of rows 2 and 4. Between two rows, the cord meets the centre-front seam line halfway between them, as the front view shows. Start the cord under the row-1 mark and stop it under the row-5 mark. Take each cord end at the seam line 0.5 cm into the seam allowance, so the edge seam catches it. The cord never crosses the opening. Stitch the cord down along its full length.",
+        "Baste the centre-front piece onto tear-away stabiliser held in a frame. Do not frame the velvet. Embroider a padded dot 11 mm across on each dot mark, 2.7 cm from the seam line, over the cord corners and ends. Use rosa with 3 strands and water-soluble topping. Outline the dot in split stitch. Fill it with seed stitches as padding. Cover it with satin stitch in two halves that meet on a centre line, so no stitch is longer than 6 mm.",
     ],
 }
 
+# Design step groups that hold small hard parts: below sizes.HARD_PARTS_MIN_HEIGHT the second group replaces the first.
+HARD_PARTS_GROUPS = {"d4_gorset_trim": "d4_gorset_trim_dots", "d1_bow": "d1_bow_tie"}
+
+
+def group_for(grp, sz):
+    """The design step group to use at this size (embroidery instead of small hard parts below 122 cm)."""
+    from .sizes import hard_parts_ok
+    return grp if hard_parts_ok(sz) else HARD_PARTS_GROUPS.get(grp, grp)
+
 STEP_TITLES = {"prep": "Before you cut", "embroidery_transfer": "Embroidery: transfer, threads, stitches",
-               "wianek": "Wianek and hair flowers", "applique": "Appliqué flags", "d1_band": "Curved band (D1)",
+               "wianek": "Wianek and hair flowers", "d1_bow": "Hair bow (D1)", "d1_bow_tie": "Hair bow (D1)", "applique": "Appliqué flags", "d1_band": "Curved band (D1)",
                "d2_gorset": "Gorset embroidery (D2)", "d2_skirt": "Wełniak stripes and band (D2)",
                "d3_huipil": "Huipil embroidery (D3)", "d3_huipil_trim": "Huipil trim (D3)", "d3_skirt": "Enagua band (D3)",
                "d3_starch": "Holán (D3)", "d4_collar": "Randa collar (D4)", "d4_gorset": "Gorset embroidery (D4)",
-               "d4_gorset_trim": "Gorset trim (D4)"}
+               "d4_gorset_trim": "Gorset trim (D4)", "d4_gorset_trim_dots": "Gorset trim (D4)"}
 
 
 # --------------------------------------------------------------------------- fabric specs
@@ -96,6 +135,7 @@ FABRIC_SPECS = [
     ("linen (blouse)", "140-160", "140-150", "80/12 universal", "2.5", "linen setting, steam, damp cloth", "recalled"),
     ("linen / cotton-linen (skirt)", "180-220", "140-150", "80/12 universal", "2.5", "linen setting, steam", "recalled"),
     ("cotton velvet / velveteen", "250-320", "140", "80/12 or 90/14 universal, walking foot", "3.0", "from the wrong side on a needle board or towel; never on the pile", "recalled"),
+    ("cotton sateen (D4 peplum tabs)", "120-160", "140-150", "80/12 microtex", "2.5", "cotton setting, from the wrong side (the face shines)", "recalled"),
     ("wool challis", "140-170", "140-150", "80/12 universal", "2.5", "wool setting, press cloth, steam", "recalled"),
     ("cotton poplin (flags)", "110-130", "110-150", "80/12 universal", "satin 1.5 mm wide", "cotton setting", "recalled"),
 ]

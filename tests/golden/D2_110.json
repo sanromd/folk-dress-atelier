@@ -1800,28 +1800,28 @@
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 3.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 11.6
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 20.1
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
--0.55,
+0.3,
 28.6
 ]
 }
@@ -4145,19 +4145,6 @@
 "grain_angle": 90.0,
 "lines": [
 {
-"style": "place",
-"pts": [
-[
-0.9,
-9.9333
-],
-[
-0.9,
-28.1
-]
-]
-},
-{
 "style": "adjust",
 "pts": [
 [
@@ -4602,14 +4589,6 @@
 }
 ],
 "labels": [
-{
-"text": "trim line (sawtooth ribbon)",
-"pos": [
-2.2,
-12.9333
-],
-"size": 0.3
-},
 {
 "text": "lengthen or shorten here",
 "pos": [
@@ -6882,7 +6861,7 @@
 ],
 "labels": [
 {
-"text": "CB",
+"text": "side",
 "pos": [
 4.0,
 3.6
@@ -6890,7 +6869,7 @@
 "size": 0.3
 },
 {
-"text": "side",
+"text": "CF",
 "pos": [
 18.5,
 3.6
@@ -6898,7 +6877,7 @@
 "size": 0.3
 },
 {
-"text": "CF",
+"text": "side",
 "pos": [
 33.0,
 3.6
@@ -6906,7 +6885,7 @@
 "size": 0.3
 },
 {
-"text": "side",
+"text": "CB",
 "pos": [
 47.5,
 3.6
@@ -6914,7 +6893,7 @@
 "size": 0.3
 },
 {
-"text": "CB",
+"text": "side",
 "pos": [
 62.0,
 3.6
@@ -6932,9 +6911,16 @@
 ],
 "marks": [
 {
-"kind": "buttonhole",
+"kind": "button",
 "pos": [
 2.5,
+2.5
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+59.95,
 2.5
 ]
 }

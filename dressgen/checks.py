@@ -109,9 +109,18 @@ def seam_checks(ctx):
         req = sz.head + HEAD_CLEARANCE
         ctx.openings.append(dict(garment=g.code, kind="head", perimeter=perim, crossing_seams=2, measure=sz.head,
                                  required=req, cut_opening=False))
-        out.append(dict(garment=g.code, ok=perim >= req, text=T("seamcheck.head", perim=perim, head=sz.head, req=req,
-                                                                source=T("word.measured" if sz.measured("head")
-                                                                         else "word.estimated"))))
+        src = T("word.measured" if sz.measured("head") else "word.estimated")
+        nk = st["neck"]
+        if nk["shape"] == "keyhole" and cb["mode"] == "fold":
+            # the keyhole is the only head opening: the neckline was widened and lowered to reach `need`
+            short = nk.get("short", False)
+            out.append(dict(garment=g.code, ok=perim >= req and not short,
+                            text=T("seamcheck.head_keyhole_short" if short else "seamcheck.head_keyhole", perim=perim,
+                                   head=sz.head, req=req, source=src, slit=nk["slit"], widen=nk["widen"],
+                                   lower=nk["lower_front"], need=nk["need"])))
+        else:
+            out.append(dict(garment=g.code, ok=perim >= req, text=T("seamcheck.head", perim=perim, head=sz.head, req=req,
+                                                                    source=src)))
         if g.kind == "dress":
             j = st["join"]
             sk = st.get("skirt") or {}

@@ -163,6 +163,41 @@ def test_neck_facings_lie_inside_the_bodice(neck, closure, bodice):
         assert not back["fold"] and back["n"] == 2 and back["mirror"]
 
 
+def test_sweetheart_dip_is_blunt():
+    """The centre-front dip of the sweetheart neckline (angle between the two halves at CF) is about 90 to 120
+    degrees, so it can be faced and does not spike the cutting line past the fold."""
+    import math
+    for size in GRID:
+        _, P = _draft(("fitted", "sweetheart", "none", "cap", "plain", "a_line", "plain", "back_zip"), size)
+        neck = [e for e in P["T-A-1"]["edges"] if e["name"] == "neck"][0]["pts"]
+        a, b = (neck[0], neck[1]) if neck[0][0] < neck[-1][0] else (neck[-1], neck[-2])
+        assert abs(a[0]) < 1e-9
+        dip = 2 * math.degrees(math.atan2(b[0] - a[0], a[1] - b[1]))
+        assert 90.0 <= dip <= 120.0, (size, dip)
+
+
+@pytest.mark.parametrize("bodice", ["fitted", "empire", "dropped_waist", "yoke"])
+def test_dress_back_buttons_follow_the_opening(bodice):
+    """Dress bodice: n = max(4, ceil(opening / 7) + 1) buttons, the last one at the waist seam; the buttonhole marks
+    and the step text give the same count."""
+    import math
+    skirt = "gathered" if bodice == "yoke" else "a_line"
+    for size in GRID:
+        d, P = _draft((bodice, "round", "none", "cap", "plain", skirt, "plain", "back_buttons"), size)
+        back = P["T-A-2"]
+        neck = [e for e in back["edges"] if e["name"] == "neck"][0]["pts"]
+        fac = [e for e in back["edges"] if e["name"] == "facing"][0]["pts"]
+        top, low = min(q[1] for q in fac), max(q[1] for q in fac)
+        opening = low - top
+        n = max(4, math.ceil(opening / C.BUTTON_SPACING) + 1)
+        ys = sorted(m["y"] for m in back["marks"] if m["kind"] == "buttonhole")
+        assert len(ys) == n, (size, len(ys), n)
+        assert max(b - a for a, b in zip(ys, ys[1:])) <= C.BUTTON_SPACING + 1e-9, size
+        assert abs(ys[-1] - (low - 1.0)) < 1e-6 and abs(ys[0] - (top + 1.5)) < 1e-6, size
+        step = [s for s in d["assembly"] if s["id"].endswith("buttons_back")][0]
+        assert step["text"]["values"]["n"] == n, size
+
+
 def test_long_sleeve_ends_at_the_wrist():
     for size in ("104", "122", "152"):
         d, P = _draft(("fitted", "round", "none", "long_cuff", "plain", "gathered", "plain", "back_buttons"), size)
@@ -251,6 +286,32 @@ def test_keyhole_with_a_back_opening_is_short():
     assert P["T-A-22"]["note"]["values"]["cm"] == 5.0
 
 
+@pytest.mark.parametrize("bodice", ["fitted", "empire", "dropped_waist"])
+def test_keyhole_alone_is_short_and_opens_the_neckline(bodice):
+    """A keyhole that is the only head opening: slit at most 10 cm, ending 2 cm above the lower seam; the neckline
+    widens and lowers within its ranges until neck + 2 x slit meets head + 5 cm with the tolerances."""
+    for size in ("104", "110", "122", "140", "152"):
+        d, P = _draft((bodice, "keyhole", "none", "cap", "plain", "a_line", "plain", "side_placket"), size)
+        slit = P["T-A-22"]["note"]["values"]["cm"]
+        cf = [e for e in P["T-A-1"]["edges"] if e["name"] == "cf"][0]["length"]
+        assert 5.0 <= slit <= C.SLIT_MAX and slit <= cf - C.SLIT_CLEAR, (size, slit, cf)
+        head = [c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.head_keyhole"][0]
+        v = head["text"]["values"]
+        assert head["ok"] and v["perim"] >= v["need"] - 1e-9, size
+        assert 0.8 < v["widen"] <= 4.0 and 0.6 <= v["lower"] <= 4.0, size
+        tol = [t for t in d["tolerances"] if t["measure"] == "head"][0]
+        assert tol["ok"], size
+
+
+def test_keyhole_that_cannot_pass_the_head_fails_the_head_check():
+    sp = dress_spec(("fitted", "keyhole", "none", "cap", "plain", "a_line", "plain", "side_placket"))
+    d = api.draft(dict(spec=sp, size="104", measurements={"head": 62}))
+    head = [c for c in d["seam_checks"] if c["text"]["code"].startswith("seamcheck.head")][0]
+    assert not head["ok"] and head["text"]["code"] == "seamcheck.head_keyhole_short"
+    assert head["text"]["values"]["widen"] == 4.0 and head["text"]["values"]["lower"] == 4.0
+    assert SP.compatibility({"closure": "side_placket", "bodice": "yoke"})
+
+
 @pytest.mark.parametrize("skirt", ["a_line", "tiered"])
 def test_new_skirts_draft_as_skirt_garments(skirt):
     sp = {"spec": 1, "id": "T", "title": "t", "garments": [{"code": "B", "kind": "skirt", "fabric": "cotton", "components": [
@@ -262,6 +323,85 @@ def test_new_skirts_draft_as_skirt_garments(skirt):
         assert "tier_gather_top" in _ids(d)
 
 
+@pytest.mark.parametrize("sleeve", ["puff_short", "puff_34", "long_cuff"])
+@pytest.mark.parametrize("kind", ["blouse", "dress"])
+def test_sleeve_band_is_a_ring_before_it_is_sewn(kind, sleeve):
+    """The sleeve hem is already a tube when the band is sewn to it: the band ends are joined into a ring first,
+    and that seam is a join that the assembly checks count."""
+    combo = ("fitted", "round", "none", sleeve, "plain", "gathered", "plain", "back_buttons")
+    sp = dress_spec(combo)
+    if kind == "blouse":
+        sp["garments"][0]["kind"] = "blouse"
+        sp["garments"][0]["components"] = [c for c in sp["garments"][0]["components"]
+                                           if c["slot"] in ("bodice", "neckline", "collar", "sleeve", "closure")]
+        sp["garments"][0]["components"][0]["type"] = "blouse"
+    d = api.draft(dict(spec=sp, size="110"))
+    assert "error" not in d, d.get("error")
+    band = "T-A-4"
+    ring = [s for s in d["seams"] if {(x["piece"], x["edge"]) for x in s["a"] + s["b"]} == {(band, "left"), (band, "right")}]
+    assert len(ring) == 1 and ring[0]["kind"] == "seam" and abs(ring[0]["diff"]) < 1e-9
+    P = {p["code"]: p for p in d["pieces"]}
+    assert {e["seam"] for e in P[band]["edges"] if e["name"] in ("left", "right")} == {"plain_enclosed"}
+    ids = [a["id"] for a in d["assembly"]]
+    hem = next(i for i in ids if i.startswith("A.gather_sleeve_hem"))
+    assert ids.index("A.band_ring") < ids.index(hem)
+    assert all(c["ok"] for c in d["assembly_checks"])
+
+
+def test_example_blouses_join_the_sleeve_band_ends():
+    for did in ("D1", "D2", "D4"):
+        d = api.draft(dict(design=did, size="110"))
+        ids = [a["id"] for a in d["assembly"]]
+        assert ids.index("A.band_ring") + 1 == ids.index("A.gather_sleeve_hem"), did
+
+
+@pytest.mark.parametrize("skirt,closure,slash", [("gathered", "back_buttons", True), ("circle", "back_buttons", False),
+                                                 ("a_line", "back_buttons", False), ("tiered", "back_buttons", False),
+                                                 ("gathered", "side_placket", False), ("a_line", "side_placket", False),
+                                                 ("tiered", "side_placket", False), ("circle", "side_placket", False)])
+def test_placket_steps_follow_the_opening(skirt, closure, slash):
+    """A placket in a seam is sewn on the seam line (allowance trimmed to 1 cm); only the CB slit of a gathered skirt
+    is stay-stitched and clipped as a slash."""
+    neck = "keyhole" if closure == "side_placket" else "round"
+    d = api.draft(dict(spec=dress_spec(("fitted", neck, "none", "cap", "plain", skirt, "plain", closure)), size="110"))
+    assert "error" not in d, d.get("error")
+    ids = [a["id"] for a in d["assembly"]]
+    assert ("A.placket_stay" in ids) == slash and ("A.placket_stay_seam" in ids) == (not slash)
+
+
+def test_example_skirt_plackets_are_in_a_seam():
+    for did in ("D1", "D2", "D3", "D4"):
+        d = api.draft(dict(design=did, size="110"))
+        step = next(a for a in d["assembly"] if a["id"].startswith("B.placket_stay"))
+        assert step["id"] == "B.placket_stay_seam", did
+        assert "Trim the allowance of the opening to 1 cm" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("closure", ["back_buttons", "back_zip"])
+def test_collar_seam_record_covers_cb_to_cb(closure):
+    """A collar ends at the CB line: its seam record leaves out the back button facings, so it compares the collar
+    with the same CB-to-CB neckline as the seam check (flat collar within 0.3 cm). The frill is gathered to the same
+    neckline."""
+    recs = {}
+    for collar in ("flat", "frill"):
+        d = api.draft(dict(spec=dress_spec(("fitted", "round", collar, "cap", "plain", "a_line", "plain", closure)),
+                           size="110"))
+        assert "error" not in d, d.get("error")
+        recs[collar] = next(r for r in d["seams"] if r["a"][0]["piece"] == "T-A-6")
+        assert (recs[collar]["outside_b"] > 0) == (closure == "back_buttons")
+        if collar == "flat":
+            chk = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.collar")
+            assert abs(recs[collar]["length_b"] - chk["text"]["values"]["neck"]) < 1e-3
+            assert abs(recs[collar]["diff"]) <= 0.3
+    assert abs(recs["flat"]["length_b"] - recs["frill"]["length_b"]) < 1e-6
+
+
+def test_frill_collar_seam_counts_only_the_gathered_length():
+    """The frill strip's end allowances are not gathered onto the neckline: the seam record gives the set ratio."""
+    d, _ = _draft(("fitted", "round", "frill", "cap", "plain", "gathered", "plain", "back_buttons"))
+    sm = next(s for s in d["seams"] if s["a"][0]["piece"].endswith("-6"))
+    assert sm["outside_a"] > 0
+    assert abs(sm["length_a"] / sm["length_b"] - 1.8) < 0.01
 def test_band_over_an_unknown_garment_is_an_error_code():
     spec = {"spec": 1, "id": "T", "title": "t", "garments": [
         {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
@@ -272,3 +412,16 @@ def test_band_over_an_unknown_garment_is_an_error_code():
     d = api.draft(dict(spec=spec, size="110"))
     codes = [e["code"] for e in d.get("errors") or [d.get("error")] if e]
     assert "spec.band_over" in codes, d.get("errors") or d.get("error")
+
+
+def test_cb_placket_goes_on_before_the_skirt_is_sewn_to_the_bodice():
+    """A back-button dress opens below the waist at CB, in the skirt only: its placket goes on before the waist
+    seam (the strip ends are caught in it); a side placket crosses the waist seam, so it goes on after it."""
+    for skirt in ("gathered", "circle", "a_line"):
+        d, _ = _draft(("fitted", "round", "flat", "cap", "plain", skirt, "plain", "back_buttons"))
+        ids = _ids(d)
+        assert ids.index("placket_bartack_cb") < ids.index("skirt_to_bodice"), skirt
+        assert "collar_place_dress" in ids and "collar_place" not in ids
+    d, _ = _draft(("fitted", "keyhole", "none", "cap", "plain", "gathered", "plain", "side_placket"))
+    ids = _ids(d)
+    assert ids.index("skirt_to_bodice") < ids.index("placket_sew") and "placket_bartack" in ids

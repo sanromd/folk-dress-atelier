@@ -126,7 +126,7 @@ def build_embroidery(did):
         fab = STITCH_FABRIC.get(key, "ivory_linen")
         if kind == "motif":
             back = bg
-            if key in ("d1_skirt_band", "d2_sleeve_spray") or key.startswith("wianek"):
+            if key in ("d1_skirt_band", "d2_sleeve_spray") or key.startswith(("wianek", "hair_flowers")):
                 back = "#f2ead8"
             if key == "d3_holan_edge":
                 back = "#bfc7d5"
