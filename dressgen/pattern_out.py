@@ -76,12 +76,15 @@ def piece_svg(piece: Piece, ox: float, oy: float, size_label: str) -> str:
             l = (tip[0] - h * math.cos(ang - 0.4), tip[1] - h * math.sin(ang - 0.4))
             r = (tip[0] - h * math.cos(ang + 0.4), tip[1] - h * math.sin(ang + 0.4))
             out.append(f'<path class="grain" d="{_path([l, tip, r], ox, oy)}"/>')
-    for kind, q in piece.marks:
+    for m in piece.marks:
+        kind, q = m[0], m[1]
         x, y = _p(q, ox, oy)
         if kind == "button":
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" class="cut"/><path class="cut" d="M{x-4:.1f},{y:.1f} L{x+4:.1f},{y:.1f} M{x:.1f},{y-4:.1f} L{x:.1f},{y+4:.1f}"/>')
-        elif kind == "buttonhole":
-            out.append(f'<path class="cut" d="M{x-6:.1f},{y:.1f} L{x+6:.1f},{y:.1f}"/>')
+        elif kind == "buttonhole":                  # horizontal, at its real length
+            h = m[2] * MM / 2
+            out.append(f'<path class="cut" d="M{x-h:.1f},{y:.1f} L{x+h:.1f},{y:.1f}"/>'
+                       f'<path class="cut" d="M{x-h:.1f},{y-1.5:.1f} L{x-h:.1f},{y+1.5:.1f} M{x+h:.1f},{y-1.5:.1f} L{x+h:.1f},{y+1.5:.1f}"/>')
         elif kind == "hook":
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.6" class="cut"/><text class="small" x="{x+2.5:.1f}" y="{y+1.5:.1f}" font-size="3.5">hook</text>')
         else:

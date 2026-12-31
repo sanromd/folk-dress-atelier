@@ -19,7 +19,7 @@ STEPS = {
     # ---- bodice and blouse
     "stay_stitch_neck": "Stay-stitch the necklines of the front and the backs, 0.5 cm from the edge.",
     "stay_stitch_neck_fold": "Stay-stitch the necklines of the front and the back, 0.5 cm from the edge.",
-    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it between the CB line and the facing edge.",
+    "interface_stand": "Baste the button-stand interfacing (piece {{piece}}) to the wrong side of each back. Put it from {{past, g}} cm past the CB line to the facing edge.",
     "shoulders": "Sew the shoulder seams ({{seam}}).",
     "shoulders_french": "Sew the shoulder seams with a French seam (0.4 cm, then 0.6 cm).",
     "fold_facings": "Fold the back facings to the inside on the fold line. Press.",
@@ -41,6 +41,7 @@ STEPS = {
     "side_and_sleeve_french": "Sew the side seam and the sleeve seam in one pass with a French seam.",
     "side_seams": "Sew the side seams ({{seam}}).",
     "side_seams_french": "Sew the side seams with a French seam (0.4 cm, then 0.6 cm).",
+    "band_ring": "Sew the ends of each band together, right sides together, 1 cm. Press the seam open.",
     "gather_sleeve_hem": "Gather the sleeve hem to the band length. Baste the lace or randa edge to the right side of the sleeve hem.",
     "gather_sleeve_hem_nolace": "Gather the sleeve hem to the band length.",
     "sew_band": "Sew the band over the lace. Fold the band to the inside. Slip-stitch it on the seam line.",
@@ -59,6 +60,7 @@ STEPS = {
     "frill_collar": "Hem the outer edge of the frill. Gather the frill {{ratio, f1}} : 1 to the neckline. Match the notches to the shoulder seams and the centre. Baste it to the right side of the neckline, ends at the opening.",
     # ---- vest (gorset)
     "vest_interface": "Fuse or baste the interfacing (cotton or silk organza) to the centre-front pieces.",
+    "vest_interface_pile": "Baste the interfacing (cotton or silk organza) to the wrong side of the centre-front pieces. Do not fuse velvet.",
     "vest_princess": "Sew the princess seams of the outer fabric. Match the notch. Clip the curve every 1 cm to 2 mm from the stitch line.",
     "vest_press": "Press the princess seams open from the wrong side.",
     "vest_press_pile": "Press the seams open from the wrong side on a needle board or a thick towel. Do not press the pile.",
@@ -92,9 +94,9 @@ STEPS = {
     "circle_hang": "Hang the skirt from the waist for 24 h. The bias areas drop.",
     "circle_mark_hem": "Put the skirt on the child or on a form. Mark the hem at an even height from the floor. Trim.",
     "circle_hem": "Finish the hem with a narrow rolled hem (0.5 cm, then 0.5 cm) or with a 1 cm bias facing.",
+    "band_match": "Join the band quarters into a ring with 1 cm seams. Press open. Match each seam to a skirt seam.",
     "band_turn": "Turn under 1 cm on both curved edges of each band quarter. Press with steam to the curve.",
     "band_topstitch": "Pin the band over the join, centred on the seam. Topstitch both edges at 2 mm.",
-    "band_match": "Join the band quarters at the skirt seams. Match the band at every seam.",
     # ---- gathered, gored, A-line, tiered skirts
     "gathered_seams": "Sew the two panels together on one side. Leave {{cm, f0}} cm open at the top of the second seam for the placket. Press the seams open. Finish with overlock or pinking.",
     "gathered_seams_n": "Join the {{n}} panels into a ring. Leave {{cm, f0}} cm open at the top of the last seam for the opening. Press the seams open. Finish with overlock or pinking.",
@@ -133,13 +135,16 @@ STEPS = {
     "zip_insert": "Insert a {{cm, f0}} cm invisible zip in the centre-back seam, from the neck to {{skirt, f0}} cm below the waist seam. Sew the rest of the seam below it.",
     "placket_cut": "Use the placket strip (piece {{piece}}): 2 x opening + 2 cm long, 4 cm wide. The opening is {{cm, f0}} cm, at the notches.",
     "placket_stay": "Stay-stitch round the opening 0.5 cm from the edges. Clip to the stitch at the bottom of the opening.",
+    "placket_stay_seam": "Trim the allowance of the opening to 1 cm down to the notch. Clip to the seam stitching at the bottom of the opening.",
     "placket_sew": "Spread the opening into a straight line. Sew the strip to it, right sides together, with a 1 cm seam. Match the strip centre notch to the bottom of the opening.",
     "placket_fold": "Fold the strip in half lengthwise. Turn in 1 cm. Slip-stitch it over the seam on the wrong side.",
     "placket_bartack": "Fold the back side of the placket to the inside (the underlap). Bar-tack the fold at the bottom of the opening.",
     # ---- waistband
     "waistband_interface": "Baste the waistband interfacing (piece {{piece}}) to the half of the waistband that is sewn to the skirt.",
     "waistband_match": "Match the waistband notches: CB, side, CF, side, CB. The 3 cm underlap is at the left back.",
+    "waistband_match_side": "Match the waistband notches: side, CF, side, CB, side. The 3 cm underlap is at the back of the left side seam.",
     "waistband_sew": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
+    "waistband_sew_side": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the back of the left side seam.",
     "waistband_close": "Fold the band on the fold line. Close the ends. Slip-stitch the inside edge on the seam line.",
     "waistband_button": "Make one buttonhole 17 mm. Sew one flat 15 mm button through 4 times.",
     # ---- petticoat, sash
@@ -148,8 +153,8 @@ STEPS = {
     "petticoat_lace": "Sew the lace to the hem of tier 2. Check on the child: the lace must show {{show, g}} cm below the skirt.",
     "petticoat_lace_hidden": "Sew the lace to the hem of tier 2. Check on the child: the lace must stay {{show, g}} cm above the skirt hem.",
     "petticoat_casing": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
-    "rebozo_hem": "Hem the long edges 0.5 cm, double fold.",
-    "rebozo_fringe": "Knot the fringe in groups of 6 to 8 threads, 6 cm long.",
+    "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
+    "rebozo_fringe": "Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
     "rebozo_tie": "Tie the sash at the centre back in a flat knot. Tack the knot to the waistband so it stays in place.",
     # ---- design steps that depend on the outfit
     "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",

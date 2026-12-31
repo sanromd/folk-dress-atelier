@@ -101,3 +101,130 @@ def test_separate_circle_skirt_takes_its_fraction(fraction, n):
     assert all(c["ok"] for c in d["seam_checks"] + d["assembly_checks"])
     step = next(a for a in d["assembly"] if a["id"].startswith("B.circle_seams"))
     assert ("centre-front" in api.render(step["text"])) == (n == 4)
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_rebozo_fringe_inside_the_length(drafts, s):
+    """The 6 cm fringe is pulled from each end inside the cut length: the ends have no allowance, so each free end,
+    fringe included, is the tie check value and at most 35 cm."""
+    d = drafts[("D1", s)]
+    sash = next(p for p in d["pieces"] if p["code"] == "D1-S")
+    ends = {e["name"]: e for e in sash["edges"] if e["name"] in ("left", "right")}
+    assert all(e["sa"] == 0.0 for e in ends.values())
+    length = sash["bounds"][2] - sash["bounds"][0]            # cut length = sewn length: no allowance at the ends
+    tie = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.tie")
+    free = tie["text"]["values"]["free"]
+    assert free <= 35.0 + 1e-9 and tie["ok"]
+    assert abs(sash["note"]["values"]["free"] - free) < 1e-9
+    assert sash["note"]["values"]["fringe"] == 6.0
+    from dressgen.garments import EASE
+    assert abs(length - (d["measurements"]["waist"]["value"] + EASE["waistband_waist"] + 2 * free)) < 1e-6
+    step = next(a for a in d["assembly"] if a["id"] == "S.rebozo_fringe")
+    assert "Pull out the cross threads for 6 cm" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("did,s", CASES)
+def test_waistband_labels_follow_the_opening(drafts, did, s):
+    """The D2 wełniak opens at the left side seam, the other skirts at CB: the waistband labels and the waistband
+    steps name the opening the skirt has. The notches stay at the quarter points."""
+    d = drafts[(did, s)]
+    wb = next(p for p in d["pieces"] if p["code"] == f"{did}-C")
+    names = [l["text"]["code"] for l in wb["labels"] if l["text"]["code"] in ("label.cb", "label.cf", "label.side")]
+    side = did == "D2"
+    want = ["side", "cf", "side", "cb", "side"] if side else ["cb", "side", "cf", "side", "cb"]
+    assert names == [f"label.{t}" for t in want]
+    steps = {a["id"]: api.render(a["text"]) for a in d["assembly"] if a["garment"] == "B"}
+    match = steps.get("B.waistband_match_side" if side else "B.waistband_match")
+    sew = steps.get("B.waistband_sew_side" if side else "B.waistband_sew")
+    assert match and sew
+    assert ("back of the left side seam" in match and "back of the left side seam" in sew) == side
+    assert ("left back" in match) == (not side)
+
+
+@pytest.mark.parametrize("skirt,at", [("gathered", "side"), ("circle", "cb"), ("gored", "cb"), ("a_line", "cb"),
+                                      ("tiered", "cb")])
+def test_separate_skirt_waistband_names_its_opening(skirt, at):
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
+            {"slot": "skirt", "type": skirt}, {"slot": "waist", "type": "waistband"},
+            {"slot": "closure", "type": "placket"}, {"slot": "hem", "type": "plain"}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    wb = next(p for p in d["pieces"] if p["code"] == "T-B-8")
+    first = next(l["text"]["code"] for l in wb["labels"] if l["text"]["code"] in ("label.cb", "label.side"))
+    assert first == f"label.{at}"
+    assert any(a["id"] == ("B.waistband_match_side" if at == "side" else "B.waistband_match") for a in d["assembly"])
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_curved_band_is_a_ring_before_it_is_topstitched(drafts, s):
+    """D1-E: the band quarters are joined into a ring (pressed open), then the edges are turned and topstitched."""
+    d = drafts[("D1", s)]
+    ids = [a["id"] for a in d["assembly"] if a["garment"] == "E"]
+    assert ids == ["E.band_match", "E.band_turn", "E.band_topstitch"]
+    match = next(a for a in d["assembly"] if a["id"] == "E.band_match")
+    assert "into a ring" in api.render(match["text"])
+    assert {j["a"]["seam"] for j in match["joins"]} == {"plain_open_overlocked"}
+
+
+@pytest.mark.parametrize("did,s", [c for c in CASES if c[0] != "D3"])
+def test_button_stand_interfacing_reaches_past_cb(drafts, did, s):
+    """The step puts the interfacing from the given distance past the CB line to the facing edge; the drafted piece
+    is exactly that wide (the facing edge is the lowest x of the back neck, CB is x = 0)."""
+    d = drafts[(did, s)]
+    P = {p["code"]: p for p in d["pieces"]}
+    stand, back = P[f"{did}-A-7"], P[f"{did}-A-2"]
+    facing_x = next(e for e in back["edges"] if e["name"] == "facing")["pts"][0][0]
+    step = next(a for a in d["assembly"] if a["id"] == "A.interface_stand")
+    past = step["text"]["values"]["past"]
+    assert abs((stand["bounds"][2] - stand["bounds"][0]) - (past - facing_x)) < 1e-6
+    assert f"from {past:g} cm past the CB line to the facing edge" in api.render(step["text"])
+
+
+@pytest.mark.parametrize("fabric,key", [("cotton velvet, black", "G.vest_interface_pile"),
+                                        ("linen, red", "G.vest_interface")])
+def test_vest_interfacing_is_not_fused_on_velvet(fabric, key):
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "G", "kind": "vest", "fabric": fabric, "components": [{"slot": "bodice", "type": "princess_vest"}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    step = next(a for a in d["assembly"] if a["id"].startswith("G.vest_interface"))
+    assert step["id"] == key
+    assert ("Do not fuse velvet" in api.render(step["text"])) == key.endswith("_pile")
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_collar_seam_record_matches_the_seam_check(drafts, s):
+    """D4: the seams[] record of the flat collar compares it with the CB-to-CB neckline (the back button facings are
+    outside the seam), and gives the same lengths as seamcheck.collar."""
+    d = drafts[("D4", s)]
+    rec = next(r for r in d["seams"] if r["a"][0]["piece"] == "D4-A-6" and r["a"][0]["edge"] == "neck")
+    chk = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.collar")
+    v = chk["text"]["values"]
+    assert rec["outside_b"] > 0
+    assert abs(rec["length_a"] - v["collar"]) < 1e-3 and abs(rec["length_b"] - v["neck"]) < 1e-3
+    assert abs(abs(rec["diff"]) - v["d"]) < 1e-3 and abs(rec["diff"]) <= 0.3
+
+
+@pytest.mark.parametrize("did,s", CASES)
+def test_buttonhole_marks_have_their_real_length(drafts, did, s):
+    """Each buttonhole mark carries its length: 17 mm on the waistband (15 mm button), 12 mm on the blouse back
+    (10 mm buttons), as the steps say; the pattern sheet draws it at that length."""
+    from dressgen import designs as DZ, pattern_out as PO
+    from dressgen.garments import WAISTBAND_BUTTONHOLE
+    from dressgen.components import BUTTONHOLE
+    d = drafts[(did, s)]
+    P = {p["code"]: p for p in d["pieces"]}
+    holes = [m for m in P[f"{did}-C"]["marks"] if m["kind"] == "buttonhole"]
+    assert [m["length"] for m in holes] == [WAISTBAND_BUTTONHOLE] == [1.7]
+    steps = {a["id"]: api.render(a["text"]) for a in d["assembly"]}
+    assert "buttonhole 17 mm" in steps["B.waistband_button"]
+    if did != "D3":
+        back = [m for m in P[f"{did}-A-2"]["marks"] if m["kind"] == "buttonhole"]
+        assert back and all(m["length"] == BUTTONHOLE == 1.2 for m in back)
+        assert "buttonholes 12 mm" in steps["A.buttons_back"]
+    if s == "110":
+        from dressgen.sizes import SIZES as CHART
+        wb = next(p for p in DZ.draft(did, CHART["110"]).pieces if p.code == f"{did}-C")
+        svg = PO.piece_svg(wb, 0.0, 0.0, "110")
+        (k, (x, y), length), = [m for m in wb.marks if m[0] == "buttonhole"]
+        x0, x1 = (x - length / 2) * PO.MM, (x + length / 2) * PO.MM
+        assert f"M{x0:.1f},{y * PO.MM:.1f} L{x1:.1f},{y * PO.MM:.1f}" in svg

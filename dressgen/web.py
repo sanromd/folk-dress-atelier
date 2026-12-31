@@ -50,7 +50,8 @@ def piece_json(p):
                 bounds=[_r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))], outline=_pts(cut), edges=edges,
                 lines=[dict(style=s, pts=_pts(q)) for s, q in p.lines],
                 grain=_pts(p.grain) if p.grain else None,
-                marks=[dict(kind=k, x=_r(q[0]), y=_r(q[1])) for k, q in p.marks],
+                marks=[dict(kind=m[0], x=_r(m[1][0]), y=_r(m[1][1]), **({"length": _r(m[2])} if len(m) > 2 else {}))
+                       for m in p.marks],
                 labels=[dict(text=t, x=_r(q[0]), y=_r(q[1]), size=s) for t, q, s in p.labels])
 
 

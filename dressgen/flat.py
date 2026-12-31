@@ -318,7 +318,8 @@ def _vest(F, g):
     poly = max(getattr(body, "geoms", [body]), key=lambda q: q.area)
     F.both(g.code, "vest", "body", list(poly.exterior.coords), True)
     F.both(g.code, "vest", "seam", fr.edge("princess").pts)
-    for k, (x, y) in fr.marks:
+    for m in fr.marks:
+        k, (x, y) = m[0], m[1]
         if k == "hook":
             F.both(g.code, "vest", "hook", [(x, y), (x, y)])
     tabs = next((p for p in g.pieces if p.code.endswith("-5")), None)

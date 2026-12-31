@@ -59,7 +59,7 @@ def piece_snapshot(p):
                 sa_summary=str(sa_summary(p)), edges=edges, sewing=pts(p.outline()), cutting=pts(p.cut_outline()),
                 grain=g, grain_angle=ang, lines=[dict(style=s, pts=pts(q)) for s, q in p.lines],
                 labels=[dict(text=str(t), pos=[r(q[0]), r(q[1])], size=r(s)) for t, q, s in p.labels],
-                marks=[dict(kind=k, pos=[r(q[0]), r(q[1])]) for k, q in p.marks])
+                marks=[dict(kind=m[0], pos=[r(m[1][0]), r(m[1][1])]) for m in p.marks])
 
 
 def snapshot(did, sz):
