@@ -284,8 +284,8 @@ def _mark_trim(design_id, sz, out):
     # the trim line (inner points of the sawtooth ribbon) runs from the neck seam line to the waist seam line, as the
     # ribbon does: its ends go into both seam allowances
     x = 0.9
-    fr.lines = [l for l in fr.lines if not (l[0] == "place" and all(abs(px - x) < 1e-9 for px, _ in l[1]))]
     fr.lines.insert(0, ("place", [(x, _y_at(fr.edge("neck").pts, x)), (x, _y_at(fr.edge("waist").pts, x))]))
+    fr.labels.append((T("label.trim_line"), (2.2, fr.edge("cf").pts[-1][1] + 4), 0.3))
     k = trim_kind(sz)
     for y in trim_rows({p.code: p for p in out}):
         at = (D4_TRIM_FROM_CF, y)

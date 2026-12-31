@@ -72,6 +72,7 @@ STEPS = {
     "vest_understitch": "Understitch the lining along the neckline where you can reach.",
     "vest_tabs": "Fold the tabs. Fold each square on the diagonal, then fold again to a triangle. Bind the two folded edges with contrast bias. Overlap each tab by half. Baste the tabs to the waist edge of the outer fabric, points up.",
     "vest_close_waist": "Close the waist edge: turn the lining under and slip-stitch it over the seam allowance of the outer fabric.",
+    "vest_tabs_sew": "Fold the lining away from the waist edge. Sew the tabs to the waist edge of the outer fabric only, 1 cm from the edge. Turn the tabs down. Press the seam allowance up from the wrong side.",
     "vest_close_tabs": "Close the waist edge: turn the lining under and slip-stitch it over the tab seam.",
     "vest_hooks": "Sew {{n}} hook-and-eye pairs on the inside of the centre-front edges. The edges must meet, not overlap.",
     # ---- huipil

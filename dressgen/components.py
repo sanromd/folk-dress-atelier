@@ -1641,6 +1641,7 @@ def draft_peplum_tabs(ctx, p):
     tab = G.peplum_tabs(ctx.sz, ctx.g.prefix, p.get("fabric") or ctx.g.fabric)
     ctx.add(tab)
     ctx.step("vest_tabs", 89, pieces=[tab.code], figure=False)
+    ctx.step("vest_tabs_sew", 89.5, pieces=[tab.code] + [f"{ctx.g.prefix}-{i}" for i in range(1, 5)], figure=False)
 
 
 @component("bodice", "huipil", ("overblouse",), [Param("ease_chest", "cm", EASE["huipil_chest"], 8.0, 14.0, 0.5)],

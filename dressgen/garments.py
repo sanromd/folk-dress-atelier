@@ -136,8 +136,6 @@ def gorset(sz: Size, code: str, fabric="cotton velvet", tabs=True) -> List[Piece
                 else Cut(1, fold=True, lining=1, text=T("cut.gorset_back"))),
             fabric=fabric, garment="gorset", grain=((xp * 0.45, d.pts["CN"][1] + 2), (xp * 0.45, yw - 1)))
         if front:
-            centre.lines.append(("place", [(0.9, d.pts["CN"][1] + 1.0), (0.9, yw)]))
-            centre.labels.append((T("label.trim_line"), (2.2, d.pts["CN"][1] + 4), 0.3))
             nh = 4 if sz.height < 140 else 5
             for i in range(nh):
                 y = d.pts["CN"][1] + 1.0 + i * (yw - d.pts["CN"][1] - 1.5) / (nh - 1)
