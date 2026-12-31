@@ -245,3 +245,14 @@ def test_skirt_step_texts_match_the_seams():
 def test_keyhole_with_a_back_opening_is_short():
     _, P = _draft(("fitted", "keyhole", "none", "cap", "plain", "gathered", "plain", "back_zip"))
     assert P["T-A-22"]["note"]["values"]["cm"] == 5.0
+
+
+@pytest.mark.parametrize("skirt", ["a_line", "tiered"])
+def test_new_skirts_draft_as_skirt_garments(skirt):
+    sp = {"spec": 1, "id": "T", "title": "t", "garments": [{"code": "B", "kind": "skirt", "fabric": "cotton", "components": [
+        {"slot": "skirt", "type": skirt}, {"slot": "waist", "type": "waistband"}, {"slot": "closure", "type": "placket"}]}]}
+    d = api.draft(dict(spec=sp, size="122"))
+    assert "error" not in d
+    assert all(c["ok"] for c in d["checks"] + d["seam_checks"] + d["assembly_checks"])
+    if skirt == "tiered":
+        assert "tier_gather_top" in _ids(d)
