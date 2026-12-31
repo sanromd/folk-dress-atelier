@@ -438,9 +438,14 @@ def _skirt_placket(ctx, where, opening):
     # opening is the top of a seam, and the placket is sewn on its seam line
     slash = where == "cb" and ctx.ctype("skirt") == "gathered"
     ctx.g.state["placket"] = dict(code=pk.code, where=where, slash=slash)
-    for i, (k, ph) in enumerate((("placket_stay", 82), ("placket_sew", 83), ("placket_fold", 84), ("placket_bartack", 84.5))):
+    # a CB opening is in the skirt only: its placket goes on before the skirt is sewn to the bodice (skirt_to_bodice,
+    # phase 79), so the strip ends are caught in the waist seam; a side opening crosses the waist seam, so after it
+    base = 82 if where == "side" else 74
+    for k, ph in (("placket_stay", 0), ("placket_sew", 1), ("placket_fold", 2), ("placket_bartack", 2.5)):
         key = "placket_stay_seam" if k == "placket_stay" and not slash else k
-        ctx.step(key, ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
+        if k == "placket_bartack" and where == "cb":
+            key = "placket_bartack_cb"             # both sides are backs: the left back (button side) is the underlap
+        ctx.step(key, base + ph, pieces=[pk.code], figure=k == "placket_sew", values=dict(piece=pk.code, cm=opening))
 
 
 # skirt garments (D1 to D4): continuous lap placket with its own code
@@ -1078,7 +1083,9 @@ def draft_collar_flat(ctx, p):
              outside_b=_neck_beyond_cb(ctx))
     late = _late(ctx)
     ctx.step("collar_make", 37 + late, pieces=[pc.code])
-    ctx.step("collar_place" if st["cb"]["mode"] == "buttons" else "collar_place_open", 38 + late,
+    place = ("collar_place_dress" if ctx.g.kind == "dress" else "collar_place") if st["cb"]["mode"] == "buttons" \
+        else "collar_place_open"
+    ctx.step(place, 38 + late,
              pieces=[pc.code, f"{X}-1", f"{X}-2"],
              joins=[((pc.code, "neck"), (f"{X}-1", "neck")), ((pc.code, "neck"), (f"{X}-2", "neck"))])
     ctx.step("collar_baste", 39 + late, pieces=[pc.code], figure=False)

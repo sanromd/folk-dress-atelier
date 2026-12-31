@@ -56,6 +56,7 @@ STEPS = {
     "collar_make": "Put each upper collar on its under collar, right sides together. Sew the outer edge and the CB end. Trim to 0.3 cm, clip the curve, turn, and press.",
     "collar_place_open": "Put the two collars on the neckline, under collar on the right side of the dress. Match CF. Put the end of each collar on the edge of the opening, so the two ends meet when the opening is closed.",
     "collar_place": "Put the two collars on the neckline, under collar on the right side of the blouse. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the blouse is buttoned.",
+    "collar_place_dress": "Put the two collars on the neckline, under collar on the right side of the dress. Match CF. Put the CB end of each collar on the CB line, so the two ends meet when the dress is buttoned.",
     "collar_baste": "Baste the collar on.",
     "frill_collar": "Hem the outer edge of the frill. Gather the frill {{ratio, f1}} : 1 to the neckline. Match the notches to the shoulder seams and the centre. Baste it to the right side of the neckline, ends at the opening.",
     # ---- vest (gorset)
@@ -138,6 +139,7 @@ STEPS = {
     "placket_sew": "Spread the opening into a straight line. Sew the strip to it, right sides together, with a 1 cm seam. Match the strip centre notch to the bottom of the opening.",
     "placket_fold": "Fold the strip in half lengthwise. Turn in 1 cm. Slip-stitch it over the seam on the wrong side.",
     "placket_bartack": "Fold the back side of the placket to the inside (the underlap). Bar-tack the fold at the bottom of the opening.",
+    "placket_bartack_cb": "Fold the left-back side of the placket (the button side) to the inside as the underlap. Bar-tack the fold at the bottom of the opening.",
     # ---- waistband
     "waistband_interface": "Baste the waistband interfacing (piece {{piece}}) to the half of the waistband that is sewn to the skirt.",
     "waistband_match": "Match the waistband notches: CB, side, CF, side, CB. The 3 cm underlap is at the left back.",

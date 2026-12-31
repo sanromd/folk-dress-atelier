@@ -412,3 +412,16 @@ def test_band_over_an_unknown_garment_is_an_error_code():
     d = api.draft(dict(spec=spec, size="110"))
     codes = [e["code"] for e in d.get("errors") or [d.get("error")] if e]
     assert "spec.band_over" in codes, d.get("errors") or d.get("error")
+
+
+def test_cb_placket_goes_on_before_the_skirt_is_sewn_to_the_bodice():
+    """A back-button dress opens below the waist at CB, in the skirt only: its placket goes on before the waist
+    seam (the strip ends are caught in it); a side placket crosses the waist seam, so it goes on after it."""
+    for skirt in ("gathered", "circle", "a_line"):
+        d, _ = _draft(("fitted", "round", "flat", "cap", "plain", skirt, "plain", "back_buttons"))
+        ids = _ids(d)
+        assert ids.index("placket_bartack_cb") < ids.index("skirt_to_bodice"), skirt
+        assert "collar_place_dress" in ids and "collar_place" not in ids
+    d, _ = _draft(("fitted", "keyhole", "none", "cap", "plain", "gathered", "plain", "side_placket"))
+    ids = _ids(d)
+    assert ids.index("skirt_to_bodice") < ids.index("placket_sew") and "placket_bartack" in ids
