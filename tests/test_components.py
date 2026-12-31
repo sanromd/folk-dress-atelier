@@ -69,6 +69,10 @@ def test_sampled_dress_passes_all_checks(combo):
         bad += [api.render(f["text"]) for f in d["flags"] if f["severity"] == "warning"]
         assert not bad, (size, bad)
         assert d["flat"]["shapes"]
+        # the app draws each step figure from the step's joins: every edge that a seam joins is in a step
+        drawn = {(x["piece"], x["edge"]) for st in d["assembly"] for j in st["joins"] for x in (j["a"], j["b"])}
+        joined = {(x["piece"], x["edge"]) for sm in d["seams"] for x in sm["a"] + sm["b"]}
+        assert not joined - drawn, (size, sorted(joined - drawn))
 
 
 def test_examples_pass_assembly_checks():
@@ -126,3 +130,145 @@ def test_tie_free_ends_are_capped():
     d = api.draft(dict(spec=sp, size="110"))
     tie = [c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.tie"][0]
     assert tie["ok"] and tie["text"]["values"]["free"] <= 35.0
+
+
+# ---- new components: construction rules (seamstress review)
+def _draft(combo, size="110", params=None):
+    sp = dress_spec(combo)
+    for c in sp["garments"][0]["components"]:
+        if params and c["slot"] in params:
+            c["params"] = params[c["slot"]]
+    d = api.draft(dict(spec=sp, size=size))
+    assert "error" not in d, d.get("error")
+    return d, {p["code"]: p for p in d["pieces"]}
+
+
+def _ids(d):
+    return [s["id"].split(".", 1)[1] for s in d["assembly"]]
+
+
+@pytest.mark.parametrize("neck", ["square", "v", "boat", "sweetheart"])
+@pytest.mark.parametrize("closure", ["back_buttons", "back_zip"])
+@pytest.mark.parametrize("bodice", ["fitted", "empire", "yoke"])
+def test_neck_facings_lie_inside_the_bodice(neck, closure, bodice):
+    from shapely.geometry import Polygon
+    skirt = "gathered" if bodice == "yoke" else "a_line"
+    for size in ("104", "152"):
+        d, P = _draft((bodice, neck, "none", "sleeveless", "plain", skirt, "plain", closure), size)
+        for fc, body in (("T-A-8", "T-A-1"), ("T-A-9", "T-A-2")):
+            f = Polygon(P[fc]["sewing"])
+            assert f.is_valid and f.area > 10.0, (size, fc)
+            assert f.difference(Polygon(P[body]["sewing"]).buffer(0.05)).area < 0.05, (size, fc)
+        back = P["T-A-9"]["cut"]
+        assert not back["fold"] and back["n"] == 2 and back["mirror"]
+
+
+def test_long_sleeve_ends_at_the_wrist():
+    for size in ("104", "122", "152"):
+        d, P = _draft(("fitted", "round", "none", "long_cuff", "plain", "gathered", "plain", "back_buttons"), size)
+        arm = d["measurements"]["arm"]["value"]
+        ys = [q[1] for q in P["T-A-3"]["sewing"]]
+        band = [e for e in P["T-A-4"]["edges"] if e["name"] == "right"][0]["length"] / 2 - 1.0
+        assert abs(max(ys) - min(ys) - 1.2 + band - (arm + 1.5)) < 0.5, size
+
+
+def test_wide_necklines_keep_the_shoulder_point():
+    _, R = _draft(("fitted", "round", "none", "cap", "plain", "gathered", "plain", "back_zip"))
+    for neck in ("boat", "square", "sweetheart"):
+        _, P = _draft(("fitted", neck, "none", "cap", "plain", "gathered", "plain", "back_zip"))
+        for code in ("T-A-1", "T-A-2"):
+            sp = [e for e in P[code]["edges"] if e["name"] == "shoulder"][0]["pts"][-1]
+            sr = [e for e in R[code]["edges"] if e["name"] == "shoulder"][0]["pts"][-1]
+            assert abs(sp[0] - sr[0]) < 0.05, (neck, code)
+
+
+def test_side_placket_opens_the_bodice_and_skirt_and_closes():
+    d, P = _draft(("fitted", "keyhole", "none", "cap", "plain", "a_line", "plain", "side_placket"))
+    for code in ("T-A-1", "T-A-2"):
+        side = [e for e in P[code]["edges"] if e["name"] == "side"][0]
+        assert side["notches"] and side["seam"] == "plain_open_overlocked"
+    for code in ("T-A-S-1", "T-A-S-2"):
+        side = [e for e in P[code]["edges"] if e["name"] == "side"][0]
+        assert side["notches"][0]["pos"] == [12.0]
+    ids = _ids(d)
+    assert "side_opening" in ids and "side_placket_close" in ids and "a_line_seams_side" in ids
+    assert ids.index("side_opening") < ids.index("side_and_sleeve")
+    for other in (("waist", "sash"), ("waist", "elastic_casing"), ("skirt", "gored")):
+        assert SP.compatibility({"closure": "side_placket", other[0]: other[1]})
+
+
+def test_zip_goes_in_before_the_neckline_is_finished():
+    for neck, collar in (("square", "frill"), ("round", "flat"), ("v", "none")):
+        d, _ = _draft(("fitted", neck, collar, "cap", "plain", "a_line", "plain", "back_zip"))
+        ids = _ids(d)
+        z = ids.index("zip_insert")
+        for k in ("face_neck_zip", "bind_neck_collar_plain", "frill_collar", "collar_place_open"):
+            if k in ids:
+                assert ids.index(k) > z, (neck, k)
+
+
+def test_inset_band_lining_is_closed_after_the_skirt():
+    d, P = _draft(("fitted", "round", "none", "cap", "inset_band", "a_line", "plain", "back_zip"))
+    ids = _ids(d)
+    assert ids.index("skirt_to_band") < ids.index("inset_band_lining")
+    assert len([e for e in P["T-A-11"]["edges"] if e["name"] == "top"][0]["notches"]) == 3
+
+
+def test_tiered_opening_ends_above_the_first_tier_seam():
+    for closure in ("back_zip", "back_buttons", "side_placket"):
+        neck = "keyhole" if closure == "side_placket" else "round"
+        d, P = _draft(("fitted", neck, "none", "cap", "plain", "tiered", "plain", closure), "104")
+        right = [e for e in P["T-A-S-1"]["edges"] if e["name"] == "right"][0]
+        stop = right["notches"][0]["pos"][0]
+        assert right["length"] - 1.0 - stop >= 2.0 - 1e-9, closure
+
+
+def test_elastic_waist_combinations():
+    assert SP.compatibility({"waist": "elastic_casing", "bodice": "dropped_waist"})
+    assert SP.compatibility({"waist": "elastic_casing", "closure": "back_zip"})
+    d, _ = _draft(("empire", "round", "none", "cap", "elastic_casing", "gathered", "plain", "back_buttons"))
+    casing = [s for s in d["assembly"] if s["id"].endswith("casing_open")][0]
+    sz = d["measurements"]
+    level = 0.35
+    body = sz["chest"]["value"] + level * (sz["waist"]["value"] - sz["chest"]["value"])
+    assert casing["text"]["values"]["l"] == round(body - 4.0)
+
+
+def test_skirt_step_texts_match_the_seams():
+    d, P = _draft(("fitted", "round", "none", "cap", "plain", "a_line", "plain", "back_zip"))
+    for code in ("T-A-S-1", "T-A-S-2"):
+        assert [e for e in P[code]["edges"] if e["name"] == "side"][0]["seam"] == "plain_open_overlocked"
+    d, _ = _draft(("fitted", "round", "none", "cap", "plain", "gathered", "ruffle", "back_buttons"))
+    assert "gathered_hem" not in _ids(d)
+    d, _ = _draft(("fitted", "round", "none", "cap", "sash", "gathered", "plain", "back_buttons"))
+    assert "side_and_sleeve" in _ids(d)
+    sl = [s for s in d["assembly"] if s["id"].endswith("side_and_sleeve")][0]
+    assert sl["seam"] == "plain_overlocked"
+
+
+def test_keyhole_with_a_back_opening_is_short():
+    _, P = _draft(("fitted", "keyhole", "none", "cap", "plain", "gathered", "plain", "back_zip"))
+    assert P["T-A-22"]["note"]["values"]["cm"] == 5.0
+
+
+@pytest.mark.parametrize("skirt", ["a_line", "tiered"])
+def test_new_skirts_draft_as_skirt_garments(skirt):
+    sp = {"spec": 1, "id": "T", "title": "t", "garments": [{"code": "B", "kind": "skirt", "fabric": "cotton", "components": [
+        {"slot": "skirt", "type": skirt}, {"slot": "waist", "type": "waistband"}, {"slot": "closure", "type": "placket"}]}]}
+    d = api.draft(dict(spec=sp, size="122"))
+    assert "error" not in d
+    assert all(c["ok"] for c in d["checks"] + d["seam_checks"] + d["assembly_checks"])
+    if skirt == "tiered":
+        assert "tier_gather_top" in _ids(d)
+
+
+def test_band_over_an_unknown_garment_is_an_error_code():
+    spec = {"spec": 1, "id": "T", "title": "t", "garments": [
+        {"code": "B", "kind": "skirt", "fabric": "linen", "components": [
+            {"slot": "skirt", "type": "gathered"}, {"slot": "waist", "type": "waistband"},
+            {"slot": "closure", "type": "placket"}]},
+        {"code": "E", "kind": "band", "fabric": "linen", "components": [
+            {"slot": "band", "type": "ring_band", "params": {"over": "Z"}}]}]}
+    d = api.draft(dict(spec=spec, size="110"))
+    codes = [e["code"] for e in d.get("errors") or [d.get("error")] if e]
+    assert "spec.band_over" in codes, d.get("errors") or d.get("error")

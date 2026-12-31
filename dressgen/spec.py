@@ -69,7 +69,7 @@ def validate(spec) -> list:
         if kind == "band" and slots.get("band") == "ring_band":
             over = next((c.get("params", {}).get("over") for c in g["components"] if c.get("slot") == "band"), None)
             if over not in codes:
-                errs.append(T("spec.band_over", code=str(over)))
+                errs.append(T("spec.band_over", garment=str(over)))
     if not spec.get("garments"):
         errs.append(T("spec.no_garments"))
     return errs

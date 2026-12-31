@@ -3,11 +3,12 @@
 `run()` gives the fit and safety checks as (ok, text): head through a pulled-on neck opening, vest straps inside
 the blouse shoulder, hem clearance, curved bands that match their join, and the free ends of ties and sashes.
 `seam_checks()` compares the edges that components join: collar against neckline, sleeve cap against armhole, skirt
-waist against bodice waist, and the openings that must pass over the head and the shoulders.
+waist against bodice waist or waistband, and the openings that must pass over the head and the shoulders.
 """
 from __future__ import annotations
 
 from .components import HEAD_CLEARANCE, PULL_ON_EASE, TIE_MAX
+from .garments import EASE
 from .geom import polylen
 from .strings import T
 
@@ -42,6 +43,22 @@ def run(ctx):
     return [(ok, t) for _, ok, t in out]
 
 
+def _skirt_waistband(g, sz):
+    """A separate skirt against its waistband (the band length without the underlap): gathers at least 1.3 : 1, a
+    circle skirt CIRCLE_EASE shorter (its bias waist is eased out to the band), other skirts within WAIST_TOL."""
+    sk = g.state.get("skirt") or {}
+    top = sk.get("waist_len")
+    if not g.state.get("waistband") or top is None:
+        return []
+    band = sz.waist + EASE["waistband_waist"]
+    if sk["type"] in ("gathered", "tiered"):
+        r = top / band
+        return [dict(garment=g.code, ok=r >= 1.3, text=T("seamcheck.gathers_band", r=r, skirt=top, band=band))]
+    d = band - top
+    lo, hi = CIRCLE_EASE if sk["type"] == "circle" else (-WAIST_TOL, WAIST_TOL)
+    return [dict(garment=g.code, ok=lo - 1e-9 <= d <= hi + 1e-9, text=T("seamcheck.waistband", skirt=top, band=band, d=d))]
+
+
 def seam_checks(ctx):
     """Plan 8.2: [{ok, text, garment}]. Also records the head and pull-on openings for the tolerance stack-up."""
     out = []
@@ -49,6 +66,12 @@ def seam_checks(ctx):
     for g in ctx.garments.values():
         st = g.state
         P = {p.code: p for p in g.pieces}
+        if g.kind == "skirt":
+            out += _skirt_waistband(g, sz)
+        for o in (o for o in ctx.openings if o["garment"] == g.code and o.get("cut_opening")):
+            out.append(dict(garment=g.code, ok=o["perimeter"] >= o["required"],
+                            text=T("seamcheck.head_neck", perim=o["perimeter"], head=sz.head, req=o["required"],
+                                   source=T("word.measured" if sz.measured("head") else "word.estimated"))))
         if g.kind not in ("blouse", "dress"):
             continue
         X = g.prefix
@@ -79,7 +102,7 @@ def seam_checks(ctx):
         if cb["mode"] in ("buttons", "zip"):
             slit = st["low_yb"] - bk.pts["CN"][1]
             if g.kind == "dress":
-                slit += 12.0 if cb["mode"] == "buttons" else cb["into_skirt"]
+                slit += cb["below"]
         if st["neck"]["shape"] == "keyhole":
             slit = max(slit, st["neck"]["slit"])
         perim = neck + 2 * slit
@@ -112,7 +135,9 @@ def seam_checks(ctx):
                 girth = j["girth"] + 2 * slit
                 ok = girth >= need
             elif cb.get("side"):
-                girth = j["girth"] + 2 * cb["side"]
+                # the side opening crosses the waist seam: it opens the ring by its longer part, above or below
+                so = st["side_open"]
+                girth = j["girth"] + 2 * max(so["above"], so["below"])
                 ok = girth >= need
             else:
                 girth = j["girth"]

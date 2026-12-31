@@ -220,11 +220,15 @@ def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3
     wb = rect_piece(T("piece.waistband"), code, L + 2 * SA, 2 * width + 2 * SA, Cut(1, text=T("cut.interface_half")), sa=0.0,
                     fabric=fabric, note=T("note.waistband", l=L, w=width), grain="horizontal", garment="waistband")
     wb.lines.append(("fold", [(0, width + SA), (L + 2 * SA, width + SA)]))
-    wb.marks.append(("buttonhole", (SA + 1.5, (width + SA) / 2 + SA * 0.5)))
     # match points: CB (underlap end), sides, CF, CB. The opening is at the left back.
     g = sz.waist + ease
     xs = [SA + 3.0 + g * f for f in (0.0, 0.25, 0.5, 0.75, 1.0)]
     W = L + 2 * SA
+    # The button sits on the centre of the underlap; the horizontal buttonhole (17 mm) is in the overlapping end and
+    # runs from 0.3 cm past the button line towards the band end (recalled practice).
+    yb = (width + SA) / 2 + SA * 0.5
+    wb.marks.append(("button", (SA + 1.5, yb)))
+    wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - 0.85, yb)))
     wb.edges[0].notches = list(xs)                       # top edge runs left -> right
     wb.edges[2].notches = [W - x for x in xs]            # bottom edge runs right -> left
     for x, t in zip(xs, ("cb", "side", "cf", "side", "cb")):

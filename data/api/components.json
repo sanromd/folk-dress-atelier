@@ -760,7 +760,15 @@
     "side"
    ],
    "source": "inferred",
-   "excludes": {},
+   "excludes": {
+    "waist": [
+     "sash",
+     "elastic_casing"
+    ],
+    "skirt": [
+     "gored"
+    ]
+   },
    "needs": {
     "neckline": [
      "keyhole"
@@ -1465,7 +1473,14 @@
     "waist"
    ],
    "source": "inferred",
-   "excludes": {},
+   "excludes": {
+    "closure": [
+     "back_zip"
+    ],
+    "bodice": [
+     "dropped_waist"
+    ]
+   },
    "needs": {}
   },
   {
