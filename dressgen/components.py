@@ -35,6 +35,7 @@ BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back fac
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
+REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
 
 
 # ================================================================================================ catalogue model
@@ -1602,14 +1603,20 @@ def draft_petticoat(ctx, p):
                                          Param("free_end", "cm", TIE_MAX, 20.0, TIE_MAX, 1.0)], source="golden")
 def draft_rebozo(ctx, p):
     """Rebozo sash: wraps the waistband once and is tied at the centre back. Each free end, untied and measured from
-    the tie point, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length = waistband girth + 2 x free end."""
+    the tie point to the tip of the fringe, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length =
+    waistband girth + 2 x free end. The 6 cm fringe is pulled from each end inside that length (no end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
     L = float(math.floor(girth + 2 * p["free_end"]))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
-    s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric, note=T("note.rebozo_fringe"))
+    free = (L - girth) / 2
+    s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric,
+               note=T("note.rebozo_fringe", fringe=REBOZO_FRINGE, free=free))
+    for e in s.edges:
+        if e.name in ("left", "right"):     # the fringe is pulled from the cut length: no allowance at the ends
+            e.sa = 0.0
     ctx.add(s)
-    ctx.ties.append(dict(piece=s.code, free=(L - girth) / 2))
+    ctx.ties.append(dict(piece=s.code, free=free))     # the free end includes the fringe
     for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2), ("rebozo_tie", 99)):
         ctx.step(k, ph, pieces=[s.code], figure=False)
 

@@ -79,7 +79,7 @@ EN = {
     "note.petticoat_casing": "top 3 cm = elastic casing (20 mm elastic)",
     "note.petticoat_lace": "lace {{lace, f0}} cm deep sewn to hem, {{l, f0}} cm long",
     "note.apron": "gather top into the waistband front; side hems 1.5 cm",
-    "note.rebozo_fringe": "fringe 6 cm knotted, not in the size",
+    "note.rebozo_fringe": "{{fringe, f0}} cm fringe pulled from each end, inside the length; each free end {{free, f1}} cm with the fringe, untied",
     "note.curved_band": "finished width {{w, f1}} cm on radius {{r, f1}} cm; embroider before cutting out",
     # ---------------------------------------------------------------- labels printed on pieces
     "label.waist": "waist",

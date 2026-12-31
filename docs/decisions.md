@@ -14,7 +14,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 ## D1
 
 - The china poblana skirt is usually red over green (recalled from museum pieces and folkloric dance dress); the castor wool and sequins are replaced here by cotton-linen and embroidery to keep organic fibres and a child-safe surface.
-- The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real rebozo from Santa María del Río (blue-and-white ikat) could replace the striped cotton. Its length is the waistband girth plus two free ends of 35 cm (128 cm at 110), so each end, untied and measured from the tie point at the centre back, stays within the 35 cm rule (EN 14682 allows 36 cm for waist ties; verified on the Danish Business Authority guidance, see references).
+- The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real rebozo from Santa María del Río (blue-and-white ikat) could replace the striped cotton. Its length is the waistband girth plus two free ends of 35 cm (128 cm at 110), so each end, untied and measured from the tie point at the centre back to the tip of the fringe, stays within the 35 cm rule (EN 14682 allows 36 cm for waist ties; verified on the Danish Business Authority guidance, see references). The 6 cm fringe is pulled from each end inside that length, so the ends have no seam allowance.
 - The poblana band is counted cross stitch instead of glass beads (choking hazard at 110). It runs straight across the front yoke, because a counted band cannot follow a round neckline. For 152 beads are possible.
 - The ivory band over the skirt join is cut as curved quarters, because a straight tape cannot lie flat on a circle skirt. Circle-skirt quarters are cut with the grain along CF and CB.
 

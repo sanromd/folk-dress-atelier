@@ -101,3 +101,23 @@ def test_separate_circle_skirt_takes_its_fraction(fraction, n):
     assert all(c["ok"] for c in d["seam_checks"] + d["assembly_checks"])
     step = next(a for a in d["assembly"] if a["id"].startswith("B.circle_seams"))
     assert ("centre-front" in api.render(step["text"])) == (n == 4)
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_rebozo_fringe_inside_the_length(drafts, s):
+    """The 6 cm fringe is pulled from each end inside the cut length: the ends have no allowance, so each free end,
+    fringe included, is the tie check value and at most 35 cm."""
+    d = drafts[("D1", s)]
+    sash = next(p for p in d["pieces"] if p["code"] == "D1-S")
+    ends = {e["name"]: e for e in sash["edges"] if e["name"] in ("left", "right")}
+    assert all(e["sa"] == 0.0 for e in ends.values())
+    length = sash["bounds"][2] - sash["bounds"][0]            # cut length = sewn length: no allowance at the ends
+    tie = next(c for c in d["seam_checks"] if c["text"]["code"] == "seamcheck.tie")
+    free = tie["text"]["values"]["free"]
+    assert free <= 35.0 + 1e-9 and tie["ok"]
+    assert abs(sash["note"]["values"]["free"] - free) < 1e-9
+    assert sash["note"]["values"]["fringe"] == 6.0
+    from dressgen.garments import EASE
+    assert abs(length - (d["measurements"]["waist"]["value"] + EASE["waistband_waist"] + 2 * free)) < 1e-6
+    step = next(a for a in d["assembly"] if a["id"] == "S.rebozo_fringe")
+    assert "Pull out the cross threads for 6 cm" in api.render(step["text"])

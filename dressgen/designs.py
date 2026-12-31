@@ -51,7 +51,7 @@ DESIGNS = {
             ("Blouse", "Ivory cotton lawn, short puff sleeves, round neck, back buttons. Poblana bead band (counted cross stitch, 2.5 cm high) straight across the front yoke 2 cm below the neck, and on the 3.2 cm sleeve bands. Narrow cotton or randa lace under the sleeve bands."),
             ("Circle skirt", "Full circle in mid-weight cotton-linen: upper 55 % cochineal red, lower 45 % emerald. The join is covered by a curved 5 cm ivory linen band (four quarters cut on the curve) embroidered with ceibo, dahlia and cempasúchil."),
             ("Petticoat", "White cotton voile, two tiers, 3 cm cotton lace showing 2 cm below the skirt."),
-            ("Rebozo sash", "Celeste-and-ivory striped cotton, 25 x 128 cm (110), knotted fringe (rapacejo) 6 cm, tied at the back; each free end 35 cm or shorter, untied."),
+            ("Rebozo sash", "Celeste-and-ivory striped cotton, 25 x 128 cm (110), knotted fringe (rapacejo) 6 cm pulled from each end inside the length, tied at the back; each free end 35 cm or shorter with the fringe, untied."),
             ("Hair", "Ivory ribbon bow with one fabric ceibo flower and one dahlia on a clip."),
         ],
         fabrics=[("Cotton lawn, ivory", "blouse"), ("Cotton-linen 55/45 or linen, cochineal red, 180-220 g/m²", "skirt top band"),
