@@ -202,3 +202,29 @@ def test_collar_seam_record_matches_the_seam_check(drafts, s):
     assert rec["outside_b"] > 0
     assert abs(rec["length_a"] - v["collar"]) < 1e-3 and abs(rec["length_b"] - v["neck"]) < 1e-3
     assert abs(abs(rec["diff"]) - v["d"]) < 1e-3 and abs(rec["diff"]) <= 0.3
+
+
+@pytest.mark.parametrize("did,s", CASES)
+def test_buttonhole_marks_have_their_real_length(drafts, did, s):
+    """Each buttonhole mark carries its length: 17 mm on the waistband (15 mm button), 12 mm on the blouse back
+    (10 mm buttons), as the steps say; the pattern sheet draws it at that length."""
+    from dressgen import designs as DZ, pattern_out as PO
+    from dressgen.garments import WAISTBAND_BUTTONHOLE
+    from dressgen.components import BUTTONHOLE
+    d = drafts[(did, s)]
+    P = {p["code"]: p for p in d["pieces"]}
+    holes = [m for m in P[f"{did}-C"]["marks"] if m["kind"] == "buttonhole"]
+    assert [m["length"] for m in holes] == [WAISTBAND_BUTTONHOLE] == [1.7]
+    steps = {a["id"]: api.render(a["text"]) for a in d["assembly"]}
+    assert "buttonhole 17 mm" in steps["B.waistband_button"]
+    if did != "D3":
+        back = [m for m in P[f"{did}-A-2"]["marks"] if m["kind"] == "buttonhole"]
+        assert back and all(m["length"] == BUTTONHOLE == 1.2 for m in back)
+        assert "buttonholes 12 mm" in steps["A.buttons_back"]
+    if s == "110":
+        from dressgen.sizes import SIZES as CHART
+        wb = next(p for p in DZ.draft(did, CHART["110"]).pieces if p.code == f"{did}-C")
+        svg = PO.piece_svg(wb, 0.0, 0.0, "110")
+        (k, (x, y), length), = [m for m in wb.marks if m[0] == "buttonhole"]
+        x0, x1 = (x - length / 2) * PO.MM, (x + length / 2) * PO.MM
+        assert f"M{x0:.1f},{y * PO.MM:.1f} L{x1:.1f},{y * PO.MM:.1f}" in svg

@@ -631,7 +631,7 @@ def _bodice(ctx, style, p):
             y = CNb[1] + 1.5 + i * span / (n_btn - 1)
             # horizontal buttonhole, 12 mm: from 0.3 cm past the CB line (in the extension) into the body, so the
             # button sewn on the CB line of the other back sits at its outer end (recalled practice)
-            back.marks.append(("buttonhole", (-0.3 + BUTTONHOLE / 2, y)))
+            back.marks.append(("buttonhole", (-0.3 + BUTTONHOLE / 2, y), BUTTONHOLE))
         back.note = T("note.blouse_back")
     st["n_buttons"] = n_btn
     ctx.add(back)

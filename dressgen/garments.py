@@ -16,6 +16,7 @@ from .tolerance import min_opening
 
 SA = 1.0
 OPENING = 12.0      # skirt placket opening (cm below the waist seam)
+WAISTBAND_BUTTONHOLE = 1.7   # cm, horizontal buttonhole for the 15 mm waistband button (step.waistband_button)
 INTERFACING = "sew-in silk organza or cotton organdy (natural-fibre interfacing)"
 
 # Ease (cm) added by each garment. The ease table in the API output reads these values (atelier-studio plan 5.4).
@@ -231,7 +232,7 @@ def waistband(sz: Size, code: str, fabric, ease=EASE["waistband_waist"], width=3
     # runs from 0.3 cm past the button line towards the band end (recalled practice).
     yb = (width + SA) / 2 + SA * 0.5
     wb.marks.append(("button", (SA + 1.5, yb)))
-    wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - 0.85, yb)))
+    wb.marks.append(("buttonhole", (W - SA - 1.5 + 0.3 - WAISTBAND_BUTTONHOLE / 2, yb), WAISTBAND_BUTTONHOLE))
     wb.edges[0].notches = list(xs)                       # top edge runs left -> right
     wb.edges[2].notches = [W - x for x in xs]            # bottom edge runs right -> left
     marks = ("side", "cf", "side", "cb", "side") if opening == "side" else ("cb", "side", "cf", "side", "cb")

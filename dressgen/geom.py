@@ -120,7 +120,8 @@ class Piece:
     grain: Optional[Tuple[Pt, Pt]] = None
     lines: List[Tuple[str, List[Pt]]] = field(default_factory=list)  # (style, pts) internal lines
     labels: List[Tuple[str, Pt, float]] = field(default_factory=list)  # (text, pos, size_cm)
-    marks: List[Tuple[str, Pt]] = field(default_factory=list)          # ("button", pt) etc.
+    # ("button", pt), ("hook", pt), ("buttonhole", centre, length in cm); a buttonhole is horizontal
+    marks: List[tuple] = field(default_factory=list)
     note: str = ""
     garment: str = ""               # garment type that drafted the piece (blouse, gorset, circle_skirt, ...)
     fabric_role: str = "main"       # main or interfacing (lining is a layer in the cut record)
@@ -200,7 +201,7 @@ class Piece:
             p.grain = (fn(p.grain[0]), fn(p.grain[1]))
         p.lines = [(s, [fn(q) for q in pts]) for s, pts in p.lines]
         p.labels = [(t, fn(q), s) for t, q, s in p.labels]
-        p.marks = [(k, fn(q)) for k, q in p.marks]
+        p.marks = [(m[0], fn(m[1])) + tuple(m[2:]) for m in p.marks]
         return p
 
     def area(self) -> float:
