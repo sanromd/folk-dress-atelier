@@ -176,6 +176,28 @@ def test_sweetheart_dip_is_blunt():
         assert 90.0 <= dip <= 120.0, (size, dip)
 
 
+@pytest.mark.parametrize("bodice", ["fitted", "empire", "dropped_waist", "yoke"])
+def test_dress_back_buttons_follow_the_opening(bodice):
+    """Dress bodice: n = max(4, ceil(opening / 7) + 1) buttons, the last one at the waist seam; the buttonhole marks
+    and the step text give the same count."""
+    import math
+    skirt = "gathered" if bodice == "yoke" else "a_line"
+    for size in GRID:
+        d, P = _draft((bodice, "round", "none", "cap", "plain", skirt, "plain", "back_buttons"), size)
+        back = P["T-A-2"]
+        neck = [e for e in back["edges"] if e["name"] == "neck"][0]["pts"]
+        fac = [e for e in back["edges"] if e["name"] == "facing"][0]["pts"]
+        top, low = min(q[1] for q in fac), max(q[1] for q in fac)
+        opening = low - top
+        n = max(4, math.ceil(opening / C.BUTTON_SPACING) + 1)
+        ys = sorted(m["y"] for m in back["marks"] if m["kind"] == "buttonhole")
+        assert len(ys) == n, (size, len(ys), n)
+        assert max(b - a for a, b in zip(ys, ys[1:])) <= C.BUTTON_SPACING + 1e-9, size
+        assert abs(ys[-1] - (low - 1.0)) < 1e-6 and abs(ys[0] - (top + 1.5)) < 1e-6, size
+        step = [s for s in d["assembly"] if s["id"].endswith("buttons_back")][0]
+        assert step["text"]["values"]["n"] == n, size
+
+
 def test_long_sleeve_ends_at_the_wrist():
     for size in ("104", "122", "152"):
         d, P = _draft(("fitted", "round", "none", "long_cuff", "plain", "gathered", "plain", "back_buttons"), size)

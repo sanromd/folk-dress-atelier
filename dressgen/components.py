@@ -34,6 +34,7 @@ CIRCLE_STRETCH = 1.5    # cm the bias waist of a circle skirt grows when sewn (s
 BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back facing (blouse rule)
 STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB line into the back (step.interface_stand)
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
+BUTTON_SPACING = 7.0    # cm, largest spacing of the back buttons of a dress bodice (owner decision)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
@@ -346,7 +347,7 @@ def neck_lengths(fr, bk):
 
 
 # ================================================================================================ closures
-@component("closure", "back_buttons", ("dress", "blouse"), [Param("buttons", "count", 0, 0, 8, 1)],
+@component("closure", "back_buttons", ("dress", "blouse"), [Param("buttons", "count", 0, 0, 12, 1)],
            interfaces=("cb",), source="golden")
 def configure_back_buttons(ctx, p):
     ctx.g.state["cb"] = dict(mode="buttons", ext=BUTTON_EXT, fac=BUTTON_FACING, buttons=int(p["buttons"]))
@@ -672,8 +673,14 @@ def _bodice(ctx, style, p):
         back.lines.append(("fold", [(-ext, CNb[1]), (-ext, low_yb)]))
         back.lines.append(("place", [(0, CNb[1]), (0, low_yb)]))
         back.labels.append((T("label.cb"), (0.6, low_yb - 2), 0.4))
-        n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
-        span = (bk.pts["CW"][1] - CNb[1] - 1.0) if style == "blouse" else (low_yb - CNb[1] - 2.5)
+        if style == "blouse":
+            n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
+            span = bk.pts["CW"][1] - CNb[1] - 1.0
+        else:
+            # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
+            # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
+            n_btn = cb["buttons"] or max(4, math.ceil((low_yb - CNb[1]) / BUTTON_SPACING) + 1)
+            span = low_yb - CNb[1] - 2.5
         for i in range(n_btn):
             y = CNb[1] + 1.5 + i * span / (n_btn - 1)
             # horizontal buttonhole, 12 mm: from 0.3 cm past the CB line (in the extension) into the body, so the
