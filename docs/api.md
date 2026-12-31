@@ -39,7 +39,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `ease[]` | `garment`, `location`, `measure`, `body_cm`, `ease_cm`, `finished_cm`, and `ratio` for gathers and sleeve caps. |
 | `fabric[]` | Per fabric: `width_cm`, `width_source` (user or guess), `shrinkage_pct`, `length_cm`, `buy_m`, `contingency` (0.10), `gap_cm` (1), `frame_cm` (5, round embroidered pieces), and `pieces[]` (piece, layer, copies). |
 | `checks[]`, `warnings[]`, `flags[]` | Fit and safety checks (`ok`, `text`); measurement warnings; flags with `severity` (warning or info): seam lengths, small allowances, guessed fabric widths, estimated measurements. |
-| `seam_checks[]` | Seam checks of plan 8.2 (`garment`, `ok`, `text`): sleeve cap, collar, skirt waist, opening over the head, waist over the shoulders, tie ends. |
+| `seam_checks[]` | Seam checks of plan 8.2 (`garment`, `ok`, `text`): sleeve cap, collar, skirt waist against the bodice or the waistband, opening over the head, waist over the shoulders, tie ends. |
 | `tolerances[]` | Tolerance stack-up per girth and opening: `measure`, `basis` (rss or worst), `nominal_cm`, `required_cm`, `margin_cm`, `worst_cm`, `rss_cm`, `ok`, `terms[]` (step, count, each_cm), and `text`. |
 | `flat` | Front flat for the app: `bounds`, `shapes[]` (`garment`, `part`, `kind`, `pts`, `closed`), and `fabrics` (garment or component code to fabric). |
 | `spec` | The spec that was drafted. |
