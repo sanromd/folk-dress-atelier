@@ -4157,19 +4157,6 @@
 "grain_angle": 90.0,
 "lines": [
 {
-"style": "place",
-"pts": [
-[
-0.9,
-10.05
-],
-[
-0.9,
-29.6
-]
-]
-},
-{
 "style": "adjust",
 "pts": [
 [
@@ -4622,14 +4609,6 @@
 }
 ],
 "labels": [
-{
-"text": "trim line (sawtooth ribbon)",
-"pos": [
-2.2,
-13.05
-],
-"size": 0.3
-},
 {
 "text": "lengthen or shorten here",
 "pos": [

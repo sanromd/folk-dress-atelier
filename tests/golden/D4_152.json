@@ -4706,11 +4706,11 @@
 "pts": [
 [
 0.9,
-10.9167
+9.8506
 ],
 [
 0.9,
-38.6
+40.6373
 ]
 ]
 },
@@ -4743,20 +4743,20 @@
 ],
 "labels": [
 {
-"text": "trim line (sawtooth ribbon)",
-"pos": [
-2.2,
-13.9167
-],
-"size": 0.3
-},
-{
 "text": "lengthen or shorten here",
 "pos": [
 4.399,
 29.55
 ],
 "size": 0.28
+},
+{
+"text": "trim line (sawtooth ribbon)",
+"pos": [
+2.2,
+13.9167
+],
+"size": 0.3
 }
 ],
 "marks": [
@@ -4806,28 +4806,28 @@
 "kind": "button",
 "pos": [
 2.7,
-19.4674
+19.3704
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-26.2116
+26.0175
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-32.9558
+32.6647
 ]
 },
 {
 "kind": "button",
 "pos": [
 2.7,
-39.7
+39.3119
 ]
 }
 ]
