@@ -30,13 +30,17 @@ from . import sewing as SW
 from .blocks import skirt_length
 from .geom import polylen, sa_summary
 from .placement import placements
-from .seamstress import GARMENT_STEPS, SEAM_FINISH, SEWING
+from . import flat as FL
+from . import spec as SP
+from . import steps as ST
+from . import tolerance as TL
+from .seamstress import SEAM_FINISH
 from .sizes import CHART_ROWS, MEASUREMENTS, RANGES, SIZES, Size, chart_size, check, custom_size
 from .strings import T, i18next, to_json, table
 from .web import MOTIFS     # motifs with a 1:1 transfer for any size (web.transfer)
 
 API_VERSION = 1
-ENGINE_VERSION = "0.2.0"
+ENGINE_VERSION = "0.3.0"
 OPTIONAL = ("neck", "upper_arm", "wrist", "head", "skirt_length")
 REQUIRED = [k for k, _, req, _ in MEASUREMENTS if req]
 
@@ -112,10 +116,20 @@ def piece_json(p, groups, types):
 
 
 def draft(req: dict) -> dict:
-    """Draft one design for a size or for own measurements. Returns a JSON-ready dict."""
+    """Draft an example design (`design`) or a spec (`spec`) for a size or for own measurements. Returns a
+    JSON-ready dict."""
+    spec_in = req.get("spec")
     did = req.get("design")
-    if did not in DZ.DESIGNS:
-        return _error("flag.design_unknown", design=str(did))
+    if spec_in is None:
+        if did not in DZ.DESIGNS:
+            return _error("flag.design_unknown", design=str(did))
+        sp = SP.load(did)
+    else:
+        sp = spec_in
+        errs = SP.validate(sp)
+        if errs:
+            return {"api": API_VERSION, "error": to_json(errs[0]), "errors": to_json(errs)}
+        did = sp["id"]
     try:
         sz, src = _size(req)
     except KeyError:
@@ -124,12 +138,14 @@ def draft(req: dict) -> dict:
         return _error("flag.missing_measurement", key=str(e))
     eq = dict(SW.DEFAULT_EQUIPMENT)
     eq.update({k: bool(v) for k, v in (req.get("equipment") or {}).items()})
-    D = DZ.DESIGNS[did]
-    ps = DZ.pieces(did, sz)
-    pls = placements(did, sz.code, ps, sz)
-    seams, groups, seam_flags = SW.seams_and_notches(ps)
+    D = DZ.DESIGNS.get(did) if spec_in is None else None
+    ctx = SP.draft(sp, sz)
+    ps = ctx.pieces
+    pls = placements(sp["placements"], sz.code, ps, sz) if sp.get("placements") else []
+    seams, groups, seam_flags = SW.seams_and_notches(ps, ctx.joins)
     types = {(p.code, e.name): SW.seam_type(p, e, eq) for p in ps for e in p.edges}
-    lay = LY.yardage(ps, {pl.piece for pl in pls}, D["fabrics"], fabrics=req.get("fabrics"),
+    design_fabrics = D["fabrics"] if D else [tuple(f) for f in sp.get("fabrics", [])]
+    lay = LY.yardage(ps, {pl.piece for pl in pls}, design_fabrics, fabrics=req.get("fabrics"),
                      default_width=req.get("default_fabric_width_cm"))
     flags = list(seam_flags) + SW.seam_check_flags(ps, types)
     for f, v in lay.items():
@@ -143,23 +159,31 @@ def draft(req: dict) -> dict:
     for p in ps:
         counts.setdefault(p.fabric, []).append(dict(piece=p.code, layer="self", copies=p.cut_rec.n))
         if p.cut_rec.lining:
-            counts.setdefault(LY.lining_fabric(D["fabrics"], p.fabric), []).append(
+            counts.setdefault(LY.lining_fabric(design_fabrics, p.fabric), []).append(
                 dict(piece=p.code, layer="lining", copies=p.cut_rec.lining))
         if p.cut_rec.interfacing:
             inter = next((q.fabric for q in ps if q.fabric_role == "interfacing"), None)
             if inter:
                 counts.setdefault(inter, []).append(dict(piece=p.code, layer="interfacing", copies=p.cut_rec.interfacing))
+    seam_checks = CK.seam_checks(ctx)
+    steps = ST.assembly(ctx, types, groups)
+    output = req.get("output") if req.get("output") in ("print", "projector") else "print"
+    meta_d = dict(id=did, title=sp.get("title", did), slug=(D or {}).get("slug", ""), countries=(D or {}).get("countries", []))
     out = dict(
         api=API_VERSION, engine=ENGINE_VERSION,
-        design=dict(id=did, title=D["title"], slug=D["slug"], countries=D["countries"]),
+        design=meta_d,
+        spec=sp,
         size=sz.code, equipment=eq,
         measurements=measurement_report(sz, src),
         warnings=check(sz) if sz.code not in SIZES else [],
-        checks=[dict(ok=bool(ok), text=t) for ok, t in CK.run(did, sz, ps)],
+        checks=[dict(ok=bool(ok), text=t) for ok, t in CK.run(ctx)],
+        seam_checks=seam_checks,
         flags=flags,
         pieces=[piece_json(p, groups, types) for p in ps],
         seams=[dict(s, length_a=_r(s["length_a"]), length_b=_r(s["length_b"]), diff=_r(s["diff"])) for s in seams],
-        ease=[{k: (_r(v, 3) if isinstance(v, float) else v) for k, v in r.items()} for r in SW.ease_table(ps, sz)],
+        ease=[{k: (_r(v, 3) if isinstance(v, float) else v) for k, v in r.items()} for r in SW.ease_rows(ctx)],
+        tolerances=[{k: (_r(v, 3) if isinstance(v, float) else v) for k, v in r.items()}
+                    for r in TL.stack(ctx, output)],
         fabric=[dict(fabric=f, width_cm=v["width_cm"], width_source=v["width_source"], shrinkage_pct=v["shrinkage_pct"],
                      length_cm=v["length_cm"], buy_m=v["buy_m"], contingency=LY.CONTINGENCY, gap_cm=LY.GAP,
                      frame_cm=LY.FRAME, pieces=counts.get(f, [])) for f, v in lay.items()],
@@ -167,11 +191,22 @@ def draft(req: dict) -> dict:
                          mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None,
                          transfer=pl.key in MOTIFS)
                     for pl in pls],
-        assembly=[dict(group=g, title=T(f"sew.{g}.title"), steps=[T(f"sew.{g}.{i}") for i in range(1, len(SEWING[g]) + 1)])
-                  for g in GARMENT_STEPS.get(did, [])],
-        notions=D.get("notions", []),
+        assembly=steps,
+        assembly_checks=ST.checks(ctx, types, steps),
+        flat=FL.flat(ctx),
+        notions=(D or {}).get("notions", sp.get("notions", [])),
     )
     return to_json(out)
+
+
+def components() -> dict:
+    """The component catalogue (garment kinds, slots, components with parameters and ranges)."""
+    return to_json(SP.catalogue())
+
+
+def example_spec(design_id: str) -> dict:
+    """The spec of an example design (D1 to D4), to start a new design from."""
+    return SP.load(design_id)
 
 
 def meta() -> dict:
@@ -223,6 +258,8 @@ def main(argv=None):
         out = meta()
     elif "--strings" in argv:
         out = strings_en()
+    elif "--components" in argv:
+        out = components()
     else:
         out = draft(json.load(sys.stdin))
     json.dump(out, sys.stdout, ensure_ascii=False)

@@ -1,0 +1,124 @@
+{
+ "spec": 1,
+ "id": "D4",
+ "title": "Tres Patrias · Trzy Ojczyzny",
+ "length": "midi",
+ "placements": "D4",
+ "before": [
+  "prep",
+  "embroidery_transfer"
+ ],
+ "after": [
+  "wianek"
+ ],
+ "notes": [
+  {
+   "garment": "A",
+   "group": "d4_collar",
+   "phase": 37.5
+  },
+  {
+   "garment": "G",
+   "group": "d4_gorset",
+   "phase": 3
+  },
+  {
+   "garment": "G",
+   "group": "d4_gorset_trim",
+   "phase": 97
+  },
+  {
+   "garment": "B",
+   "group": "applique",
+   "phase": 71
+  }
+ ],
+ "garments": [
+  {
+   "code": "A",
+   "kind": "blouse",
+   "fabric": "cotton batiste, ivory",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "blouse"
+    },
+    {
+     "slot": "neckline",
+     "type": "round"
+    },
+    {
+     "slot": "sleeve",
+     "type": "puff_short"
+    },
+    {
+     "slot": "collar",
+     "type": "flat"
+    },
+    {
+     "slot": "closure",
+     "type": "back_buttons"
+    }
+   ]
+  },
+  {
+   "code": "G",
+   "kind": "vest",
+   "fabric": "cotton velvet, cobalt",
+   "components": [
+    {
+     "slot": "bodice",
+     "type": "princess_vest"
+    },
+    {
+     "slot": "peplum",
+     "type": "tabs"
+    }
+   ]
+  },
+  {
+   "code": "B",
+   "kind": "skirt",
+   "fabric": "linen, saffron",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "circle",
+     "params": {
+      "hem": 1.0
+     }
+    },
+    {
+     "slot": "waist",
+     "type": "waistband",
+     "params": {
+      "code": "C",
+      "fabric": "linen, saffron"
+     }
+    },
+    {
+     "slot": "closure",
+     "type": "placket",
+     "params": {
+      "code": "K",
+      "fabric": "linen, saffron"
+     }
+    }
+   ]
+  },
+  {
+   "code": "P",
+   "kind": "petticoat",
+   "fabric": "cotton voile (white)",
+   "components": [
+    {
+     "slot": "skirt",
+     "type": "petticoat",
+     "params": {
+      "show": 2.0
+     }
+    }
+   ]
+  }
+ ]
+}

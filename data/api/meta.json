@@ -1,6 +1,6 @@
 {
  "api": 1,
- "engine": "0.2.0",
+ "engine": "0.3.0",
  "designs": [
   {
    "id": "D1",
@@ -550,6 +550,20 @@
    }
   },
   {
+   "key": "flat_felled",
+   "needs": [
+    "machine"
+   ],
+   "min_sa_cm": 1.5,
+   "fallbacks": [
+    "french"
+   ],
+   "name": {
+    "code": "seam.flat_felled.name",
+    "values": {}
+   }
+  },
+  {
    "key": "plain_overlocked",
    "needs": [
     "overlocker"
@@ -956,7 +970,16 @@
   "checks.py",
   "seamstress.py",
   "sewing.py",
+  "components.py",
+  "spec.py",
+  "steps.py",
+  "tolerance.py",
+  "flat.py",
   "api.py",
-  "web.py"
+  "web.py",
+  "specs/D1.json",
+  "specs/D2.json",
+  "specs/D3.json",
+  "specs/D4.json"
  ]
 }

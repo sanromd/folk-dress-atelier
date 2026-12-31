@@ -80,6 +80,7 @@ class Edge:
     sa: float = 1.0
     fold: bool = False          # cut on fold along this edge
     notches: List[float] = field(default_factory=list)   # arc-length positions from edge start
+    seam: Optional[str] = None  # preferred seam type set by a component (sewing.SEAM_TYPES); None = by garment rule
 
 
 @dataclass

@@ -224,6 +224,29 @@ def thread_table(did, size="110"):
 
 
 # --------------------------------------------------------------------------- build
+def construction(did, size="110"):
+    """[(title, [step text])]: the assembly steps of the design's spec (dressgen/steps.py), grouped by garment, with
+    the design's own steps before cutting and after the garments."""
+    from .designs import draft
+    from .sizes import SIZES
+    from .steps import assembly
+    from .strings import T
+    from . import sewing as SW
+    ctx = draft(did, SIZES[size])
+    types = {(p.code, e.name): SW.seam_type(p, e, SW.DEFAULT_EQUIPMENT) for p in ctx.pieces for e in p.edges}
+    out = []
+    for r in assembly(ctx, types):
+        if r["garment"] is None:
+            title = SM.STEP_TITLES.get(r["group"], r["group"])
+        else:
+            g = ctx.garments[r["garment"]]
+            title = str(T("step.group.garment", garment=T(f"kind.{g.kind}"), piece=g.prefix))
+        if not out or out[-1][0] != title:
+            out.append((title, []))
+        out[-1][1].append(str(r["text"]))
+    return out
+
+
 def build(did):
     from .flats import CALLOUTS
     D = DESIGNS[did]
@@ -448,9 +471,9 @@ def build(did):
     S += [Section("8  Construction"), P("8  Construction", H1),
           P("Steps in Simplified Technical English: one action per step. Order of work: prepare and embroider, then sew the garments "
             "in the order below.", SMALL)]
-    for k in SM.GARMENT_STEPS[did]:
-        block = [P(SM.STEP_TITLES[k], H2)]
-        for i, s in enumerate(SM.SEWING[k], 1):
+    for title, steps in construction(did):
+        block = [P(title, H2)]
+        for i, s in enumerate(steps, 1):
             block.append(P(f"{i}.&nbsp;&nbsp;{s}", STEP))
         S.append(KeepTogether(block[:4]))
         S += block[4:]

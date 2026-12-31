@@ -95,7 +95,7 @@ def _texts(obj, path=""):
     """Yield (path, value) for every plain string in the answer outside the design data."""
     plain = {"design", "notions", "fabric", "garment", "fabric_role", "code", "name_key", "kind", "style", "source",
              "seam", "id", "mate", "group", "key", "piece", "edge", "location", "measure", "layer", "width_source",
-             "severity", "grain", "nap", "size", "engine", "mirror"}
+             "severity", "grain", "nap", "size", "engine", "mirror", "basis", "step", "view", "part", "over", "pieces", "fabrics"}
     if isinstance(obj, dict):
         if "code" in obj and "values" in obj:
             return
@@ -112,7 +112,7 @@ def _texts(obj, path=""):
 
 def test_answer_has_codes_not_prose(drafts):
     for key, d in drafts.items():
-        bad = [p for p, v in _texts({k: v for k, v in d.items() if k not in ("design", "notions")})]
+        bad = [p for p, v in _texts({k: v for k, v in d.items() if k not in ("design", "notions", "spec")})]
         assert not bad, (key, bad[:5])
 
 

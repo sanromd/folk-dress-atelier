@@ -8,7 +8,6 @@ from __future__ import annotations
 from . import garments as g
 from . import compositions as K
 from . import charts as C
-from .blocks import skirt_length
 from .sizes import Size
 from .strings import T
 
@@ -36,10 +35,6 @@ D2_STRIPES = [("emerald", 14), ("black", 2), ("grass", 8), ("celeste", 5), ("ivo
               ("grass", 8), ("black", 2), ("marigold", 4), ("teal", 6), ("marigold", 2), ("black", 2), ("emerald", 2)]
 
 
-def _L(sz):
-    return skirt_length(sz, "midi")
-
-
 DESIGNS = {
     "D1": dict(
         id="D1", slug="d1-dos-chinas", title="Dos Chinas", countries=["Argentina", "Mexico"],
@@ -56,7 +51,7 @@ DESIGNS = {
             ("Blouse", "Ivory cotton lawn, short puff sleeves, round neck, back buttons. Poblana bead band (counted cross stitch, 2.5 cm high) straight across the front yoke 2 cm below the neck, and on the 3.2 cm sleeve bands. Narrow cotton or randa lace under the sleeve bands."),
             ("Circle skirt", "Full circle in mid-weight cotton-linen: upper 55 % cochineal red, lower 45 % emerald. The join is covered by a curved 5 cm ivory linen band (four quarters cut on the curve) embroidered with ceibo, dahlia and cempasúchil."),
             ("Petticoat", "White cotton voile, two tiers, 3 cm cotton lace showing 2 cm below the skirt."),
-            ("Rebozo sash", "Celeste-and-ivory striped cotton, 25 x 160 cm (110), knotted fringe (rapacejo) 6 cm, tied at the back."),
+            ("Rebozo sash", "Celeste-and-ivory striped cotton, 25 x 128 cm (110), knotted fringe (rapacejo) 6 cm, tied at the back; each free end 35 cm or shorter, untied."),
             ("Hair", "Ivory ribbon bow with one fabric ceibo flower and one dahlia on a clip."),
         ],
         fabrics=[("Cotton lawn, ivory", "blouse"), ("Cotton-linen 55/45 or linen, cochineal red, 180-220 g/m²", "skirt top band"),
@@ -163,45 +158,14 @@ for _k, _u in _INTERFACING_USE.items():
 
 
 def pieces(design_id: str, sz: Size):
-    L = _L(sz)
-    d = design_id
-    out = []
-    if d == "D1":
-        # sleeve band 3.2 cm finished: the counted bead band is 2.5 cm high
-        out += g.blouse(sz, "D1-A", sleeve_style="puff_short", fabric="cotton lawn, ivory", band_w=3.2)
-        out += g.circle_skirt_quarters(sz, "D1-B", L, "cotton-linen", bands=[(round(L * 0.55, 1), "cotton-linen, cochineal"), (round(L * 0.45, 1), "cotton-linen, emerald")], hem=1.0)
-        out.append(g.waistband(sz, "D1-C", "cotton-linen, cochineal"))
-        out += [g.waistband_interfacing(sz, "D1-C-i"), g.placket("D1-K", "cotton-linen, cochineal")]
-        out += g.petticoat(sz, "D1-P", L + 2.0)   # lace shows 2 cm below the skirt
-        out.append(g.sash("D1-S", T("piece.rebozo_sash"), round(sz.waist * 2.9, 0), 25.0 + (sz.height - 110) * 0.15, "cotton stripe celeste/ivory", note=T("note.rebozo_fringe")))
-        import math as _m
-        r_join = (sz.waist + 0.5) / (2 * _m.pi) + round(L * 0.55, 1)
-        out.append(g.ring_band(sz, "D1-E", r_join, 5.0, "linen, ivory", name=T("piece.curved_band")))
-    elif d == "D2":
-        out += g.blouse(sz, "D2-A", sleeve_style="puff_34", fabric="linen, ivory")
-        out += g.gorset(sz, "D2-G", fabric="cotton velvet, black", tabs=False)
-        out += g.gathered_skirt(sz, "D2-B", L, 2.2, "wool, striped (pasiak)", hem=4.0, panels=2, name=T("piece.welniak_skirt"))
-        out.append(g.waistband(sz, "D2-C", "cotton velvet, black"))
-        out += [g.waistband_interfacing(sz, "D2-C-i"), g.placket("D2-K", "wool, striped (pasiak)")]
-        out += g.petticoat(sz, "D2-P", L + 2.0)
-    elif d == "D3":
-        out += g.huipil(sz, "D3-H", fabric="cotton velvet, garnet")
-        hol = round(L * 0.30, 1)
-        out += g.gored_skirt(sz, "D3-B", L - hol + 1.0, 6, 2.4, "cotton velvet, garnet")
-        hem_circ = (sz.waist + 2.0) * 2.4
-        out.append(g.ruffle("D3-R", T("piece.holan"), hem_circ * 2.5, hol, "cotton batiste, white", hem=0.0, panels=3 if hem_circ * 2.5 > 280 else 2))
-        out.append(g.waistband(sz, "D3-C", "cotton velvet, garnet"))
-        out += [g.waistband_interfacing(sz, "D3-C-i"), g.placket("D3-K", "cotton lawn, garnet (velvet is too thick for a placket)")]
-        out += g.petticoat(sz, "D3-P", L - 3.0)   # hidden under the holán
-    elif d == "D4":
-        out += g.blouse(sz, "D4-A", sleeve_style="puff_short", collar=True, fabric="cotton batiste, ivory")
-        out += g.gorset(sz, "D4-G", fabric="cotton velvet, cobalt", tabs=True)
-        out += g.circle_skirt_quarters(sz, "D4-B", L, "linen, saffron")
-        out.append(g.waistband(sz, "D4-C", "linen, saffron"))
-        out += [g.waistband_interfacing(sz, "D4-C-i"), g.placket("D4-K", "linen, saffron")]
-        out += g.petticoat(sz, "D4-P", L + 2.0)
-    _mark_placements(design_id, sz, out)
-    return out
+    """The pieces of an example design for one size, drafted from its spec (dressgen/specs/<id>.json)."""
+    return draft(design_id, sz).pieces
+
+
+def draft(design_id: str, sz: Size):
+    """The drafted outfit (components.Ctx) of an example design."""
+    from . import spec as SP
+    return SP.draft(SP.load(design_id), sz)
 
 
 def _mark_placements(design_id, sz, out):
