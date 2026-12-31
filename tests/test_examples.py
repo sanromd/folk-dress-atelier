@@ -253,3 +253,18 @@ def test_d4_trim_has_no_small_hard_parts_below_122(size, height, kind):
     assert [s["id"] for s in steps] == ["d4_gorset_trim_dots.1" if kind == "dot" else "d4_gorset_trim.1"]
     text = api.render(steps[0]["text"])
     assert ("dot" in text) == (kind == "dot") and ("button" in text) == (kind == "button")
+
+
+@pytest.mark.parametrize("s", SIZES)
+def test_d4_peplum_tabs_are_cotton_sateen(drafts, s):
+    """D4 peplum tabs: cobalt cotton sateen (velvet does not hold the two folds), bound in contrast (rosa) bias."""
+    d = drafts[("D4", s)]
+    tab = next(p for p in d["pieces"] if p["code"] == "D4-G-5")
+    assert tab["fabric"].startswith("cotton sateen, cobalt") and "velvet" not in tab["fabric"]
+    assert tab["cut"]["nap"] == "none"
+    rows = [f for f in d["fabric"] if any(p["piece"] == "D4-G-5" for p in f["pieces"])]
+    assert [f["fabric"] for f in rows] == [tab["fabric"]] and rows[0]["buy_m"] > 0
+    velvet = next(f for f in d["fabric"] if f["fabric"] == "cotton velvet, cobalt")
+    assert "D4-G-5" not in [p["piece"] for p in velvet["pieces"]]
+    step = next(x for x in d["assembly"] if x["id"].endswith("vest_tabs"))
+    assert "velvet" not in api.render(step["text"])

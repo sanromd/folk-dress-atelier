@@ -1629,7 +1629,8 @@ def draft_peplum_none(ctx, p):
 
 @component("peplum", "tabs", ("vest",), [], interfaces=("waist",), source="golden")
 def draft_peplum_tabs(ctx, p):
-    tab = G.peplum_tabs(ctx.sz, ctx.g.prefix, ctx.g.fabric)
+    """Folded tabs at the waist, cut from the vest fabric or from `fabric` (a pile fabric does not hold the folds)."""
+    tab = G.peplum_tabs(ctx.sz, ctx.g.prefix, p.get("fabric") or ctx.g.fabric)
     ctx.add(tab)
     ctx.step("vest_tabs", 89, pieces=[tab.code], figure=False)
 

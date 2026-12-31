@@ -72,7 +72,10 @@
     },
     {
      "slot": "peplum",
-     "type": "tabs"
+     "type": "tabs",
+     "params": {
+      "fabric": "cotton sateen, cobalt"
+     }
     }
    ]
   },

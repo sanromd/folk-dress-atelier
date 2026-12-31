@@ -33,6 +33,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 ## D4
 
 - The gorset follows the Przewóz bodice (Kraków, 1933): sawtooth ribbons, covered buttons, folded tabs. Real Kraków gorsets are often beaded and sequined; here embroidery replaces beads for safety. From 122 cm the trim has 10 decorative covered buttons 11 mm, sewn flat, 2.7 cm from each centre-front edge; below 122 cm (chart sizes and custom heights alike; `sizes.HARD_PARTS_MIN_HEIGHT`) padded satin-stitch dots of the same size replace them, because the rule allows no small hard parts at size 110 (owner decision). The gorset front piece marks each button or dot.
+- The peplum tabs are cut from cobalt cotton sateen (the same cobalt as the gorset), bound in rosa mexicano: each tab is a square folded twice, and the tabs overlap by half, so velvet would stack up to 8 pile layers at the waist and would not hold the folds (owner decision).
 - The cut-work flags are an original design. Papel picado is Mexican tissue-paper cutting; wycinanki is Polish paper cutting. The joint motif is a new idea, not a historical tradition.
 - The three-nation spray sits on the side-front panels; the centre-front panel has no room for it beside the Kraków trim.
 - Decorative lacing is stitched down; the real closure is hooks and eyes (EN 14682).

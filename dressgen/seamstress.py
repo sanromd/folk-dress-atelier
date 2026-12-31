@@ -108,6 +108,7 @@ FABRIC_SPECS = [
     ("linen (blouse)", "140-160", "140-150", "80/12 universal", "2.5", "linen setting, steam, damp cloth", "recalled"),
     ("linen / cotton-linen (skirt)", "180-220", "140-150", "80/12 universal", "2.5", "linen setting, steam", "recalled"),
     ("cotton velvet / velveteen", "250-320", "140", "80/12 or 90/14 universal, walking foot", "3.0", "from the wrong side on a needle board or towel; never on the pile", "recalled"),
+    ("cotton sateen (D4 peplum tabs)", "120-160", "140-150", "80/12 microtex", "2.5", "cotton setting, from the wrong side (the face shines)", "recalled"),
     ("wool challis", "140-170", "140-150", "80/12 universal", "2.5", "wool setting, press cloth, steam", "recalled"),
     ("cotton poplin (flags)", "110-130", "110-150", "80/12 universal", "satin 1.5 mm wide", "cotton setting", "recalled"),
 ]
