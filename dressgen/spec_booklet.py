@@ -45,7 +45,7 @@ FITTING = [   # (check, pass when, garment kinds or component types it applies t
     ("Waistline", "At the natural waist; a tucked blouse stays in when the wearer raises the arms.", ("skirt", "petticoat")),
     ("Skirt length", "Measure with the wearer's shoes on: at least 15 cm from the hem to the floor.", ("skirt", "dress")),
     ("Petticoat", "The lace shows as much as the spec says, or stays hidden.", ("petticoat",)),
-    ("Sash", "Each free end is 35 cm or shorter from the knot; the knot does not press on the spine.", ("sash",)),
+    ("Sash", "Each free end, untied, is 35 cm or shorter from the tie point; the knot sits flat over the waistband with no button under it.", ("sash",)),
     ("Growth", "Note where a seam allowance or hem can be let out later.", ()),
 ]
 

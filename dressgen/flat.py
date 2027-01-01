@@ -478,8 +478,8 @@ def _sash_knot(F, ctx, g, waist_y):
     """A sash tied at the centre back: the knot and two free ends of the drafted free length."""
     free = max((t["free"] for t in ctx.ties if t["piece"].startswith(g.prefix)), default=20.0)
     F.add(g.code, "knot", "body", [(-2.5, waist_y - 2.5), (2.5, waist_y - 2.5), (2.5, waist_y + 3.0), (-2.5, waist_y + 3.0)], True)
-    from .components import _skirt_waistband
-    end = waist_y - (_skirt_waistband(ctx) or 0.0) / 2 + free      # the free end hangs from the tie point
+    from .components import KNOT_TAKE, _skirt_waistband
+    end = waist_y - (_skirt_waistband(ctx) or 0.0) / 2 + max(free - KNOT_TAKE, 3.0)   # tied: the knot takes its share
     for sgn in (-1.0, 1.0):
         top = waist_y + 2.5
         F.add(g.code, "tail", "body", [(sgn * 1.0, top), (sgn * 4.0, top), (sgn * 5.5, end), (sgn * 2.0, end)], True)

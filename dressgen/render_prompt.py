@@ -192,8 +192,10 @@ def _details(g, ctx) -> list:
     if g.kind == "sash":
         free = max((t["free"] for t in ctx.ties if t["piece"].startswith(g.prefix)), default=None)
         if free:
-            out.append(f"tied at the centre back, its two ends hanging about {free:.0f} cm from the knot"
-                       + (", fringed" if g.comps["sash"][0].type == "rebozo" else ""))
+            from .components import KNOT_TAKE, _band_hang
+            ends = ("hanging down the back and stopping just above the skirt band" if _band_hang(ctx)
+                    else f"hanging about {max(free - KNOT_TAKE, 0):.0f} cm below the knot")
+            out.append(f"tied at the centre back, its two {'fringed ' if g.comps['sash'][0].type == 'rebozo' else ''}ends {ends}")
     return out
 
 

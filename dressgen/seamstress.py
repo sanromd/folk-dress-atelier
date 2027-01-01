@@ -100,7 +100,7 @@ SEWING = {
         "Work the trim on each centre-front piece before you sew the princess seams.",
         "Put the inner points of the 12 mm teal sawtooth ribbon on the trim line, 0.9 cm from the centre-front seam line. Run the ribbon from the neck cut edge to the waist cut edge, so the seams catch its ends. Stitch it down its centre.",
         "Couch the rosa cord on each front separately. Row 1 is at the neck. On the front that is on your left in the front view (the wearer's right front), the cord touches the button marks of rows 1, 3 and 5. On the other front, it touches the button marks of rows 2 and 4. Between two rows, the cord meets the centre-front seam line halfway between them, as the front view shows. Start the cord under the row-1 mark and stop it under the row-5 mark. Take each cord end at the seam line 0.5 cm into the seam allowance, so the edge seam catches it. The cord never crosses the opening. Stitch the cord down along its full length.",
-        "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord corners and ends.",
+        "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord corners and ends. Sew each through its shank with 6 to 8 passes of doubled thread and fasten off on the wrong side.",
     ],
     "d4_gorset_trim_dots": [
         "Work the trim on each centre-front piece before you sew the princess seams.",

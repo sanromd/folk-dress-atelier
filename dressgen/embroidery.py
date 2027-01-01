@@ -184,9 +184,9 @@ def stem(p0, p1, p2, p3, thread="green", width=0.9):
 
 # --------------------------------------------------------------------------- flowers
 def lowicz_rose(c=(0, 0), r=14.0, shades=("garnet", "red_dk", "red", "red_br", "pink")) -> Motif:
-    """Łowicz-style rose in flat shaded embroidery: scalloped outer petals, concentric
-    tonal bands dark (centre) to light (edge), long-and-short stitches pointing to the centre (each band is
-    wider than one 8 mm satin stitch can cover without snagging).
+    """Łowicz-style rose in flat shaded satin: scalloped outer petals, concentric
+    tonal bands dark (centre) to light (edge), satin stitches pointing to the centre (each visible band is narrower
+    than one 8 mm stitch).
     Reference: shaded flat-stitch large floral motifs of the late Łowicz period
     (State Ethnographic Museum in Warsaw, Łowicz costume 1940/1950, Google Arts & Culture)."""
     m = Motif("Łowicz rose", source="Łowicz flat shaded embroidery (PME Warsaw, 1940/50 costume)")
@@ -201,7 +201,7 @@ def lowicz_rose(c=(0, 0), r=14.0, shades=("garnet", "red_dk", "red", "red_br", "
             pts = scallop_circle(c, rr, 5 + i, 0.16)
         else:
             pts = circle(c, rr * 0.95)
-        m.add(El("fill", pts, sh, "longshort", angle=None, region=i + 1))
+        m.add(El("fill", pts, sh, "satin", angle=None, region=i + 1))
     # centre cup line (stem stitch) to read as the rose heart
     cres = (bez((c[0] - r * 0.3, c[1] + r * 0.02), (c[0] - r * 0.15, c[1] - r * 0.3), (c[0] + r * 0.15, c[1] - r * 0.3), (c[0] + r * 0.3, c[1] + r * 0.02), 14)
             + bez((c[0] + r * 0.3, c[1] + r * 0.02), (c[0] + r * 0.12, c[1] - r * 0.14), (c[0] - r * 0.12, c[1] - r * 0.14), (c[0] - r * 0.3, c[1] + r * 0.02), 14)[1:])

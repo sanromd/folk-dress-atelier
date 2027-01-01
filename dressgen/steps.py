@@ -51,7 +51,7 @@ STEPS = {
     "flutter_baste": "Baste each flutter to the armhole between the front notch and the back notches, right side up. Match the centre notch to the shoulder seam.",
     "bind_armholes": "Bind each armhole with a bias strip, finished 0.8 cm, over the flutter edge if there is one. Start at the underarm: turn in 1 cm at the start of the strip and overlap the end over it.",
     "hem_blouse": "Hem the blouse: turn 1 cm, then 1 cm. Stitch at 2 mm from the fold.",
-    "buttons_back": "Make {{n}} horizontal buttonholes 12 mm on the right back. Sew flat 10 mm buttons on the left back. Sew each button on with 6 to 8 passes through each pair of holes over a pin, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side.",
+    "buttons_back": "Make {{n}} horizontal buttonholes 12 mm on the right back. Sew flat 10 mm buttons on the left back. Sew each button on with doubled thread: make 6 to 8 passes through each pair of holes over a toothpick laid across the button. Remove the toothpick. Pull the button up to the top of the stitches, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side.",
     # ---- collars
     "collar_make": "Put each upper collar on its under collar, right sides together. Sew the outer edge and the CB end. Trim to 0.3 cm, clip the curve, turn, and press.",
     "collar_place_open": "Put the two collars on the neckline, under collar on the right side of the dress. Match CF. Put the end of each collar on the edge of the opening, so the two ends meet when the opening is closed.",
@@ -132,7 +132,7 @@ STEPS = {
     "casing_open": "Sew the casing strip over the waist seam on the inside, from one edge of the opening to the other. Turn in its ends 1 cm. Insert {{e, f0}} mm elastic, {{l, f0}} cm long. Stitch each end of the elastic across the casing end. Close the casing.",
     # ---- closures
     "side_opening": "Leave the left side seam open from the notch ({{above, f1}} cm above the waist seam) to the waist seam. The skirt stays open {{below, f0}} cm below the waist seam at the left side.",
-    "side_placket_close": "Sew {{n}} flat 10 mm buttons on the underlap of the side placket: one at the waist seam, the others evenly spaced. Make a thread loop for each on the edge of the overlap (the front). Sew each button on with 6 to 8 passes through each pair of holes over a pin, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side. Do not use ties.",
+    "side_placket_close": "Sew {{n}} flat 10 mm buttons on the underlap of the side placket: one at the waist seam, the others evenly spaced. Make a thread loop for each on the edge of the overlap (the front). Sew each button on with doubled thread: make 6 to 8 passes through each pair of holes over a toothpick laid across the button. Remove the toothpick. Pull the button up to the top of the stitches, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side. Do not use ties.",
     "zip_insert": "Insert a {{cm, f0}} cm invisible zip in the centre-back seam, from the neck to {{skirt, f0}} cm below the waist seam. Sew the rest of the seam below it.",
     "placket_cut": "Use the placket strip (piece {{piece}}): 2 x opening + 2 cm long, 4 cm wide. The opening is {{cm, f0}} cm, at the notches.",
     "placket_stay": "Stay-stitch round the opening 0.5 cm from the edges. Clip to the stitch at the bottom of the opening.",
@@ -148,7 +148,7 @@ STEPS = {
     "waistband_sew": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
     "waistband_sew_side": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the back of the left side seam.",
     "waistband_close": "Fold the band on the fold line. Close the ends. Slip-stitch the inside edge on the seam line.",
-    "waistband_button": "Make one buttonhole 17 mm. Sew one flat 15 mm button on the underlap with 6 to 8 passes through each pair of holes over a pin, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side.",
+    "waistband_button": "Make one buttonhole 17 mm. Sew one flat 15 mm button on the underlap with doubled thread: make 6 to 8 passes through each pair of holes over a toothpick laid across the button. Remove the toothpick. Pull the button up to the top of the stitches, so a 2 to 3 mm thread shank forms. Wind the thread round the shank 3 times and fasten off on the wrong side.",
     # ---- petticoat, sash
     "petticoat_rings": "Join the tier-2 pieces into a ring with French seams. Do the same for tier 1.",
     "petticoat_tiers": "Gather tier 2 (2 : 1) and sew it to tier 1. Overlock the seam.",
@@ -157,7 +157,7 @@ STEPS = {
     "petticoat_casing": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
     "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
     "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
-    "rebozo_tie": "Make a 3 cm thread belt loop on the waistband at each side seam. Pass the sash through the loops. Tie it at the centre back in a flat knot. Do not tack the knot: untie it to open the skirt.",
+    "rebozo_tie": "At each side seam, work a thread chain 5 cm long with doubled thread. Anchor its ends at the top and bottom edges of the waistband, 3 cm apart, so it stands away from the band. Fold the sash lengthwise into a soft band about 7 cm wide. Pass it through the loops. Tie it at the centre back in a flat knot. Do not tack the knot: untie it to open the skirt.",
     # ---- design steps that depend on the outfit
     "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
     # ---- groups and checks

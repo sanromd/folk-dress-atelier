@@ -1808,14 +1808,21 @@
 "kind": "buttonhole",
 "pos": [
 0.3,
-11.4333
+9.35
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-19.7667
+15.6
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+0.3,
+21.85
 ]
 },
 {

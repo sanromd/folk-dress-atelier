@@ -1841,21 +1841,28 @@
 "kind": "buttonhole",
 "pos": [
 0.3,
-11.4333
+8.85
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-19.7667
+14.6
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-28.1
+20.35
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+0.3,
+26.1
 ]
 }
 ]
@@ -6342,7 +6349,7 @@
 "name": "Rebozo sash (adapted)",
 "cut": "Cut 1",
 "fabric": "cotton stripe celeste/ivory",
-"note": "6 cm fringe pulled from each end, inside the length; each free end 26.0 cm with the fringe, untied",
+"note": "6 cm fringe pulled from each end, inside the length; each free end 35.0 cm with the fringe, untied",
 "sa_summary": "SA 1 cm; right, left none",
 "edges": [
 {
@@ -6353,24 +6360,24 @@
 0.0
 ],
 [
-113.0,
+131.0,
 0.0
 ]
 ],
 "sa": 1.0,
 "fold": false,
-"length": 113.0,
+"length": 131.0,
 "notches": []
 },
 {
 "name": "right",
 "pts": [
 [
-113.0,
+131.0,
 0.0
 ],
 [
-113.0,
+131.0,
 27.7
 ]
 ],
@@ -6383,7 +6390,7 @@
 "name": "bottom",
 "pts": [
 [
-113.0,
+131.0,
 27.7
 ],
 [
@@ -6393,7 +6400,7 @@
 ],
 "sa": 1.0,
 "fold": false,
-"length": 113.0,
+"length": 131.0,
 "notches": []
 },
 {
@@ -6420,11 +6427,11 @@
 0.0
 ],
 [
-113.0,
+131.0,
 0.0
 ],
 [
-113.0,
+131.0,
 27.7
 ],
 [
@@ -6434,11 +6441,11 @@
 ],
 "cutting": [
 [
-113.0,
+131.0,
 -1.0
 ],
 [
-113.0,
+131.0,
 28.7
 ],
 [
@@ -6452,11 +6459,11 @@
 ],
 "grain": [
 [
-22.6,
+26.2,
 13.85
 ],
 [
-90.4,
+104.8,
 13.85
 ]
 ],
@@ -7955,8 +7962,8 @@
 {
 "fabric": "cotton stripe celeste/ivory",
 "width_cm": 140.0,
-"length_cm": 114.0,
-"buy_m": 1.3
+"length_cm": 132.0,
+"buy_m": 1.5
 },
 {
 "fabric": "linen, ivory",

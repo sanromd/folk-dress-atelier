@@ -641,17 +641,48 @@ def _anchor_edges(pl):
     return [a["edge"] for a in (pl.get("anchor"), pl.get("to")) if isinstance(a, dict) and "edge" in a]
 
 
-def satin_length_mm(e) -> float:
-    """Longest satin stitch of an element: a fill's longest chord along the stitch direction, or a satin line's
-    width (mm)."""
+def _visible(e, others):
+    """The part of a fill that shows, and whether it is a band: its outline minus the fills of higher regions
+    stitched over it. A band is a fill whose centre is covered (the inner bands of a shaded flower are full shapes
+    laid on top of the outer ones); its stitches point to the centre (Łowicz convention, docs/embroidery.md)."""
+    q = Polygon(e.pts).buffer(0)
+    if e.region is None:
+        return q, False
+    over = [Polygon(o.pts).buffer(0) for o in others if o is not e and o.kind == "fill" and o.region is not None
+            and o.region > e.region and len(o.pts) >= 3]
+    over = [o for o in over if o.intersects(q)]
+    if not over:
+        return q, False
+    top = unary_union(over)
+    return q.difference(top), top.contains(q.centroid)
+
+
+def satin_length_mm(e, others=()) -> float:
+    """Longest satin stitch of an element (mm): a satin line's width; for a band of a shaded flower (stitches point to
+    the flower centre) the longest radial run through its visible part; else the longest chord of the visible part
+    along the stitch direction."""
     if e.kind == "line":
         return float(e.width)
+    vis, band = _visible(e, others)
+    if vis.is_empty:
+        return 0.0
+    best = 0.0
+    if band:                                  # a band of a shaded flower: stitches point to the centre
+        c = Polygon(e.pts).buffer(0).centroid
+        x0, y0, x1, y1 = Polygon(e.pts).bounds
+        R = math.hypot(x1 - x0, y1 - y0) + 1.0
+        for k in range(72):
+            a = 2 * math.pi * k / 72
+            hit = vis.intersection(LineString([(c.x, c.y), (c.x + R * math.cos(a), c.y + R * math.sin(a))]))
+            for g in getattr(hit, "geoms", [hit]):
+                if g.geom_type == "LineString":
+                    best = max(best, g.length)
+        return best
     ang = e.angle if e.angle is not None else E._auto_angle(e)
-    q = rotate(Polygon(e.pts).buffer(0), -ang, origin=(0, 0))
+    q = rotate(vis, -ang, origin=(0, 0))
     if q.is_empty:
         return 0.0
     x0, y0, x1, y1 = q.bounds
-    best = 0.0
     for k in range(1, 96):
         y = y0 + (y1 - y0) * k / 96
         hit = q.intersection(LineString([(x0 - 1, y), (x1 + 1, y)]))
@@ -666,9 +697,10 @@ def satin_codes(m: dict, s: float, size: str) -> list:
         return []
     worst = 0.0
     n = 0
-    for e in motif(m).elements:
+    els = motif(m).elements
+    for e in els:
         if e.kind in ("fill", "line") and e.stitch == "satin":
-            L = satin_length_mm(e) * s
+            L = satin_length_mm(e, els) * s
             if L > SATIN_MAX_MM + 1e-6:
                 n += 1
                 worst = max(worst, L)

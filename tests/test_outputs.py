@@ -172,7 +172,7 @@ def test_prompt_and_flat_details(tmp_path):
     bp.write_text(BRIEF, encoding="utf-8")
     files = O.write_all(renamed(), str(tmp_path / "out"), D1_EMB, str(bp), "122")
     pr = open(files["render_prompts"], encoding="utf-8").read()
-    for words in ("four small buttons", "lace edge shows 2 cm", "cm from the knot", "growth tuck", "Mexican pink"):
+    for words in ("five small buttons", "lace edge shows 2 cm", "stopping just above the skirt band", "growth tuck", "Mexican pink"):
         assert words in pr, words
     assert "#2f7a3a" not in pr and "CF fold" not in pr            # colours as words; no seamstress terms
     svg = open(tmp_path / "out" / "flat_front.svg", encoding="utf-8").read()

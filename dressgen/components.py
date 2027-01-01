@@ -36,7 +36,9 @@ STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB li
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
 BUTTON_SPACING = 7.0    # cm, largest spacing of the back buttons of a dress bodice (owner decision)
 BUTTON_CLEAR = 1.5      # cm, lowest blouse button above the top of the skirt waistband (inferred)
-SASH_CLEAR = 2.0        # cm, a sash end stops this far above an embroidered skirt band (inferred)
+SASH_CLEAR = 2.0        # cm, a tied sash end stops this far above an embroidered skirt band (inferred)
+KNOT_TAKE = 12.0        # cm of each sash end used by a flat knot in a sash folded to SASH_BAND (inferred; tie a toile)
+SASH_BAND = 7.0         # cm, worn width of a sash folded lengthwise round the waistband (inferred)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
@@ -713,9 +715,13 @@ def _bodice(ctx, style, p):
         if style == "blouse":
             n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
             # a blouse worn tucked into a skirt with a waistband: the lowest button sits BUTTON_CLEAR above the top
-            # of the waistband, so no button is hidden or pressed under it; else the lowest is 0.5 cm below the waist
+            # of the waistband, or of a sash worn over it (SASH_BAND wide, centred on the waistband), so no button is
+            # hidden or pressed under it; else the lowest is 0.5 cm below the waist. Buttons at most BUTTON_SPACING
+            # apart.
             wbw = _skirt_waistband(ctx)
-            span = bk.pts["CW"][1] - CNb[1] - (1.5 + wbw + BUTTON_CLEAR if wbw else 1.0)
+            over = max(wbw, wbw / 2 + SASH_BAND / 2 if _has_sash(ctx) else 0.0) if wbw else None
+            span = bk.pts["CW"][1] - CNb[1] - (1.5 + over + BUTTON_CLEAR if over else 1.0)
+            n_btn = cb["buttons"] or max(n_btn, math.ceil(span / BUTTON_SPACING - 1e-9) + 1)
         else:
             # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
             # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
@@ -1736,6 +1742,10 @@ def _skirt_waistband(ctx):
     return None
 
 
+def _has_sash(ctx):
+    return any(isinstance(g, dict) and g.get("kind") == "sash" for g in ctx.spec.get("garments") or [])
+
+
 def _band_hang(ctx):
     """How far a sash end may hang below its tie point before it reaches an embroidered ring band over a circle skirt:
     from the tie point (the middle of the waistband) to SASH_CLEAR above the band's top edge; None without a band."""
@@ -1758,13 +1768,13 @@ def _band_hang(ctx):
 def draft_rebozo(ctx, p):
     """Rebozo sash: wraps the waistband once and is tied at the centre back. Each free end, untied and measured from
     the tie point to the tip of the fringe, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length =
-    waistband girth + 2 x free end. Over a circle skirt with an embroidered ring band, the free end is shorter, so the
-    end stops SASH_CLEAR above the band even untied. The 6 cm fringe is pulled from each end inside that length (no
+    waistband girth + 2 x free end. Over a circle skirt with an embroidered ring band, the free end is shorter, so,
+    tied (the knot takes KNOT_TAKE of each end), the end stops SASH_CLEAR above the band. The 6 cm fringe is pulled from each end inside that length (no
     end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
-    hang = _band_hang(ctx)                  # the ends stop above an embroidered skirt band, so the fringe never rubs it
-    free_end = min(p["free_end"], hang) if hang else p["free_end"]
+    hang = _band_hang(ctx)                  # tied, the ends stop above an embroidered skirt band, so the fringe never rubs it
+    free_end = min(p["free_end"], hang + KNOT_TAKE) if hang else p["free_end"]
     L = float(math.floor(girth + 2 * free_end))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
     free = (L - girth) / 2

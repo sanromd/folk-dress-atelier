@@ -90,7 +90,7 @@ def test_single_motif_checks():
     ctx = SP.draft(SP.load("D1"), SIZES["110"])
     (pl, c), = F.place(_spray(), ctx, "D1")
     assert pl.kind == "single"
-    assert "emb.satin_long" not in codes(c)    # the Łowicz rose bands are long-and-short
+    assert "emb.satin_long" not in codes(c)    # the Łowicz rose bands are short radial satin
     long = _spray()
     long["motifs"][0]["elements"].append({"kind": "fill", "pts": [[0, 0], [20, 0], [20, 4], [0, 4]], "thread": "red",
                                           "stitch": "satin", "angle": 0})
