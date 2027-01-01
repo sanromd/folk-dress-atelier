@@ -170,6 +170,19 @@ def _same_api_value(a, b, tol=1.5e-3):
     return a == b
 
 
+def _first_difference(a, b, path="", tol=1.5e-3):
+    """Where two JSON values first differ beyond the rounding tolerance, for the failure message."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        if a.keys() != b.keys():
+            return f"{path}: keys {sorted(set(a) ^ set(b))}"
+        return next((d for k in a if (d := _first_difference(a[k], b[k], f"{path}/{k}", tol))), None)
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return f"{path}: length {len(a)} != {len(b)}"
+        return next((d for i, (x, y) in enumerate(zip(a, b)) if (d := _first_difference(x, y, f"{path}/{i}", tol))), None)
+    return None if _same_api_value(a, b, tol) else f"{path}: {a!r} != {b!r}"
+
+
 def test_api_data_is_current(tmp_path):
     """data/api/ (copied by atelier-studio) matches a fresh export: run `python -m dressgen.web` after a change."""
     import json
@@ -181,4 +194,6 @@ def test_api_data_is_current(tmp_path):
     assert files == sorted(str(p.relative_to(kept)) for p in kept.rglob("*") if p.is_file())
     stale = [n for n in files if (out / n).read_bytes() != (kept / n).read_bytes()
              and not (n.endswith(".json") and _same_api_value(json.loads((out / n).read_bytes()), json.loads((kept / n).read_bytes())))]
-    assert not stale, f"data/api is out of date: {stale[:5]}"
+    where = [_first_difference(json.loads((out / n).read_bytes()), json.loads((kept / n).read_bytes()))
+             for n in stale[:5] if n.endswith(".json")]
+    assert not stale, f"data/api is out of date: {stale[:5]} {where}"
