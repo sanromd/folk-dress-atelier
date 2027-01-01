@@ -349,7 +349,7 @@ def build(did):
     S += [Section("1  Concept"), P("1  Concept, story and colours", H1), P(D["tagline"], LEAD), P(D["story"]), Spacer(1, 3 * mm),
           P("Design brief points", H2),
           P("Occasion: parades and cultural afternoons. Movement: every skirt swings — full circle, 2.2 : 1 gathers, or a 2.5 : 1 holán — and the "
-            "ribbons and the sash move as she walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
+            "ribbons and the sash move as the wearer walks. Fibres: cotton, linen and wool (exceptions in section 10). Colour: warm, saturated "
             "tones and warm ivory instead of optical white, chosen for olive skin, brown eyes and brown hair.")]
     S += [P("Palette", H2)]
     sw = []
@@ -580,7 +580,7 @@ DESIGN_FLAGS = {
     "D1": ["The china poblana skirt is usually red over green in folkloric dress (recalled); cotton-linen and embroidery replace castor wool and sequins to keep organic fibres and a child-safe surface.",
            "The bead band of the poblana blouse is counted cross stitch (glass beads are a choking hazard at 110). It runs straight across the front yoke, because a counted band cannot follow a round neckline.",
            "The ivory band over the skirt join is cut as curved quarters with a curved transfer per size; a straight tape cannot lie flat on a circle skirt.",
-           "The rebozo is a sash, not a shawl, so a 4-year-old can run in it. A real blue-and-white rebozo from Santa María del Río could replace the striped cotton."],
+           "Adapted: the rebozo is worn here as a sash, not as the shawl of the china poblana, so a 4-year-old can run in it. A real blue-and-white rebozo from Santa María del Río could replace the striped cotton."],
     "D2": ["The stripe sequence is original: Łowicz green ground (1930s) with Argentine celeste and ivory. Woven pasiak is ideal; a printed wool challis is the practical fallback.",
            "Łowicz gorsets are usually black velvet with flat floral embroidery or beading; the ceibo among the roses is the Argentine addition.",
            "The guarda pampa band replaces the embroidered ribbon at the Łowicz hem. A woven jacquard ribbon is an alternative."],

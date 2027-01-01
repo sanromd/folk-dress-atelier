@@ -90,7 +90,12 @@ def test_single_motif_checks():
     ctx = SP.draft(SP.load("D1"), SIZES["110"])
     (pl, c), = F.place(_spray(), ctx, "D1")
     assert pl.kind == "single"
-    assert "emb.satin_long" in codes(c)        # the D2 spray has satin petals longer than 8 mm (found by this check)
+    assert "emb.satin_long" not in codes(c)    # the Łowicz rose bands are long-and-short
+    long = _spray()
+    long["motifs"][0]["elements"].append({"kind": "fill", "pts": [[0, 0], [20, 0], [20, 4], [0, 4]], "thread": "red",
+                                          "stitch": "satin", "angle": 0})
+    (pl, c), = F.place(long, ctx, "D1")
+    assert "emb.satin_long" in codes(c)        # a 20 mm satin float
     (pl, c), = F.place(_spray(ground="#e05a9c"), ctx, "D1")
     assert "emb.contrast_low" not in codes(c)
     low = _spray(ground="#1d2f6f")

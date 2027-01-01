@@ -56,7 +56,7 @@ DESIGNS = {
                "'china' or paisana, companion of the Argentine gaucho. Both wear a white blouse, a full skirt over a "
                "white petticoat whose lace shows at the hem, and a shawl. This dress keeps that shared skeleton. "
                "From Mexico come the two-colour skirt (cochineal red over green), the bead-band embroidery of the "
-               "poblana blouse (charted here as counted stitches) and the rebozo; from Argentina come the ceibo flower "
+               "poblana blouse (charted here as counted stitches) and the rebozo, adapted here as a sash; from Argentina come the ceibo flower "
                "in the skirt band, the randa-style lace at the sleeves and the celeste-and-white of the rebozo sash, "
                "a nod to the blue-and-white rebozos of Santa María del Río and to the Argentine flag at the same time."),
         palette=["cochineal", "emerald", "ivory", "celeste", "marigold", "rosa"],

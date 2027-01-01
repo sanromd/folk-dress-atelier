@@ -9,6 +9,7 @@ Approved step wording:           python3 tools/freeze_golden.py --steps   (tests
 For an approved change:          python3 tools/freeze_golden.py --replace D1-S D3-H-1
     replaces those pieces in every golden file, with the checks and the fabric lines that change with them, and
     prints what changed.
+Approved check wording:          python3 tools/freeze_golden.py --checks   (the checks of every golden file only)
 """
 import json
 import math
@@ -133,6 +134,16 @@ def main():
     if "--steps" in sys.argv:
         json.dump(steps_snapshot(), open(os.path.join(OUT, "steps.json"), "w"), indent=1, ensure_ascii=False)
         print("wrote tests/golden/steps.json")
+        return
+    if "--checks" in sys.argv:
+        for did, s, sz in cases():
+            path = os.path.join(OUT, f"{did}_{s}.json")
+            old = json.load(open(path))
+            new = snapshot(did, sz)["checks"]
+            if old["checks"] != new:
+                old["checks"] = new
+                json.dump(old, open(path, "w"), indent=0)
+                print(f"{did}_{s}: checks")
         return
     if "--replace" in sys.argv:
         replace(set(sys.argv[sys.argv.index("--replace") + 1:]))

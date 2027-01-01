@@ -1808,21 +1808,21 @@
 "kind": "buttonhole",
 "pos": [
 0.3,
-11.1
+9.4333
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-19.1
+15.7667
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-27.1
+22.1
 ]
 }
 ]
@@ -7514,7 +7514,7 @@
 },
 {
 "ok": true,
-"text": "Lowest hem is 17.8 cm above the floor (at least 15 cm so she does not step on it)."
+"text": "Lowest hem is 17.8 cm above the floor (at least 15 cm so the wearer does not step on it)."
 },
 {
 "ok": true,

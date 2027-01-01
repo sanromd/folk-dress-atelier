@@ -2,7 +2,7 @@
 
 SAFETY = [
     "Cords and drawstrings: no functional cords or ties in the hood and neck area for children up to 7 years (EN 14682). The designs close with buttons, hooks or elastic. Decorative lacing is stitched down along its full length.",
-    "Small parts: buttons, beads, sequins and covered buttons are choking hazards for small children. Sew each through at least 4 times; prefer embroidery over beads for size 110. The poblana band is charted as cross stitch for this reason.",
+    "Small parts: buttons, beads, sequins and covered buttons are choking hazards for small children. Sew each button on with 6 to 8 passes and a thread shank, and test it with a firm pull; prefer embroidery over beads for size 110. The poblana band is charted as cross stitch for this reason.",
     "Ribbons on the wianek: keep free ends 35 cm or shorter (inferred safe length for a parade; check the event rules). Never tie ribbons around the neck.",
     "Skirt length: mid-calf, about 20 cm above the floor at 110 cm. Check with the child's shoes on. Long hems are a trip hazard on parade routes and stairs.",
     "Necklaces (korale): use a breakaway clasp or skip them. Coral-colour wooden beads are lighter than glass.",

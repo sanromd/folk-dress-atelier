@@ -44,7 +44,7 @@ EN = {
     "piece.ruffle": "Ruffle",
     "piece.petticoat_tier": "Petticoat tier {{n}}",
     "piece.apron": "Apron (zapaska)",
-    "piece.rebozo_sash": "Rebozo sash",
+    "piece.rebozo_sash": "Rebozo sash (adapted)",
     "piece.sash": "Sash",
     "piece.embroidered_band": "Embroidered band",
     "piece.curved_band": "Embroidered band (curved, over the join)",
@@ -118,7 +118,7 @@ EN = {
     "check.gorset_strap": "Gorset strap ends {{cm, f1}} cm inside the blouse shoulder point (at least 2 cm so the puff sleeve shows).",
     "check.hem_wearer": "On the wearer ({{h, g}} cm tall), the lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm).",
     "check.hem_wearer_tuck": "On the wearer ({{h, g}} cm tall), the lowest hem is {{cm, f1}} cm above the floor, less than {{min, f0}} cm. Take the hem up by at least {{up, f1}} cm for now with a growth tuck, and let it down as the wearer grows.",
-    "check.hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so she does not step on it).",
+    "check.hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so the wearer does not step on it).",
     "check.band_match": "Curved band quarter {{band, f1}} cm matches the skirt join {{join, f1}} cm.",
     "check.ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled).",
     # ---------------------------------------------------------------- measurement warnings

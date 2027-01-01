@@ -35,6 +35,8 @@ BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back fac
 STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB line into the back (step.interface_stand)
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
 BUTTON_SPACING = 7.0    # cm, largest spacing of the back buttons of a dress bodice (owner decision)
+BUTTON_CLEAR = 1.5      # cm, lowest blouse button above the top of the skirt waistband (inferred)
+SASH_CLEAR = 2.0        # cm, a sash end stops this far above an embroidered skirt band (inferred)
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
@@ -710,7 +712,10 @@ def _bodice(ctx, style, p):
         back.labels.append((T("label.cb"), (0.6, low_yb - 2), 0.4))
         if style == "blouse":
             n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
-            span = bk.pts["CW"][1] - CNb[1] - 1.0
+            # a blouse worn tucked into a skirt with a waistband: the lowest button sits BUTTON_CLEAR above the top
+            # of the waistband, so no button is hidden or pressed under it; else the lowest is 0.5 cm below the waist
+            wbw = _skirt_waistband(ctx)
+            span = bk.pts["CW"][1] - CNb[1] - (1.5 + wbw + BUTTON_CLEAR if wbw else 1.0)
         else:
             # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
             # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
@@ -1720,15 +1725,47 @@ def draft_petticoat(ctx, p):
     ctx.step("petticoat_casing", 80, pieces=[t1.code], values=dict(l=ctx.sz.waist - 4.0))
 
 
+def _skirt_waistband(ctx):
+    """Finished width of the waistband of the first skirt in the spec, or None (no skirt with a waistband)."""
+    for g in ctx.spec.get("garments") or []:
+        if isinstance(g, dict) and g.get("kind") == "skirt":
+            for c in g.get("components") or []:
+                if isinstance(c, dict) and c.get("slot") == "waist" and c.get("type") == "waistband":
+                    w = (c.get("params") or {}).get("width", 3.0)
+                    return float(w) if isinstance(w, (int, float)) and not isinstance(w, bool) else 3.0
+    return None
+
+
+def _band_hang(ctx):
+    """How far a sash end may hang below its tie point before it reaches an embroidered ring band over a circle skirt:
+    from the tie point (the middle of the waistband) to SASH_CLEAR above the band's top edge; None without a band."""
+    wbw = _skirt_waistband(ctx) or 0.0
+    for g in ctx.spec.get("garments") or []:
+        comps = [c for c in (g.get("components") or []) if isinstance(c, dict)] if isinstance(g, dict) else []
+        rb = next((c for c in comps if c.get("type") == "ring_band"), None)
+        sk = ctx.garments.get((rb.get("params") or {}).get("over")) if rb else None
+        if sk is None or not sk.pieces or not any(e.name == "join_out" for e in sk.pieces[0].edges):
+            continue
+        q = sk.pieces[0]
+        depth = math.hypot(*q.edge("join_out").pts[0]) - math.hypot(*q.edge("waist").pts[0])
+        width = (rb.get("params") or {}).get("width", 5.0)
+        return depth - float(width) / 2 + wbw / 2 - SASH_CLEAR
+    return None
+
+
 @component("sash", "rebozo", ("sash",), [Param("width", "cm", 25.0, 15.0, 35.0, 1.0),
                                          Param("free_end", "cm", TIE_MAX, 20.0, TIE_MAX, 1.0)], source="golden")
 def draft_rebozo(ctx, p):
     """Rebozo sash: wraps the waistband once and is tied at the centre back. Each free end, untied and measured from
     the tie point to the tip of the fringe, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length =
-    waistband girth + 2 x free end. The 6 cm fringe is pulled from each end inside that length (no end allowance)."""
+    waistband girth + 2 x free end. Over a circle skirt with an embroidered ring band, the free end is shorter, so the
+    end stops SASH_CLEAR above the band even untied. The 6 cm fringe is pulled from each end inside that length (no
+    end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
-    L = float(math.floor(girth + 2 * p["free_end"]))   # whole cm, rounded down so the free ends stay within the limit
+    hang = _band_hang(ctx)                  # the ends stop above an embroidered skirt band, so the fringe never rubs it
+    free_end = min(p["free_end"], hang) if hang else p["free_end"]
+    L = float(math.floor(girth + 2 * free_end))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
     free = (L - girth) / 2
     s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric,
