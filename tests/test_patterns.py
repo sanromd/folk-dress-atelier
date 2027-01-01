@@ -177,7 +177,8 @@ def test_api_data_is_current(tmp_path):
     from dressgen import web
     out = pathlib.Path(web.write_api_data(str(tmp_path)))
     kept = pathlib.Path(__file__).resolve().parents[1] / "data" / "api"
-    assert sorted(p.name for p in out.iterdir()) == sorted(p.name for p in kept.iterdir())
-    stale = [p.name for p in out.iterdir() if p.read_bytes() != (kept / p.name).read_bytes()
-             and not (p.suffix == ".json" and _same_api_value(json.loads(p.read_bytes()), json.loads((kept / p.name).read_bytes())))]
+    files = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    assert files == sorted(str(p.relative_to(kept)) for p in kept.rglob("*") if p.is_file())
+    stale = [n for n in files if (out / n).read_bytes() != (kept / n).read_bytes()
+             and not (n.endswith(".json") and _same_api_value(json.loads((out / n).read_bytes()), json.loads((kept / n).read_bytes())))]
     assert not stale, f"data/api is out of date: {stale[:5]}"

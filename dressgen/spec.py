@@ -17,6 +17,7 @@ openings and girths for the tolerance stack-up, ties, and assembly steps.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 
@@ -35,13 +36,35 @@ def load(design_id: str) -> dict:
         return json.load(f)
 
 
-def validate(spec) -> list:
-    """Problems with a spec, as text codes (empty when the spec can be drafted)."""
+TOP_KEYS = {"spec", "id", "title", "length", "garments", "fabrics", "before", "after", "notes", "placements", "notions"}
+GARMENT_KEYS = {"code", "kind", "fabric", "components", "seams"}
+COMPONENT_KEYS = {"slot", "type", "params"}
+LENGTHS = ("knee", "midi", "tea")
+CODE = re.compile(r"[A-Z][A-Z0-9]?")
+
+
+def validate(spec, strict=False) -> list:
+    """Problems with a spec, as text codes (empty when the spec can be drafted). With `strict`, also every value out
+    of range, invalid choice, wrong type, and key outside the spec schema (docs/spec.md), which a draft would
+    otherwise clamp, replace with the default, or ignore; and the notions as data (notions.py)."""
+    errs = _validate(spec)
+    if strict and isinstance(spec, dict) and spec.get("spec") == SPEC_VERSION:
+        errs += strict_problems(spec)
+    if isinstance(spec, dict) and spec.get("spec") == SPEC_VERSION:
+        from . import notions as N
+        codes = {str(g.get("code")) for g in spec.get("garments") or [] if isinstance(g, dict)}
+        errs += N.validate(spec.get("notions"), codes, strict=strict)
+    return errs
+
+
+def _validate(spec) -> list:
     errs = []
     if not isinstance(spec, dict) or spec.get("spec") != SPEC_VERSION:
         return [T("spec.version", v=SPEC_VERSION)]
     if not re.fullmatch(r"[A-Z][A-Z0-9]{0,3}", str(spec.get("id", ""))):
         errs.append(T("spec.id"))
+    if spec.get("length", "midi") not in LENGTHS:        # a draft cannot use another length (blocks.skirt_length)
+        errs.append(T("spec.choice", where="spec", key="length", value=str(spec["length"]), choices=", ".join(LENGTHS)))
     codes = set()
     for g in spec.get("garments") or []:
         kind = g.get("kind")
@@ -81,6 +104,121 @@ def validate(spec) -> list:
     elif pl is not None and pl not in EXAMPLES:
         errs.append(T("spec.placements", sets=", ".join(EXAMPLES)))
     return errs
+
+
+def _text(v, n=120):
+    return isinstance(v, str) and 0 < len(v) <= n and v.isprintable()
+
+
+def _number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def strict_problems(spec: dict) -> list:
+    """The strict checks of validate(strict=True) (structure of the spec is already valid enough to walk)."""
+    from .seamstress import SEWING
+    from .sewing import SEAM_TYPES
+    errs = [T("spec.key", key=str(k), where="spec") for k in sorted(set(spec) - TOP_KEYS)]
+    if "title" in spec and not _text(spec["title"]):
+        errs.append(T("spec.value", where="spec", key="title"))
+    garments = [g for g in spec.get("garments") or [] if isinstance(g, dict)]
+    codes = {str(g.get("code")) for g in garments}
+    own = set()
+    for g in garments:
+        where = f"garment {g.get('code')}"
+        errs += [T("spec.key", key=str(k), where=where) for k in sorted(set(g) - GARMENT_KEYS)]
+        if "fabric" in g and not _text(g["fabric"]):
+            errs.append(T("spec.value", where=where, key="fabric"))
+        comps = g.get("components")
+        if not isinstance(comps, list):
+            errs.append(T("spec.value", where=where, key="components"))
+            continue
+        for c in comps:
+            if not isinstance(c, dict):
+                errs.append(T("spec.value", where=where, key="components"))
+                continue
+            comp = C.REGISTRY.get((c.get("slot"), c.get("type")))
+            cw = f"{where} {c.get('slot')} {c.get('type')}"
+            errs += [T("spec.key", key=str(k), where=cw) for k in sorted(set(c) - COMPONENT_KEYS)]
+            if comp is None:
+                continue
+            params = c.get("params", {})
+            if not isinstance(params, dict):
+                errs.append(T("spec.value", where=cw, key="params"))
+                continue
+            known = {p.key: p for p in comp.params}
+            structs = {v.key: v for v in comp.structured}
+            for k, v in params.items():
+                if k in known:
+                    errs += _param_problem(known[k], v, cw)
+                elif k in structs:
+                    errs += _struct_problem(structs[k], v, cw, codes, own)
+                else:
+                    errs.append(T("spec.key", key=str(k), where=cw))
+        seams = g.get("seams", {})
+        if not isinstance(seams, dict):
+            errs.append(T("spec.value", where=where, key="seams"))
+        else:
+            for k, v in seams.items():
+                if not re.fullmatch(r"[A-Z0-9]{1,3}\.[a-z_]{1,30}", str(k)) and not re.fullmatch(r"[0-9]{1,2}\.[a-z_]{1,30}", str(k)):
+                    errs.append(T("spec.value", where=where, key=f"seams {k}"))
+                if v not in SEAM_TYPES:
+                    errs.append(T("spec.choice", where=where, key=f"seams {k}", value=str(v), choices=", ".join(SEAM_TYPES)))
+    for key in ("before", "after"):
+        v = spec.get(key, [])
+        if not isinstance(v, list) or any(x not in SEWING for x in v):
+            errs.append(T("spec.value", where="spec", key=key))
+    for n in spec.get("notes", []) if isinstance(spec.get("notes", []), list) else [None]:
+        if not (isinstance(n, dict) and set(n) <= {"garment", "group", "phase"} and n.get("garment") in codes
+                and n.get("group") in SEWING and _number(n.get("phase")) and 0 <= n["phase"] <= 200):
+            errs.append(T("spec.value", where="spec", key="notes"))
+    fab = spec.get("fabrics", [])
+    if not isinstance(fab, list) or not all(isinstance(f, list) and len(f) == 2 and all(_text(x) for x in f) for f in fab):
+        errs.append(T("spec.value", where="spec", key="fabrics"))
+    return errs
+
+
+def _param_problem(p, v, where) -> list:
+    if p.unit in ("cm", "ratio", "fraction", "count"):
+        if not _number(v):
+            return [T("spec.value", where=where, key=p.key)]
+        if p.unit == "count" and float(v) != int(v):
+            return [T("spec.value", where=where, key=p.key)]
+        if (p.min is not None and v < p.min - 1e-9) or (p.max is not None and v > p.max + 1e-9):
+            return [T("spec.range", where=where, key=p.key, value=float(v), min=p.min, max=p.max)]
+        return []
+    if p.unit == "bool":
+        return [] if isinstance(v, bool) else [T("spec.value", where=where, key=p.key)]
+    if p.choices:
+        return [] if v in p.choices else [T("spec.choice", where=where, key=p.key, value=str(v),
+                                                  choices=", ".join(p.choices))]
+    return []
+
+
+def _struct_problem(st, v, where, codes, own) -> list:
+    bad = [T("spec.value", where=where, key=st.key)]
+    if st.type == "text":
+        return [] if _text(v, st.max_len) else bad
+    if st.type == "code":
+        if not (isinstance(v, str) and CODE.fullmatch(v)) or v in codes or v in own:
+            return [T("spec.own_code", where=where, piece=str(v))]
+        own.add(v)
+        return []
+    if st.type == "garment":
+        return [] if v in codes else bad
+    if st.type == "count":
+        if not (isinstance(v, int) and not isinstance(v, bool)):
+            return bad
+        return [] if st.min <= v <= st.max else [T("spec.range", where=where, key=st.key, value=float(v), min=st.min, max=st.max)]
+    if st.type == "key":
+        return [] if v in st.choices else [T("spec.choice", where=where, key=st.key, value=str(v), choices=", ".join(st.choices))]
+    if st.type == "bands":
+        if not (isinstance(v, list) and st.min <= len(v) <= st.max and all(
+                isinstance(b, dict) and set(b) == {"ratio", "fabric"} and _number(b["ratio"]) and 0.1 <= b["ratio"] <= 0.9
+                and _text(b["fabric"], st.max_len) for b in v)):
+            return bad
+        return [] if abs(sum(b["ratio"] for b in v) - 1.0) <= 0.01 else [T("spec.bands_sum", where=where)]
+    return bad
 
 
 def compatibility(slots: dict) -> list:

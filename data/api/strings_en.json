@@ -226,6 +226,7 @@
   "fabric_width_guess": "Fabric width for {{fabric}} is a guess ({{w, f0}} cm): enter the width of your fabric.",
   "measurement_estimate": "{{key}} is an estimate ({{v, f1}} cm), not a measurement.",
   "missing_measurement": "Measurement missing: {{key}}.",
+  "notions_text": "Some notions are plain text: the safety checks read only notions as data (kind, hard, use, free end, place).",
   "seam_allowance": "Edge {{edge}} on {{piece}}: allowance {{sa, g}} cm is less than the {{min, g}} cm that a {{seam}} needs.",
   "seam_length": "Seam {{a}} to {{b}}: lengths {{la, f1}} and {{lb, f1}} cm differ by {{d, f1}} cm.",
   "size_unknown": "Size {{size}} is not in the size table."
@@ -362,6 +363,33 @@
   "tier": "gather ratio {{ratio, f1}}:1; total length {{l, f0}} cm before gathering",
   "waistband": "finished {{l, f1}} x {{w, f1}} cm; 3 cm underlap; 1 button 15 mm",
   "waistband_interfacing": "baste to the half of the waistband that is sewn to the skirt"
+ },
+ "notion": {
+  "at": {
+   "back": "back",
+   "chest": "chest",
+   "front": "front",
+   "hair": "hair",
+   "hem": "hem",
+   "hip": "hip",
+   "hood": "hood",
+   "neck": "neck",
+   "other": "other",
+   "shoulder": "shoulder",
+   "sleeve": "sleeve",
+   "waist": "waist",
+   "wrist": "wrist"
+  },
+  "free_end": "Notions: the longest free end of a ribbon, tie, cord or elastic is {{cm, g}} cm (at most {{max, g}} cm).",
+  "free_end_missing": "Notion {{n}}: a ribbon, tie, cord, drawstring or elastic needs free_end_cm (0 when it is sewn down).",
+  "hard_parts": "Hard parts other than closures ({{names}}) at height {{h, g}} cm: allowed from {{min, g}} cm only (no small hard parts for the youngest).",
+  "item": "Notion {{n}} must be an object (kind, name, count, hard, use, at, ...).",
+  "key": "Notion {{n}}: the key {{key}} is not part of the notion format.",
+  "kind": "Notion {{n}}: kind must be one of {{kinds}}.",
+  "line": "{{text}} ({{at}})",
+  "list": "notions must be a list of at most 100 notions.",
+  "neck_cord": "Cord or tie with a free end at the neck ({{names}}): none up to {{h, g}} cm (EN 14682, under 7 years).",
+  "value": "Notion {{n}}: {{key}} is missing, out of range, or of the wrong type."
  },
  "param": {
   "band_w": "Band width",
@@ -710,16 +738,22 @@
  },
  "spec": {
   "band_over": "The band must name the garment it goes over (code {{garment}} not found).",
+  "bands_sum": "{{where}}: the band ratios must add up to 1.",
+  "choice": "{{where}}: {{key}} = {{value}} is not one of {{choices}}.",
   "component": "{{slot}} {{type}} is not a component of a {{kind}}.",
   "excludes": "{{a}} does not combine with {{b}}.",
   "garment_code": "Garment code {{code}} is missing, not 1 or 2 capital letters or digits, or used twice.",
   "id": "The spec id must be 1 to 4 capital letters or digits, starting with a letter.",
+  "key": "{{where}}: the key {{key}} is not part of the spec format.",
   "kind": "Garment kind {{kind}} is not known.",
   "needs": "{{a}} does not combine with {{b}}.",
   "no_garments": "The spec has no garments.",
+  "own_code": "{{where}}: own piece code {{piece}} must be 1 or 2 capital letters or digits, and no garment or other piece may use it.",
   "placements": "placements must be an embroidery object (docs/embroidery.md) or one of the sets {{sets}}.",
+  "range": "{{where}}: {{key}} = {{value, g}} is outside {{min, g}} to {{max, g}}.",
   "slot_missing": "A {{kind}} needs a component in the slot {{slot}}.",
   "slot_twice": "Slot {{slot}} is filled twice.",
+  "value": "{{where}}: {{key}} has the wrong type or form.",
   "version": "The spec must have \"spec\": {{v}}."
  },
  "step": {
@@ -861,6 +895,14 @@
   "waistband_sew": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the left back.",
   "waistband_sew_side": "Sew the interfaced half to the skirt waist. Leave the 3 cm underlap at the back of the left side seam.",
   "zip_insert": "Insert a {{cm, f0}} cm invisible zip in the centre-back seam, from the neck to {{skirt, f0}} cm below the waist seam. Sew the rest of the seam below it."
+ },
+ "struct": {
+  "bands": "Bands (ratio and fabric)",
+  "code": "Own piece code",
+  "fabric": "Fabric",
+  "name": "Piece name",
+  "over": "Garment it covers",
+  "panels": "Panels"
  },
  "tolerance": {
   "girth": "{{measure}}: ease {{margin, f1}} cm against a stack-up of {{rss, f1}} cm (root-sum-square; worst case {{worst, f1}} cm).",

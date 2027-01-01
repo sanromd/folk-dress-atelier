@@ -20,10 +20,12 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
  "equipment": {"machine": true, "overlocker": true, "coverstitch": false, "hand": true},
  "fabrics": {"linen, saffron": {"width_cm": 150, "shrinkage_pct": 3}},
  "default_fabric_width_cm": 140,
- "output": "print"}                  or "projector": the scale tolerance of the stack-up
+ "output": "print",                  or "projector": the scale tolerance of the stack-up
+ "strict": true}                     with "spec": a code for every value out of range, invalid choice, and unknown key
 ```
 
 - `size`: a chart height (92 to 170 cm in 6 cm steps). Values in `measurements` replace the chart values. Without `size`, `measurements` must hold every required field (`meta.measurements[].required`).
+- `strict`: with a `spec`, validate it strictly (docs/spec.md, Strict validation) and return every problem in `errors[]` instead of clamping. A design result is drafted in strict mode.
 - `equipment`: default is machine, overlocker, and hand sewing.
 - `fabrics`: keyed by the fabric name in the draft (`pieces[].fabric`). Without a width, the engine guesses 150 cm for linen and wool and 140 cm for other fabrics, and adds an info flag.
 
@@ -47,7 +49,8 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size, and for every placement in the embroidery format). A spec whose `placements` is an embroidery object (docs/embroidery.md) adds `checks[]` per placement (`severity`, `text`: `emb.fit`, `emb.satin_long`, `emb.contrast_low`); a placement whose piece or edge is missing goes to `flags` as an error. |
 | `assembly[]` | Ordered steps: `n`, `id`, `garment` (null for design steps before cutting or after the garments), `group`, `phase`, `text`, `pieces[]`, `joins[]` (`a` and `b` with piece, edge, seam, sa, and length; `notches[]` with id, kind, and mate), `seam`, and `figure`. |
 | `assembly_checks[]` | Assembly checks of plan section 6 (`ok`, `text`). |
-| `design`, `notions` | Design data, as plain text. The notions of an example design give the counts and lengths of the drafted size (buttons, hooks, cords, bias); a spec gives its own `notions` list. |
+| `design`, `notions` | Design data, as plain text. The notions of an example design give the counts and lengths of the drafted size (buttons, hooks, cords, bias); a spec's notions come as one English line each. |
+| `notion_items[]` | A spec's notions as data (docs/spec.md, Notions); empty for an example design. Their safety checks are in `checks[]` (`notion.*`). |
 
 Every text outside `design` and `notions` is `{"code": "...", "values": {...}}`. A value can be a number, a plain string, another text object, or a list (joined with ", ", or with "; " where the template says `semicolons`). Templates use i18next interpolation, `{{name}}` or `{{name, format}}`; the formats are `f0`, `f1`, `f2` (fixed decimals) and `g` (shortest form of the number). An error comes back as `{"api": 1, "error": {"code": "flag.size_unknown", ...}}`.
 

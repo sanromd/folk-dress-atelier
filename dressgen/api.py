@@ -12,7 +12,9 @@ Request (all lengths in cm):
      "measurements": {"chest": 61, ...}, optional with a size (values replace the chart values), required without
      "equipment": {"machine": true, "overlocker": true, "coverstitch": false, "hand": true},
      "fabrics": {"<fabric name>": {"width_cm": 150, "shrinkage_pct": 3}},
-     "default_fabric_width_cm": 140}     optional: width for every fabric not listed in "fabrics"
+     "default_fabric_width_cm": 140,     optional: width for every fabric not listed in "fabrics"
+     "strict": true}                     optional with "spec": a code for every value out of range, invalid choice,
+                                         and unknown key, in place of clamping (spec.validate)
 
 Every text in the answer is {"code": ..., "values": {...}}; strings_en() gives the English table. Errors come
 back as {"api": 1, "error": {"code": ..., "values": ...}}, never as an exception.
@@ -31,6 +33,7 @@ from .blocks import skirt_length
 from .geom import polylen, sa_summary
 from .placement import placements
 from . import flat as FL
+from . import notions as NO
 from . import spec as SP
 from . import steps as ST
 from . import tolerance as TL
@@ -128,7 +131,7 @@ def draft(req: dict) -> dict:
         sp = SP.load(did)
     else:
         sp = spec_in
-        errs = SP.validate(sp)
+        errs = SP.validate(sp, strict=bool(req.get("strict")))
         if errs:
             return {"api": API_VERSION, "error": to_json(errs[0]), "errors": to_json(errs)}
         did = sp["id"]
@@ -165,6 +168,8 @@ def draft(req: dict) -> dict:
     for f, v in lay.items():
         if v["width_source"] == "guess":
             flags.append(dict(severity="info", text=T("flag.fabric_width_guess", fabric=f, w=v["width_cm"])))
+    if not D and any(isinstance(n, str) for n in sp.get("notions", [])):
+        flags.append(dict(severity="warning", text=T("flag.notions_text")))
     for k, s in src.items():
         if s == "estimate":
             flags.append(dict(severity="info", text=T("flag.measurement_estimate", key=T(f"measure.{k}.label"),
@@ -210,7 +215,8 @@ def draft(req: dict) -> dict:
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
-        notions=DZ.notions(did, sz, ps) if D else sp.get("notions", []),
+        notions=DZ.notions(did, sz, ps) if D else [NO.line(n) for n in sp.get("notions", [])],
+        notion_items=[] if D else [n for n in sp.get("notions", []) if isinstance(n, dict)],
     )
     return to_json(out)
 

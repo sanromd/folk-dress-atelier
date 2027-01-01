@@ -1,0 +1,2344 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/sanromd/folk-dress-atelier/data/api/schema/spec-1.json",
+ "title": "Garment spec 1 (docs/spec.md)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "spec",
+  "id",
+  "garments"
+ ],
+ "properties": {
+  "spec": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Z][A-Z0-9]{0,3}$"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120
+  },
+  "length": {
+   "enum": [
+    "knee",
+    "midi",
+    "tea"
+   ]
+  },
+  "garments": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "code",
+     "kind",
+     "components"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]?$"
+     },
+     "kind": {
+      "enum": [
+       "dress",
+       "blouse",
+       "vest",
+       "overblouse",
+       "skirt",
+       "petticoat",
+       "sash",
+       "band"
+      ]
+     },
+     "fabric": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "slot",
+        "type"
+       ],
+       "properties": {
+        "slot": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string"
+        },
+        "params": {
+         "type": "object"
+        }
+       },
+       "anyOf": [
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "round"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "keyhole"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "square"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "v"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "boat"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "neckline"
+          },
+          "type": {
+           "const": "sweetheart"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "closure"
+          },
+          "type": {
+           "const": "back_buttons"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "closure"
+          },
+          "type": {
+           "const": "back_zip"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "closure"
+          },
+          "type": {
+           "const": "side_placket"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "closure"
+          },
+          "type": {
+           "const": "placket"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "blouse"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "fitted"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "empire"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "dropped_waist"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "yoke"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "puff_short"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "puff_34"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "long_cuff"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "cap"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "sleeveless"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sleeve"
+          },
+          "type": {
+           "const": "flutter"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "collar"
+          },
+          "type": {
+           "const": "none"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "collar"
+          },
+          "type": {
+           "const": "flat"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "collar"
+          },
+          "type": {
+           "const": "frill"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "waist"
+          },
+          "type": {
+           "const": "plain"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "waist"
+          },
+          "type": {
+           "const": "inset_band"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "waist"
+          },
+          "type": {
+           "const": "sash"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "waist"
+          },
+          "type": {
+           "const": "elastic_casing"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "circle"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "gathered"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "gored"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "a_line"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "tiered"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "hem"
+          },
+          "type": {
+           "const": "plain"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "hem"
+          },
+          "type": {
+           "const": "ruffle"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "waist"
+          },
+          "type": {
+           "const": "waistband"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "princess_vest"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "peplum"
+          },
+          "type": {
+           "const": "none"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "peplum"
+          },
+          "type": {
+           "const": "tabs"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "bodice"
+          },
+          "type": {
+           "const": "huipil"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "skirt"
+          },
+          "type": {
+           "const": "petticoat"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "sash"
+          },
+          "type": {
+           "const": "rebozo"
+          }
+         }
+        },
+        {
+         "properties": {
+          "slot": {
+           "const": "band"
+          },
+          "type": {
+           "const": "ring_band"
+          }
+         }
+        }
+       ],
+       "allOf": [
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "round"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 4.0
+             },
+             "lower_front": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 6.0
+             },
+             "lower_back": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 3.0
+             },
+             "finish": {
+              "enum": [
+               "binding",
+               "facing"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "keyhole"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 4.0
+             },
+             "lower_front": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 4.0
+             },
+             "slit": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 16.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "square"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4.0
+             },
+             "depth": {
+              "type": "number",
+              "minimum": 4.0,
+              "maximum": 12.0
+             },
+             "finish": {
+              "enum": [
+               "facing"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "v"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4.0
+             },
+             "depth": {
+              "type": "number",
+              "minimum": 5.0,
+              "maximum": 14.0
+             },
+             "finish": {
+              "enum": [
+               "facing",
+               "binding"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "boat"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 2.0,
+              "maximum": 5.0
+             },
+             "lower_front": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 2.0
+             },
+             "finish": {
+              "enum": [
+               "facing",
+               "binding"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "neckline"
+           },
+           "type": {
+            "const": "sweetheart"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "widen": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4.0
+             },
+             "depth": {
+              "type": "number",
+              "minimum": 5.0,
+              "maximum": 12.0
+             },
+             "lobe": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 3.5
+             },
+             "finish": {
+              "enum": [
+               "facing"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "closure"
+           },
+           "type": {
+            "const": "back_buttons"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "buttons": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "closure"
+           },
+           "type": {
+            "const": "back_zip"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "into_skirt": {
+              "type": "number",
+              "minimum": 8.0,
+              "maximum": 20.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "closure"
+           },
+           "type": {
+            "const": "side_placket"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "into_skirt": {
+              "type": "number",
+              "minimum": 8.0,
+              "maximum": 16.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "closure"
+           },
+           "type": {
+            "const": "placket"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "opening": {
+              "type": "number",
+              "minimum": 10.0,
+              "maximum": 16.0
+             },
+             "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]?$"
+             },
+             "fabric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "blouse"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 6.0,
+              "maximum": 14.0
+             },
+             "length_below_waist": {
+              "type": "number",
+              "minimum": 4.0,
+              "maximum": 15.0
+             },
+             "flare": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 4.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "fitted"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 6.0,
+              "maximum": 14.0
+             },
+             "ease_waist": {
+              "type": "number",
+              "minimum": 2.0,
+              "maximum": 10.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "empire"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 6.0,
+              "maximum": 14.0
+             },
+             "level": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 0.6
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "dropped_waist"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 6.0,
+              "maximum": 14.0
+             },
+             "ease_hip": {
+              "type": "number",
+              "minimum": 4.0,
+              "maximum": 14.0
+             },
+             "drop": {
+              "type": "number",
+              "minimum": 5.0,
+              "maximum": 16.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "yoke"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 6.0,
+              "maximum": 14.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "puff_short"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "band_w": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 4.0
+             },
+             "lace": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "puff_34"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "band_w": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 4.0
+             },
+             "lace": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "long_cuff"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "band_w": {
+              "type": "number",
+              "minimum": 2.0,
+              "maximum": 5.0
+             },
+             "lace": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "cap"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "sleeveless"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sleeve"
+           },
+           "type": {
+            "const": "flutter"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "depth": {
+              "type": "number",
+              "minimum": 3.0,
+              "maximum": 10.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "collar"
+           },
+           "type": {
+            "const": "none"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "collar"
+           },
+           "type": {
+            "const": "flat"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "collar"
+           },
+           "type": {
+            "const": "frill"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "depth": {
+              "type": "number",
+              "minimum": 2.5,
+              "maximum": 7.0
+             },
+             "ratio": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 2.5
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "waist"
+           },
+           "type": {
+            "const": "plain"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "waist"
+           },
+           "type": {
+            "const": "inset_band"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "width": {
+              "type": "number",
+              "minimum": 2.0,
+              "maximum": 6.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "waist"
+           },
+           "type": {
+            "const": "sash"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "width": {
+              "type": "number",
+              "minimum": 3.0,
+              "maximum": 10.0
+             },
+             "free_end": {
+              "type": "number",
+              "minimum": 15.0,
+              "maximum": 35.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "waist"
+           },
+           "type": {
+            "const": "elastic_casing"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "elastic": {
+              "type": "number",
+              "minimum": 0.6,
+              "maximum": 2.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "circle"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "length": {
+              "enum": [
+               "knee",
+               "midi",
+               "tea"
+              ]
+             },
+             "fraction": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 1.0
+             },
+             "hem": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 3.0
+             },
+             "bands": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "ratio",
+                "fabric"
+               ],
+               "properties": {
+                "ratio": {
+                 "type": "number",
+                 "minimum": 0.1,
+                 "maximum": 0.9
+                },
+                "fabric": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "gathered"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "length": {
+              "enum": [
+               "knee",
+               "midi",
+               "tea"
+              ]
+             },
+             "ratio": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 3.0
+             },
+             "hem": {
+              "type": "number",
+              "minimum": 2.0,
+              "maximum": 6.0
+             },
+             "panels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+             },
+             "name": {
+              "enum": [
+               "gathered_skirt",
+               "welniak_skirt"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "gored"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "length": {
+              "enum": [
+               "knee",
+               "midi",
+               "tea"
+              ]
+             },
+             "gores": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 12
+             },
+             "hem_flare": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 3.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "a_line"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "length": {
+              "enum": [
+               "knee",
+               "midi",
+               "tea"
+              ]
+             },
+             "hem_flare": {
+              "type": "number",
+              "minimum": 1.2,
+              "maximum": 2.2
+             },
+             "hem": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 4.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "tiered"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "length": {
+              "enum": [
+               "knee",
+               "midi",
+               "tea"
+              ]
+             },
+             "tiers": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 3
+             },
+             "ratio": {
+              "type": "number",
+              "minimum": 1.3,
+              "maximum": 2.0
+             },
+             "hem": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 3.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "hem"
+           },
+           "type": {
+            "const": "plain"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "hem"
+           },
+           "type": {
+            "const": "ruffle"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "depth": {
+              "type": "number",
+              "minimum": 0.15,
+              "maximum": 0.4
+             },
+             "ratio": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 3.0
+             },
+             "edge": {
+              "enum": [
+               "scalloped",
+               "hemmed"
+              ]
+             },
+             "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]?$"
+             },
+             "name": {
+              "enum": [
+               "ruffle",
+               "holan"
+              ]
+             },
+             "fabric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "waist"
+           },
+           "type": {
+            "const": "waistband"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "width": {
+              "type": "number",
+              "minimum": 2.5,
+              "maximum": 5.0
+             },
+             "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]?$"
+             },
+             "fabric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "princess_vest"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "peplum"
+           },
+           "type": {
+            "const": "none"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "peplum"
+           },
+           "type": {
+            "const": "tabs"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "fabric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "bodice"
+           },
+           "type": {
+            "const": "huipil"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "ease_chest": {
+              "type": "number",
+              "minimum": 8.0,
+              "maximum": 14.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "skirt"
+           },
+           "type": {
+            "const": "petticoat"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "show": {
+              "type": "number",
+              "minimum": -5.0,
+              "maximum": 3.0
+             },
+             "lace": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 5.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "sash"
+           },
+           "type": {
+            "const": "rebozo"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "width": {
+              "type": "number",
+              "minimum": 15.0,
+              "maximum": 35.0
+             },
+             "free_end": {
+              "type": "number",
+              "minimum": 20.0,
+              "maximum": 35.0
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "properties": {
+           "slot": {
+            "const": "band"
+           },
+           "type": {
+            "const": "ring_band"
+           }
+          },
+          "required": [
+           "slot",
+           "type"
+          ]
+         },
+         "then": {
+          "properties": {
+           "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+             "width": {
+              "type": "number",
+              "minimum": 3.0,
+              "maximum": 8.0
+             },
+             "over": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]?$"
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "seams": {
+      "type": "object",
+      "additionalProperties": {
+       "enum": [
+        "fold",
+        "included",
+        "french",
+        "flat_felled",
+        "plain_overlocked",
+        "plain_zigzag",
+        "plain_hand",
+        "plain_open_overlocked",
+        "plain_open_pinked",
+        "plain_enclosed",
+        "bias_bound",
+        "bagged",
+        "enclosed",
+        "facing_edge_overlocked",
+        "facing_edge_zigzag",
+        "facing_edge_turned",
+        "hem_double",
+        "hem_rolled",
+        "hem_catch",
+        "hem_lined",
+        "turned_topstitched",
+        "gathered_overlocked",
+        "gathered_zigzag",
+        "casing",
+        "scalloped",
+        "lace_edge",
+        "fringe"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "fabrics": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    }
+   }
+  },
+  "before": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "applique",
+     "d1_band",
+     "d1_bow",
+     "d1_bow_tie",
+     "d2_gorset",
+     "d2_skirt",
+     "d3_huipil",
+     "d3_huipil_trim",
+     "d3_skirt",
+     "d3_starch",
+     "d4_collar",
+     "d4_gorset",
+     "d4_gorset_trim",
+     "d4_gorset_trim_dots",
+     "embroidery_transfer",
+     "prep",
+     "wianek"
+    ]
+   }
+  },
+  "after": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "applique",
+     "d1_band",
+     "d1_bow",
+     "d1_bow_tie",
+     "d2_gorset",
+     "d2_skirt",
+     "d3_huipil",
+     "d3_huipil_trim",
+     "d3_skirt",
+     "d3_starch",
+     "d4_collar",
+     "d4_gorset",
+     "d4_gorset_trim",
+     "d4_gorset_trim_dots",
+     "embroidery_transfer",
+     "prep",
+     "wianek"
+    ]
+   }
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "garment",
+     "group",
+     "phase"
+    ],
+    "properties": {
+     "garment": {
+      "type": "string"
+     },
+     "group": {
+      "enum": [
+       "applique",
+       "d1_band",
+       "d1_bow",
+       "d1_bow_tie",
+       "d2_gorset",
+       "d2_skirt",
+       "d3_huipil",
+       "d3_huipil_trim",
+       "d3_skirt",
+       "d3_starch",
+       "d4_collar",
+       "d4_gorset",
+       "d4_gorset_trim",
+       "d4_gorset_trim_dots",
+       "embroidery_transfer",
+       "prep",
+       "wianek"
+      ]
+     },
+     "phase": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200
+     }
+    }
+   }
+  },
+  "placements": {
+   "oneOf": [
+    {
+     "enum": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+     ]
+    },
+    {
+     "$ref": "embroidery-1.json"
+    }
+   ]
+  },
+  "notions": {
+   "type": "array",
+   "maxItems": 100,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "name",
+     "count",
+     "hard",
+     "use",
+     "at"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "button",
+       "hook_eye",
+       "snap",
+       "zip",
+       "elastic",
+       "ribbon",
+       "tie",
+       "cord",
+       "drawstring",
+       "lace",
+       "trim",
+       "bias_tape",
+       "interfacing",
+       "thread",
+       "bead",
+       "sequin",
+       "bell",
+       "pompom",
+       "clip",
+       "other"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+     },
+     "hard": {
+      "type": "boolean"
+     },
+     "use": {
+      "enum": [
+       "closure",
+       "decorative",
+       "hair",
+       "support"
+      ]
+     },
+     "at": {
+      "enum": [
+       "neck",
+       "hood",
+       "shoulder",
+       "chest",
+       "front",
+       "back",
+       "waist",
+       "hip",
+       "sleeve",
+       "wrist",
+       "hem",
+       "hair",
+       "other"
+      ]
+     },
+     "size_mm": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2000
+     },
+     "length_cm": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     },
+     "free_end_cm": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     },
+     "garment": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]?$"
+     }
+    }
+   }
+  }
+ }
+}

@@ -76,6 +76,7 @@ class Component:
     excludes: Dict[str, tuple] = field(default_factory=dict)   # slot -> types that do not combine with it
     needs: Dict[str, tuple] = field(default_factory=dict)      # slot -> types it requires
     hidden: bool = False            # used by D1-D4 specs, not offered in the picker
+    structured: List["Struct"] = field(default_factory=list)   # values that are not number or choice parameters
 
     def values(self, given):
         """Parameter values: the defaults with the given values on top, clamped to the ranges."""
@@ -83,7 +84,10 @@ class Component:
         given = given or {}
         for p in self.params:
             v = given.get(p.key, p.default)
-            if p.unit in ("cm", "ratio", "fraction", "count") and v is not None and not isinstance(v, (list, dict, str)):
+            if p.unit in ("cm", "ratio", "fraction", "count") and not (
+                    isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)):
+                v = p.default                     # not a number: the default (spec.validate(strict=True) names it)
+            if p.unit in ("cm", "ratio", "fraction", "count") and v is not None:
                 v = float(v)
                 if p.min is not None:
                     v = max(v, p.min)
@@ -91,6 +95,8 @@ class Component:
                     v = min(v, p.max)
                 if p.unit == "count":
                     v = int(round(v))
+            elif p.unit == "bool" and not isinstance(v, bool):
+                v = p.default
             elif p.choices and v not in p.choices:
                 v = p.default
             out[p.key] = v
@@ -100,8 +106,31 @@ class Component:
 
     def json(self):
         return dict(slot=self.slot, type=self.type, kinds=list(self.kinds), label=T(f"component.{self.slot}.{self.type}"),
-                    params=[p.json() for p in self.params], interfaces=list(self.interfaces), source=self.source,
+                    params=[p.json() for p in self.params], structured=[v.json() for v in self.structured],
+                    interfaces=list(self.interfaces), source=self.source,
                     excludes={k: list(v) for k, v in self.excludes.items()}, needs={k: list(v) for k, v in self.needs.items()})
+
+
+@dataclass
+class Struct:
+    """A structured value of a component (spec `params`), outside the number and choice parameters of the picker:
+    text (a fabric name), code (an own piece code), garment (the code of another garment of the spec), count, key
+    (one of `choices`, a text key), or bands (a list of {ratio, fabric} whose ratios add up to 1)."""
+    key: str
+    type: str
+    min: Optional[float] = None
+    max: Optional[float] = None
+    choices: Optional[List[str]] = None
+    max_len: int = 120
+
+    def json(self):
+        d = dict(key=self.key, type=self.type, label=T(f"struct.{self.key}"))
+        for k in ("min", "max", "choices"):
+            if getattr(self, k) is not None:
+                d[k] = getattr(self, k)
+        if self.type in ("text", "bands"):
+            d["max_len"] = self.max_len
+        return d
 
 
 REGISTRY: Dict[tuple, Component] = {}
@@ -1730,3 +1759,19 @@ def draft_ring_band(ctx, p):
     for k, ph in (("band_match", 76), ("band_turn", 77), ("band_topstitch", 78)):
         ctx.step(k, ph, pieces=[b.code], figure=k == "band_topstitch",
                  joins=[((b.code, "seam_a"), (b.code, "seam_b"))] if k == "band_match" else [])
+
+
+# ================================================================================================ structured values
+_FABRIC = Struct("fabric", "text")
+_OWN_CODE = Struct("code", "code")
+STRUCTURED = {
+    ("skirt", "circle"): [Struct("bands", "bands", 2, 4)],
+    ("skirt", "gathered"): [Struct("panels", "count", 1, 4), Struct("name", "key", choices=["gathered_skirt", "welniak_skirt"])],
+    ("hem", "ruffle"): [_OWN_CODE, Struct("name", "key", choices=["ruffle", "holan"]), _FABRIC],
+    ("waist", "waistband"): [_OWN_CODE, _FABRIC],
+    ("closure", "placket"): [_OWN_CODE, _FABRIC],
+    ("peplum", "tabs"): [_FABRIC],
+    ("band", "ring_band"): [Struct("over", "garment")],
+}
+for _k, _v in STRUCTURED.items():
+    REGISTRY[_k].structured = list(_v)
