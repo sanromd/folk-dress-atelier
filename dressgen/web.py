@@ -136,6 +136,16 @@ def write_api_data(out_dir=None):
     open(os.path.join(out_dir, "meta.json"), "w").write(json.dumps(m, indent=1, ensure_ascii=False))
     open(os.path.join(out_dir, "strings_en.json"), "w").write(json.dumps(api.strings_en(), indent=1, ensure_ascii=False))
     open(os.path.join(out_dir, "components.json"), "w").write(json.dumps(api.components(), indent=1, ensure_ascii=False))
+    from .pack import engine_files
+    os.makedirs(os.path.join(out_dir, "pack"), exist_ok=True)
+    for name, data in engine_files().items():
+        if name.startswith("catalogue/") and name.endswith(".json"):
+            continue                           # components.json and strings_en.json are already in data/api/
+        open(os.path.join(out_dir, "pack", os.path.basename(name)), "wb").write(data)
+    from .schema import all_schemas
+    os.makedirs(os.path.join(out_dir, "schema"), exist_ok=True)
+    for name, sch in all_schemas().items():
+        open(os.path.join(out_dir, "schema", name), "w").write(json.dumps(sch, indent=1, ensure_ascii=False) + "\n")
     return out_dir
 
 

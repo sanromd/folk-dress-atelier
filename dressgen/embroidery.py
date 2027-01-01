@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import List, Tuple, Optional
 
 import numpy as np
+from xml.sax.saxutils import escape as _esc
 
 Pt = Tuple[float, float]
 
@@ -81,6 +82,19 @@ class El:
     angle: Optional[float] = None   # satin direction in degrees (None -> auto)
     width: float = 0.6        # line width (mm) for lines
     region: int = 0           # numbered area on the transfer drawing
+
+
+SATIN_MAX_MM = 8.0       # longest satin stitch; longer floats snag (hand-embroidery practice, recalled)
+
+
+def fit_satin(m: "Motif", scale: float = 1.0) -> "Motif":
+    """Work in long-and-short every satin fill whose stitch, at the largest enlargement `scale` that its placements
+    use, would pass SATIN_MAX_MM, so one transfer serves every size."""
+    from .embfmt import satin_lengths
+    for e, L in zip(m.elements, satin_lengths(m.elements)):
+        if e.kind == "fill" and e.stitch == "satin" and L * scale > SATIN_MAX_MM + 1e-6:
+            e.stitch = "longshort"
+    return m
 
 
 @dataclass
@@ -184,7 +198,8 @@ def stem(p0, p1, p2, p3, thread="green", width=0.9):
 # --------------------------------------------------------------------------- flowers
 def lowicz_rose(c=(0, 0), r=14.0, shades=("garnet", "red_dk", "red", "red_br", "pink")) -> Motif:
     """Łowicz-style rose in flat shaded satin: scalloped outer petals, concentric
-    tonal bands dark (centre) to light (edge), satin radial direction.
+    tonal bands dark (centre) to light (edge), satin stitches pointing to the centre (each visible band is narrower
+    than one 8 mm stitch).
     Reference: shaded flat-stitch large floral motifs of the late Łowicz period
     (State Ethnographic Museum in Warsaw, Łowicz costume 1940/1950, Google Arts & Culture)."""
     m = Motif("Łowicz rose", source="Łowicz flat shaded embroidery (PME Warsaw, 1940/50 costume)")
@@ -310,7 +325,8 @@ def poppy(c=(0, 0), r=12.0) -> Motif:
     for i, ang in enumerate((-20, 70, 160, 250)):
         pts = petal(c, ang, r, r * 0.62, tip=0.0, bulge=0.75)
         m.add(El("fill", pts, "red_br" if i % 2 else "red", "longshort", angle=ang, region=1 + i % 2))
-    m.add(El("fill", circle(c, r * 0.28), "black", "satin", angle=0, region=3))
+    # the dark centre in satin while its diameter stays within one 8 mm stitch, else in long-and-short
+    m.add(El("fill", circle(c, r * 0.28), "black", "satin" if 2 * r * 0.28 <= 8.0 else "longshort", angle=0, region=3))
     for a in np.linspace(0, 2 * math.pi, 12)[:-1]:
         p0 = (c[0] + r * 0.25 * math.cos(a), c[1] + r * 0.25 * math.sin(a))
         p1 = (c[0] + r * 0.48 * math.cos(a), c[1] + r * 0.48 * math.sin(a))
@@ -429,8 +445,28 @@ def _shade(hexcol, f):
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
-def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, pad=4.0) -> str:
-    """Colour preview with simulated thread sheen (one hatch pattern per element)."""
+THREAD_WORDS = {"dk": "dark", "lt": "light", "md": "medium", "br": "bright", "mx": "Mexican", "rosa": "rose"}
+
+
+def thread_words(key: str) -> str:
+    """Readable words for a thread key: green_md -> medium green, rosa_mx -> Mexican pink, rosa_lt -> light rose."""
+    if key == "rosa_mx":
+        return "Mexican pink"
+    parts = [THREAD_WORDS.get(w, w) for w in key.split("_")]
+    return " ".join(parts[1:] + parts[:1]) if len(parts) > 1 else parts[0]
+
+
+def _thr(threads, name):
+    """(hex, label) of a thread: from `threads` (name -> {"hex", "brand", "code"}, the embroidery format's thread
+    table) when given, else from THREADS (DMC)."""
+    if threads is not None:
+        t = threads[name]
+        return t["hex"], f'{t["brand"]} {t["code"]}'
+    return THREADS[name][0], f"DMC {THREADS[name][1]}"
+
+
+def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, pad=4.0, threads=None) -> str:
+    """Colour preview with simulated thread sheen (one hatch pattern per element). `threads`: see _thr."""
     x0, y0, x1, y1 = m.bounds()
     x0 -= pad; y0 -= pad; x1 += pad; y1 += pad
     W, H = x1 - x0, y1 - y0
@@ -444,7 +480,7 @@ def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, 
     else:
         body.append(f'<rect x="{x0}" y="{y0}" width="{W}" height="{H}" fill="{background}"/>')
     for i, e in enumerate(m.elements):
-        col = T(e.thread)
+        col = _thr(threads, e.thread)[0]
         if e.kind == "fill":
             ang = _auto_angle(e) if e.stitch in ("satin", "longshort") else (e.angle or 0)
             pid = f"h{i}"
@@ -471,22 +507,43 @@ def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, 
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}"><defs>{"".join(defs)}</defs>{"".join(body)}</svg>')
 
 
-def transfer_svg(m: Motif, title="", pad=6.0, key_top=False) -> str:
-    """1:1 transfer drawing: outlines only with colour/stitch numbers and a key."""
+def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guides=None) -> str:
+    """1:1 transfer drawing: outlines only with colour/stitch numbers and a key. `guides`: polylines in mm (seam lines
+    of the piece) drawn in grey under the work."""
     x0, y0, x1, y1 = m.bounds()
+    for g in guides or ():
+        x0, y0 = min(x0, min(x for x, _ in g)), min(y0, min(y for _, y in g))
+        x1, y1 = max(x1, max(x for x, _ in g)), max(y1, max(y for _, y in g))
     keys = list(dict.fromkeys((e.thread, e.stitch) for e in m.elements))
-    key_h = 6 + 4.2 * len(keys)
-    x0 -= pad; y0 -= pad + 8; x1 += pad; y1 += pad + (0 if key_top else key_h)
+    fmt = threads is not None        # embroidery-format layout: scale bar under the title, one line per key note
+    notes = []
+    if fmt:
+        notes = (["Blue dotted line = satin direction."] if any(st in ("satin", "longshort") for _, st in keys) else []) + \
+                (["Black dashed line = a line stitch, numbered at its start; circles = knots."]
+                 if any(e.kind != "fill" for e in m.elements) else []) + \
+                (["Grey lines = seam lines of the piece."] if guides else []) + \
+                (["Only the first repeats are numbered; the others repeat them."] if len(m.elements) > LABEL_MAX else [])
+    key_h = 6 + 4.2 * len(keys) + 4.2 * len(notes)
+    x0 -= pad; y0 -= pad + (14 if fmt else 8); x1 += pad; y1 += pad + (0 if key_top else key_h)
     W, H = max(x1 - x0, 150), y1 - y0
     body = [f'<rect x="{x0}" y="{y0}" width="{W}" height="{H}" fill="white"/>',
-            f'<text x="{x0+3}" y="{y0+5}" font-family="DejaVu Sans" font-size="3.6" font-weight="bold">{title or m.name} — transfer at 100 %</text>']
-    for e in m.elements:
+            f'<text x="{x0+3}" y="{y0+5}" font-family="DejaVu Sans" font-size="3.6" font-weight="bold">{_esc(title or m.name)} — transfer at 100 %</text>']
+    for g in guides or ():
+        body.append(f'<path d="{_d(g, False)}" fill="none" stroke="#888" stroke-width="0.35"/>')
+    labels = _label_points(m) if fmt else {}
+    late_labels = []          # numbers go over the outlines and the direction lines
+    for j, e in enumerate(m.elements):
         k = keys.index((e.thread, e.stitch)) + 1
         if e.kind == "fill":
             body.append(f'<path d="{_d(e.pts)}" fill="none" stroke="#222" stroke-width="0.25"/>')
             a = np.array(e.pts); c = a.mean(axis=0)
             area = 0.5 * abs(np.dot(a[:, 0], np.roll(a[:, 1], 1)) - np.dot(a[:, 1], np.roll(a[:, 0], 1)))
-            if area > 8:
+            if fmt:               # one number where the fill shows (not under the fills stitched over it)
+                if j in labels:
+                    lx, ly = labels[j]
+                    late_labels.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="1.1" fill="white" fill-opacity="0.85"/>'
+                                       f'<text x="{lx:.1f}" y="{ly+0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
+            elif area > 8:
                 body.append(f'<text x="{c[0]:.1f}" y="{c[1]+0.8:.1f}" font-family="DejaVu Sans" font-size="1.8" fill="#a51d2d" text-anchor="middle">{k}</text>')
             if e.angle is not None and area > 20 and e.stitch in ("satin", "longshort"):
                 # stitch-direction guide (blue dotted), as embroidery transfers mark it
@@ -495,23 +552,89 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False) -> str:
                 body.append(f'<path d="M{c[0]-dx:.2f},{c[1]-dy:.2f} L{c[0]+dx:.2f},{c[1]+dy:.2f}" stroke="#1d4e89" stroke-width="0.2" stroke-dasharray="0.4,0.5" fill="none"/>')
         elif e.kind == "line":
             body.append(f'<path d="{_d(e.pts, False)}" fill="none" stroke="#222" stroke-width="0.25" stroke-dasharray="1,0.6"/>')
+            if fmt and j in labels:                     # a line stitch: its number at its start
+                lx, ly = labels[j]
+                late_labels.append(f'<circle cx="{lx:.1f}" cy="{ly-1.2:.1f}" r="1.1" fill="white" fill-opacity="0.85"/>'
+                                   f'<text x="{lx:.1f}" y="{ly-0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
         else:
             for x, y in e.pts:
                 body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="0.6" fill="none" stroke="#222" stroke-width="0.2"/>')
-    ky = (y0 + 14) if key_top else (y1 - key_h + 4)
-    body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch (DMC numbers recalled — confirm on a DMC card). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
-    body.append(f'<path d="M{x1-pad-10:.1f},{y0+5} l10,0 M{x1-pad-10:.1f},{y0+4} l0,2 M{x1-pad:.1f},{y0+4} l0,2" stroke="#111" stroke-width="0.3"/>'
-                f'<text x="{x1-pad-5:.1f}" y="{y0+3.4}" font-family="DejaVu Sans" font-size="2.4" text-anchor="middle">10 mm</text>')
+    body += late_labels
+    ky = (y0 + (17 if fmt else 14)) if key_top else (y1 - key_h + 4)
+    key_note = ("DMC numbers recalled — confirm on a DMC card" if threads is None else
+                "thread codes as the design gives them — confirm on the maker's card")
+    if fmt:
+        body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch. Check each code on the maker\'s card.</text>'
+                    + "".join(f'<text x="{x0+3}" y="{ky+4.2*(i+1)}" font-family="DejaVu Sans" font-size="3">{t}</text>'
+                              for i, t in enumerate(notes)))
+        body.append(f'<path d="M{x0+3:.1f},{y0+10} l10,0 M{x0+3:.1f},{y0+9} l0,2 M{x0+13:.1f},{y0+9} l0,2" stroke="#111" stroke-width="0.3"/>'
+                    f'<text x="{x0+15:.1f}" y="{y0+10.9}" font-family="DejaVu Sans" font-size="2.4">10 mm scale bar: check it after printing</text>')
+        ky += 4.2 * len(notes)
+    else:
+        body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch ({key_note}). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
+        body.append(f'<path d="M{x1-pad-10:.1f},{y0+5} l10,0 M{x1-pad-10:.1f},{y0+4} l0,2 M{x1-pad:.1f},{y0+4} l0,2" stroke="#111" stroke-width="0.3"/>'
+                    f'<text x="{x1-pad-5:.1f}" y="{y0+3.4}" font-family="DejaVu Sans" font-size="2.4" text-anchor="middle">10 mm</text>')
     for i, (th, st) in enumerate(keys):
         y = ky + 4.2 * (i + 1)
-        body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{T(th)}" stroke="#333" stroke-width="0.15"/>'
-                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  DMC {THREADS[th][1]}  ({th.replace("_"," ")})  —  {STITCH_LABEL[st]}</text>')
+        hx, lab = _thr(threads, th)
+        body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{hx}" stroke="#333" stroke-width="0.15"/>'
+                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {_esc(str(lab))}  ({_esc(thread_words(th) if fmt else th.replace("_"," "))})  —  {STITCH_LABEL[st]}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}">{"".join(body)}</svg>')
 
 
-def thread_table(m: Motif):
+LABEL_MAX = 600      # elements numbered on a transfer; a long band is numbered on its first repeats only
+
+
+def _label_points(m: Motif, min_area=4.0, min_gap=2.2) -> dict:
+    """Element index -> where to write its number on a transfer: inside the part of a fill that the later fills do
+    not cover (its pole of inaccessibility), at least `min_gap` mm from the other numbers; a line at its start.
+    A fill that shows less than `min_area` mm², or has no room, gets no number. Only the first LABEL_MAX elements
+    are numbered (the repeats after them are the same); the later fills are found with a spatial index."""
+    from shapely.geometry import Polygon
+    from shapely.ops import polylabel, unary_union
+    from shapely.strtree import STRtree
+    polys = [Polygon(e.pts).buffer(0) if e.kind == "fill" and len(e.pts) >= 3 else None for e in m.elements]
+    idx = [i for i, p in enumerate(polys) if p is not None and not p.is_empty]
+    tree = STRtree([polys[i] for i in idx]) if idx else None
+    out, grid = {}, {}
+
+    def free(x, y):
+        gx, gy = int(x // min_gap), int(y // min_gap)
+        return all(math.hypot(x - u, y - v) >= min_gap for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                   for u, v in grid.get((gx + dx, gy + dy), []))
+
+    def take(j, x, y):
+        out[j] = (x, y)
+        grid.setdefault((int(x // min_gap), int(y // min_gap)), []).append((x, y))
+
+    for j in range(min(len(m.elements), LABEL_MAX)):
+        e, p = m.elements[j], polys[j]
+        if e.kind == "line" and e.pts:
+            if free(*e.pts[0]):
+                take(j, *e.pts[0])
+            continue
+        if p is None or p.is_empty:
+            continue
+        later = [polys[idx[k]] for k in tree.query(p) if idx[k] > j]
+        if len(later) > 64:             # buried under many later fills: no room for a number, and costly to test
+            continue
+        vis = p.difference(unary_union(later)) if later else p
+        if vis.is_empty or vis.area < min_area:
+            continue
+        part = max(getattr(vis, "geoms", [vis]), key=lambda q: q.area)
+        if part.geom_type != "Polygon":
+            continue
+        c = polylabel(part, tolerance=0.2)
+        if part.exterior.distance(c) >= 0.7 and free(c.x, c.y):
+            take(j, c.x, c.y)
+    return out
+
+
+def thread_table(m: Motif, threads=None):
+    """[(code, thread key, hex, stitch)] per thread and stitch. With `threads` (see _thr) the code carries its brand."""
     rows = []
     for th, st in dict.fromkeys((e.thread, e.stitch) for e in m.elements):
-        rows.append((THREADS[th][1], th, T(th), STITCH_LABEL[st]))
+        hx, lab = _thr(threads, th)
+        rows.append((THREADS[th][1] if threads is None else lab, th, hx, STITCH_LABEL[st]))
     return rows

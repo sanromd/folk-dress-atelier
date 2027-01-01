@@ -11,10 +11,13 @@ It was extracted from [multicultural-dress-designs](https://github.com/sanromd/m
 | `dressgen/` | Pattern engine (cm): body sizes and custom measurements, blocks, garments, the component library and garment specs, grading, embroidery motifs and counted charts, placement, layouts, flats, booklets, image prompts, web-app data. The four example designs are specs in `dressgen/specs/`, with their story and embroidery in `designs.py`, `compositions.py` and `text.py`. |
 | `dressgen/components.py`, `dressgen/spec.py` | Component library (bodices, necklines, collars, sleeves, waists, skirts, hems, closures, and the D1 to D4 garments) and the spec format that combines them. See `docs/spec.md`. |
 | `blender/` | Blender scene (bpy 5.0.1, Python 3.11): procedural child mannequin, garment shells, renders and a watertight STL figurine. |
-| `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Drafts an example design or any spec. Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, seam checks, tolerance stack-up, assembly steps with figure data, and a front flat, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
-| `data/api/` | Precomputed drafts of D1 to D4 at chart heights 104 to 152 cm in the `dressgen.api` format, with `meta.json` and the English text table. The web app, [atelier-studio](https://github.com/sanromd/atelier-studio), copies this folder. See `docs/api.md`. |
+| `dressgen/api.py` | JSON entry point for apps: `python -m dressgen.api < request.json`. Drafts an example design or any spec (with `"strict": true`, every value out of range is an error). Returns pieces, seams, notch pairs, seam types, ease table, fabric requirement, checks, seam checks, tolerance stack-up, assembly steps with figure data, and front and back flats, with every text as a code (English table: `python -m dressgen.api --strings`). See `docs/api.md`. |
+| `dressgen/embfmt.py`, `dressgen/notions.py` | Embroidery as data (`docs/embroidery.md`) and notions as data with their safety checks (`docs/spec.md`). |
+| `dressgen/outputs.py` | Flats front and back, embroidery previews, transfers and thread table, render prompts, and booklet of any spec: `python -m dressgen.outputs`. |
+| `dressgen/pack.py` | Design pack and design result for generative design with atelier-studio: `python -m dressgen.pack check`, `open`, `result`. See `docs/pack.md`. |
+| `data/api/` | Precomputed drafts of D1 to D4 at chart heights 104 to 152 cm in the `dressgen.api` format, with `meta.json`, the component catalogue, the English text table, the JSON Schemas (`schema/`), and the documents the app copies into a design pack (`pack/`). The web app, [atelier-studio](https://github.com/sanromd/atelier-studio), copies this folder. See `docs/api.md`. |
 | `tests/` | Seam-matching, fit and safety tests (pytest), the golden-file regression against the approved patterns in `tests/golden/`, and the projector geometry test (Node). |
-| `.claude/skills/` | `design-brief`, `new-dress-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
+| `.claude/skills/` | `design-brief`, `new-dress-design`, `generative-design`, `pattern-drafting`, `folk-embroidery-charting`, `dress-rendering`, `seamstress-booklet`, `seamstress-consultant`. |
 | `.claude/agents/` | `costume-researcher`, `pattern-drafter`, `embroidery-designer`, `render-artist`, `design-critic`. |
 | `templates/brief.md` | Design brief template: the client's own input for one design (see below). |
 | `docs/decisions.md` | Judgement calls behind the engine defaults and the example designs. |
@@ -74,7 +77,7 @@ DRESSGEN_PROJECT=$PWD PYTHONPATH=atelier python -m dressgen.build D1   # writes 
 
 ## Use with Claude Code
 
-Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent, and fix every fault they find. The rules for every session are in `CLAUDE.md`.
+Open this repository (or a design repository that contains it) in Claude Code. The skills and agents load from `.claude/`. Start a new design with the `new-dress-design` skill, design from an atelier-studio design pack with the `generative-design` skill, and review a finished package with the `seamstress-consultant` skill and the `design-critic` agent, and fix every fault they find. The rules for every session are in `CLAUDE.md`.
 
 ## Licences
 

@@ -333,6 +333,7 @@
      ]
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -389,6 +390,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -451,6 +453,7 @@
      ]
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -520,6 +523,7 @@
      ]
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -589,6 +593,7 @@
      ]
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -662,6 +667,7 @@
      ]
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -694,6 +700,7 @@
      "step": 1
     }
    ],
+   "structured": [],
    "interfaces": [
     "cb"
    ],
@@ -725,6 +732,7 @@
      "step": 1.0
     }
    ],
+   "structured": [],
    "interfaces": [
     "cb"
    ],
@@ -756,6 +764,7 @@
      "step": 1.0
     }
    ],
+   "structured": [],
    "interfaces": [
     "side"
    ],
@@ -800,6 +809,25 @@
      "min": 10.0,
      "max": 16.0,
      "step": 1.0
+    }
+   ],
+   "structured": [
+    {
+     "key": "code",
+     "type": "code",
+     "label": {
+      "code": "struct.code",
+      "values": {}
+     }
+    },
+    {
+     "key": "fabric",
+     "type": "text",
+     "label": {
+      "code": "struct.fabric",
+      "values": {}
+     },
+     "max_len": 120
     }
    ],
    "interfaces": [
@@ -857,6 +885,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -905,6 +934,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -953,6 +983,7 @@
      "step": 0.05
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -1013,6 +1044,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -1049,6 +1081,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -1104,6 +1137,7 @@
      }
     }
    ],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1145,6 +1179,7 @@
      }
     }
    ],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1186,6 +1221,7 @@
      }
     }
    ],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1205,6 +1241,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1223,6 +1260,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1254,6 +1292,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "armhole"
    ],
@@ -1273,6 +1312,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -1292,6 +1332,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -1341,6 +1382,7 @@
      "step": 0.1
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck"
    ],
@@ -1367,6 +1409,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "waist"
    ],
@@ -1398,6 +1441,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist"
    ],
@@ -1441,6 +1485,7 @@
      "step": 1.0
     }
    ],
+   "structured": [],
    "interfaces": [
     "side"
    ],
@@ -1472,6 +1517,7 @@
      "step": 0.1
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist"
    ],
@@ -1555,6 +1601,19 @@
      "step": 0.5
     }
    ],
+   "structured": [
+    {
+     "key": "bands",
+     "type": "bands",
+     "label": {
+      "code": "struct.bands",
+      "values": {}
+     },
+     "min": 2,
+     "max": 4,
+     "max_len": 120
+    }
+   ],
    "interfaces": [
     "waist",
     "hem"
@@ -1630,6 +1689,30 @@
      "min": 2.0,
      "max": 6.0,
      "step": 0.5
+    }
+   ],
+   "structured": [
+    {
+     "key": "panels",
+     "type": "count",
+     "label": {
+      "code": "struct.panels",
+      "values": {}
+     },
+     "min": 1,
+     "max": 4
+    },
+    {
+     "key": "name",
+     "type": "key",
+     "label": {
+      "code": "struct.name",
+      "values": {}
+     },
+     "choices": [
+      "gathered_skirt",
+      "welniak_skirt"
+     ]
     }
    ],
    "interfaces": [
@@ -1709,6 +1792,7 @@
      "step": 0.1
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist",
     "hem"
@@ -1786,6 +1870,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist",
     "hem"
@@ -1875,6 +1960,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist",
     "hem"
@@ -1895,6 +1981,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "hem"
    ],
@@ -1964,6 +2051,37 @@
      ]
     }
    ],
+   "structured": [
+    {
+     "key": "code",
+     "type": "code",
+     "label": {
+      "code": "struct.code",
+      "values": {}
+     }
+    },
+    {
+     "key": "name",
+     "type": "key",
+     "label": {
+      "code": "struct.name",
+      "values": {}
+     },
+     "choices": [
+      "ruffle",
+      "holan"
+     ]
+    },
+    {
+     "key": "fabric",
+     "type": "text",
+     "label": {
+      "code": "struct.fabric",
+      "values": {}
+     },
+     "max_len": 120
+    }
+   ],
    "interfaces": [
     "hem"
    ],
@@ -2001,6 +2119,25 @@
      "step": 0.5
     }
    ],
+   "structured": [
+    {
+     "key": "code",
+     "type": "code",
+     "label": {
+      "code": "struct.code",
+      "values": {}
+     }
+    },
+    {
+     "key": "fabric",
+     "type": "text",
+     "label": {
+      "code": "struct.fabric",
+      "values": {}
+     },
+     "max_len": 120
+    }
+   ],
    "interfaces": [
     "waist"
    ],
@@ -2019,6 +2156,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [
     "neck",
     "shoulder",
@@ -2042,6 +2180,7 @@
     "values": {}
    },
    "params": [],
+   "structured": [],
    "interfaces": [],
    "source": "golden",
    "excludes": {},
@@ -2058,6 +2197,17 @@
     "values": {}
    },
    "params": [],
+   "structured": [
+    {
+     "key": "fabric",
+     "type": "text",
+     "label": {
+      "code": "struct.fabric",
+      "values": {}
+     },
+     "max_len": 120
+    }
+   ],
    "interfaces": [
     "waist"
    ],
@@ -2089,6 +2239,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "neck",
     "side",
@@ -2134,6 +2285,7 @@
      "step": 0.5
     }
    ],
+   "structured": [],
    "interfaces": [
     "waist",
     "hem"
@@ -2178,6 +2330,7 @@
      "step": 1.0
     }
    ],
+   "structured": [],
    "interfaces": [],
    "source": "golden",
    "excludes": {},
@@ -2205,6 +2358,16 @@
      "min": 3.0,
      "max": 8.0,
      "step": 0.5
+    }
+   ],
+   "structured": [
+    {
+     "key": "over",
+     "type": "garment",
+     "label": {
+      "code": "struct.over",
+      "values": {}
+     }
     }
    ],
    "interfaces": [],

@@ -158,9 +158,10 @@ def test_every_skirt_has_placket_and_notches():
 
 
 def _same_api_value(a, b, tol=1.5e-3):
-    """Equal JSON values; numbers may differ by one step of the 3-decimal export rounding (CPU-specific numpy paths)."""
+    """Equal JSON values; numbers may differ by 1.5e-3 (CPU-specific numpy paths in the 3-decimal exports; flat
+    shapes are rounded to 2 decimals from inputs snapped to a 0.001 cm grid where they feed unions)."""
     if isinstance(a, bool) or isinstance(b, bool):
-        return a == b
+        return type(a) is type(b) and a == b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return abs(a - b) <= tol
     if isinstance(a, dict) and isinstance(b, dict):
@@ -170,6 +171,19 @@ def _same_api_value(a, b, tol=1.5e-3):
     return a == b
 
 
+def _first_difference(a, b, path="", tol=1.5e-3):
+    """Where two JSON values first differ beyond the rounding tolerance, for the failure message."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        if a.keys() != b.keys():
+            return f"{path}: keys {sorted(set(a) ^ set(b))}"
+        return next((d for k in a if (d := _first_difference(a[k], b[k], f"{path}/{k}", tol))), None)
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return f"{path}: length {len(a)} != {len(b)}"
+        return next((d for i, (x, y) in enumerate(zip(a, b)) if (d := _first_difference(x, y, f"{path}/{i}", tol))), None)
+    return None if _same_api_value(a, b, tol) else f"{path}: {a!r} != {b!r}"
+
+
 def test_api_data_is_current(tmp_path):
     """data/api/ (copied by atelier-studio) matches a fresh export: run `python -m dressgen.web` after a change."""
     import json
@@ -177,7 +191,10 @@ def test_api_data_is_current(tmp_path):
     from dressgen import web
     out = pathlib.Path(web.write_api_data(str(tmp_path)))
     kept = pathlib.Path(__file__).resolve().parents[1] / "data" / "api"
-    assert sorted(p.name for p in out.iterdir()) == sorted(p.name for p in kept.iterdir())
-    stale = [p.name for p in out.iterdir() if p.read_bytes() != (kept / p.name).read_bytes()
-             and not (p.suffix == ".json" and _same_api_value(json.loads(p.read_bytes()), json.loads((kept / p.name).read_bytes())))]
-    assert not stale, f"data/api is out of date: {stale[:5]}"
+    files = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+    assert files == sorted(str(p.relative_to(kept)) for p in kept.rglob("*") if p.is_file())
+    stale = [n for n in files if (out / n).read_bytes() != (kept / n).read_bytes()
+             and not (n.endswith(".json") and _same_api_value(json.loads((out / n).read_bytes()), json.loads((kept / n).read_bytes())))]
+    where = [_first_difference(json.loads((out / n).read_bytes()), json.loads((kept / n).read_bytes()))
+             for n in stale[:5] if n.endswith(".json")]
+    assert not stale, f"data/api is out of date: {stale[:5]} {where}"

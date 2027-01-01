@@ -1,0 +1,6 @@
+{"garment_kinds": ["blouse", "skirt"], "variants": 2,
+ "wearer": {"label": "Wearer 1", "chart_height_cm": 110,
+            "measurements": {"chest": {"value": 60, "source": "tape", "status": "confirmed"},
+                             "head": {"value": 51, "source": "estimate", "status": "not_confirmed"}}},
+ "embroidery": "hand", "renders": false, "repository_images": false,
+ "description": "A blouse and a circle skirt for a parade."}

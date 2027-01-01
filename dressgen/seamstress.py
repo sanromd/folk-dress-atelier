@@ -48,7 +48,7 @@ SEWING = {
         'Open the hair clip. Put its top arm across the back of the bow, under the tails. Wrap the 6 cm piece round the centre and the top arm as the knot. Pull it snug. Cut the end to leave a 1 cm lap at the back. Slip-stitch the lap.',
         'Print the flower drawing hair_flowers_d1_transfer_1to1.pdf at 100 %. Check the 10 mm scale bar. Trace the ceibo on the red felted wool or stiffened cotton. Trace the dahlia on the pink.',
         'Embroider each flower in a frame with the threads and stitches on the drawing. Then cut each flower on its outer line, in one layer. The ceibo is about 39 x 23 mm. The dahlia is about 32 mm across.',
-        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower with 4 stitches through the knot or the loop. Keep the stitches clear of the clip.',
+        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower on with 8 small stitches through the knot or the loop: 4 round its centre, and 4 near its outer edge so no petal can catch or pull. Keep the stitches clear of the clip.',
         'Close the clip. Make sure that it opens and closes freely. Wear the bow on one side of the low bun.',
     ],
     "d1_bow_tie": [
@@ -58,7 +58,7 @@ SEWING = {
         'Do not use a clip: it is a small hard part at this size. Put the hair tie across the back of the bow, under the tails. Wrap the 6 cm piece round the centre and the tie as the knot. Pull it snug. Cut the end to leave a 1 cm lap at the back. Slip-stitch the lap.',
         'Print the flower drawing hair_flowers_d1_transfer_1to1.pdf at 100 %. Check the 10 mm scale bar. Trace the ceibo on the red felted wool or stiffened cotton. Trace the dahlia on the pink.',
         'Embroider each flower in a frame with the threads and stitches on the drawing. Then cut each flower on its outer line, in one layer. The ceibo is about 39 x 23 mm. The dahlia is about 32 mm across.',
-        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower with 4 stitches through the knot or the loop. Do not sew through the hair tie.',
+        'Sew the dahlia over the knot. Sew the ceibo above the dahlia, with its tip pointing up and out. Sew each flower on with 8 small stitches through the knot or the loop: 4 round its centre, and 4 near its outer edge so no petal can catch or pull. Do not sew through the hair tie.',
         'Put the tie round the low bun, with the bow on one side.',
     ],
     "applique": [
@@ -100,7 +100,7 @@ SEWING = {
         "Work the trim on each centre-front piece before you sew the princess seams.",
         "Put the inner points of the 12 mm teal sawtooth ribbon on the trim line, 0.9 cm from the centre-front seam line. Run the ribbon from the neck cut edge to the waist cut edge, so the seams catch its ends. Stitch it down its centre.",
         "Couch the rosa cord on each front separately. Row 1 is at the neck. On the front that is on your left in the front view (the wearer's right front), the cord touches the button marks of rows 1, 3 and 5. On the other front, it touches the button marks of rows 2 and 4. Between two rows, the cord meets the centre-front seam line halfway between them, as the front view shows. Start the cord under the row-1 mark and stop it under the row-5 mark. Take each cord end at the seam line 0.5 cm into the seam allowance, so the edge seam catches it. The cord never crosses the opening. Stitch the cord down along its full length.",
-        "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord corners and ends.",
+        "Sew the 11 mm covered buttons flat on the button marks, 2.7 cm from the seam line, over the cord corners and ends. Sew each through its shank with 6 to 8 passes of doubled thread and fasten off on the wrong side.",
     ],
     "d4_gorset_trim_dots": [
         "Work the trim on each centre-front piece before you sew the princess seams.",

@@ -9,6 +9,8 @@ Approved step wording:           python3 tools/freeze_golden.py --steps   (tests
 For an approved change:          python3 tools/freeze_golden.py --replace D1-S D3-H-1
     replaces those pieces in every golden file, with the checks and the fabric lines that change with them, and
     prints what changed.
+Approved check wording:          python3 tools/freeze_golden.py --checks   (the checks of every golden file only;
+    it prints each change and stops when a check starts failing or the number of checks changes, unless --force)
 """
 import json
 import math
@@ -133,6 +135,26 @@ def main():
     if "--steps" in sys.argv:
         json.dump(steps_snapshot(), open(os.path.join(OUT, "steps.json"), "w"), indent=1, ensure_ascii=False)
         print("wrote tests/golden/steps.json")
+        return
+    if "--checks" in sys.argv:
+        # wording only: a check that starts failing, or a check added or removed, is a pattern change (--force)
+        force = "--force" in sys.argv
+        for did, s, sz in cases():
+            path = os.path.join(OUT, f"{did}_{s}.json")
+            with open(path) as f:
+                old = json.load(f)
+            new = snapshot(did, sz)["checks"]
+            if old["checks"] == new:
+                continue
+            same = len(old["checks"]) == len(new) and all(a["ok"] == b["ok"] or b["ok"] for a, b in zip(old["checks"], new))
+            for a, b in zip(old["checks"], new):
+                if a != b:
+                    print(f"{did}_{s}: ok {a['ok']} -> {b['ok']}: {a['text']!r} -> {b['text']!r}")
+            if not same and not force:
+                sys.exit(f"{did}_{s}: a check fails now, or the number of checks changed; not written (--force)")
+            old["checks"] = new
+            with open(path, "w") as f:
+                json.dump(old, f, indent=0)
         return
     if "--replace" in sys.argv:
         replace(set(sys.argv[sys.argv.index("--replace") + 1:]))

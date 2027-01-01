@@ -16,7 +16,7 @@ Client items win over research defaults. Safety rules win over client items: a c
 - [client] height_cm: 110
 - [client] measurements_cm: chest 60, waist 56, hip 64, back_waist 26.5, arm 38, outside_leg 66, shoulder 9.2, head 51, neck 27
 - [client] colouring: skin <...>, eyes <...>, hair <...>
-- [client] movement: <how she moves at the event: parade, dancing, sitting on the floor>
+- [client] movement: <how the wearer moves at the event: parade, dancing, sitting on the floor>
 
 ## Occasion
 - [client] event: <name, date, place, indoor or outdoor, weather>
@@ -28,7 +28,7 @@ Client items win over research defaults. Safety rules win over client items: a c
 
 ## Inspiration
 - [client] image: brief/inspiration/01-photo.jpg, photo, note: the square neckline and the wide sleeve band
-- [client] note: the skirt should swing when she turns
+- [client] note: the skirt should swing when the wearer turns
 <!-- An image is "file, kind (photo, sketch or swatch), note: the client's note". A note is free text from the client's board. Marked regions of an image go to the section of their element type (Garments, Motifs, Palette), each with "from <file> region <n>". atelier-studio writes this section when it exports a project. -->
 
 ## Palette

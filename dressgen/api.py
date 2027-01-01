@@ -12,7 +12,9 @@ Request (all lengths in cm):
      "measurements": {"chest": 61, ...}, optional with a size (values replace the chart values), required without
      "equipment": {"machine": true, "overlocker": true, "coverstitch": false, "hand": true},
      "fabrics": {"<fabric name>": {"width_cm": 150, "shrinkage_pct": 3}},
-     "default_fabric_width_cm": 140}     optional: width for every fabric not listed in "fabrics"
+     "default_fabric_width_cm": 140,     optional: width for every fabric not listed in "fabrics"
+     "strict": true}                     optional with "spec": a code for every value out of range, invalid choice,
+                                         and unknown key, in place of clamping (spec.validate)
 
 Every text in the answer is {"code": ..., "values": {...}}; strings_en() gives the English table. Errors come
 back as {"api": 1, "error": {"code": ..., "values": ...}}, never as an exception.
@@ -31,6 +33,7 @@ from .blocks import skirt_length
 from .geom import polylen, sa_summary
 from .placement import placements
 from . import flat as FL
+from . import notions as NO
 from . import spec as SP
 from . import steps as ST
 from . import tolerance as TL
@@ -128,7 +131,7 @@ def draft(req: dict) -> dict:
         sp = SP.load(did)
     else:
         sp = spec_in
-        errs = SP.validate(sp)
+        errs = SP.validate(sp, strict=bool(req.get("strict")))
         if errs:
             return {"api": API_VERSION, "error": to_json(errs[0]), "errors": to_json(errs)}
         did = sp["id"]
@@ -143,16 +146,30 @@ def draft(req: dict) -> dict:
     D = DZ.DESIGNS.get(did) if spec_in is None else None
     ctx = SP.draft(sp, sz)
     ps = ctx.pieces
-    pls = placements(sp["placements"], sz.code, ps, sz) if sp.get("placements") else []
+    flags = []
+    pl_codes = {}
+    from . import embfmt
+    if isinstance(sp.get("placements"), dict):
+        pls = []
+        for pl, codes in embfmt.place(sp["placements"], ctx, did):
+            if pl is not None:
+                pls.append(pl)
+                pl_codes[id(pl)] = codes
+            else:
+                flags += [dict(severity="error", text=c) for c in codes]
+    else:
+        pls = placements(sp["placements"], sz.code, ps, sz) if sp.get("placements") else []
     seams, groups, seam_flags = SW.seams_and_notches(ps, ctx.joins)
     types = {(p.code, e.name): SW.seam_type(p, e, eq) for p in ps for e in p.edges}
     design_fabrics = D["fabrics"] if D else [tuple(f) for f in sp.get("fabrics", [])]
     lay = LY.yardage(ps, {pl.piece for pl in pls}, design_fabrics, fabrics=req.get("fabrics"),
                      default_width=req.get("default_fabric_width_cm"))
-    flags = list(seam_flags) + SW.seam_check_flags(ps, types)
+    flags = list(seam_flags) + SW.seam_check_flags(ps, types) + flags
     for f, v in lay.items():
         if v["width_source"] == "guess":
             flags.append(dict(severity="info", text=T("flag.fabric_width_guess", fabric=f, w=v["width_cm"])))
+    if not D and any(isinstance(n, str) for n in sp.get("notions", [])):
+        flags.append(dict(severity="warning", text=T("flag.notions_text")))
     for k, s in src.items():
         if s == "estimate":
             flags.append(dict(severity="info", text=T("flag.measurement_estimate", key=T(f"measure.{k}.label"),
@@ -191,12 +208,17 @@ def draft(req: dict) -> dict:
                      frame_cm=LY.FRAME, pieces=counts.get(f, [])) for f, v in lay.items()],
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None,
-                         transfer=pl.key in MOTIFS)
+                         transfer=pl.key in MOTIFS or id(pl) in pl_codes,
+                         **({"checks": [dict(severity="error" if c.code in embfmt.ERRORS else "warning", text=c)
+                                        for c in pl_codes[id(pl)]]} if id(pl) in pl_codes else {}))
                     for pl in pls],
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
-        notions=DZ.notions(did, sz, ps) if D else sp.get("notions", []),
+        flat_back=FL.flat(ctx, "back"),
+        notions=DZ.notions(did, sz, ps) if D else [NO.line(n) for n in (
+            [n for n in sp.get("notions") or [] if isinstance(n, str)] + NO.items_for(sp.get("notions") or [], ctx))],
+        notion_items=[] if D else NO.items_for(sp.get("notions") or [], ctx),
     )
     return to_json(out)
 

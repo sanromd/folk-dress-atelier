@@ -35,6 +35,11 @@ BUTTON_EXT, BUTTON_FACING = 1.5, 4.0   # back button extension and fold-back fac
 STAND_PAST_CB = 1.0     # cm the button-stand interfacing reaches past the CB line into the back (step.interface_stand)
 BUTTONHOLE = 1.2       # cm, horizontal buttonhole for the 10 mm back buttons (step.buttons_back)
 BUTTON_SPACING = 7.0    # cm, largest spacing of the back buttons of a dress bodice (owner decision)
+BUTTON_CLEAR = 1.5      # cm, lowest blouse button above the top of the skirt waistband (inferred)
+SASH_CLEAR = 2.0        # cm, a tied sash end stops this far above an embroidered skirt band (inferred)
+KNOT_TAKE = 12.0        # cm of each sash end used by a flat knot in a sash folded to SASH_BAND (inferred; tie a toile)
+SASH_BAND = 7.0         # cm, worn width of a sash folded lengthwise round the waistband (inferred)
+KNOT_X = 5.0            # cm, the sash knot sits this far beside the centre back, clear of the waistband button
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
@@ -76,6 +81,7 @@ class Component:
     excludes: Dict[str, tuple] = field(default_factory=dict)   # slot -> types that do not combine with it
     needs: Dict[str, tuple] = field(default_factory=dict)      # slot -> types it requires
     hidden: bool = False            # used by D1-D4 specs, not offered in the picker
+    structured: List["Struct"] = field(default_factory=list)   # values that are not number or choice parameters
 
     def values(self, given):
         """Parameter values: the defaults with the given values on top, clamped to the ranges."""
@@ -83,7 +89,10 @@ class Component:
         given = given or {}
         for p in self.params:
             v = given.get(p.key, p.default)
-            if p.unit in ("cm", "ratio", "fraction", "count") and v is not None and not isinstance(v, (list, dict, str)):
+            if p.unit in ("cm", "ratio", "fraction", "count") and not (
+                    isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)):
+                v = p.default                     # not a number: the default (spec.validate(strict=True) names it)
+            if p.unit in ("cm", "ratio", "fraction", "count") and v is not None:
                 v = float(v)
                 if p.min is not None:
                     v = max(v, p.min)
@@ -91,6 +100,8 @@ class Component:
                     v = min(v, p.max)
                 if p.unit == "count":
                     v = int(round(v))
+            elif p.unit == "bool" and not isinstance(v, bool):
+                v = p.default
             elif p.choices and v not in p.choices:
                 v = p.default
             out[p.key] = v
@@ -100,8 +111,31 @@ class Component:
 
     def json(self):
         return dict(slot=self.slot, type=self.type, kinds=list(self.kinds), label=T(f"component.{self.slot}.{self.type}"),
-                    params=[p.json() for p in self.params], interfaces=list(self.interfaces), source=self.source,
+                    params=[p.json() for p in self.params], structured=[v.json() for v in self.structured],
+                    interfaces=list(self.interfaces), source=self.source,
                     excludes={k: list(v) for k, v in self.excludes.items()}, needs={k: list(v) for k, v in self.needs.items()})
+
+
+@dataclass
+class Struct:
+    """A structured value of a component (spec `params`), outside the number and choice parameters of the picker:
+    text (a fabric name), code (an own piece code), garment (the code of another garment of the spec), count, key
+    (one of `choices`, a text key), or bands (a list of {ratio, fabric} whose ratios add up to 1)."""
+    key: str
+    type: str
+    min: Optional[float] = None
+    max: Optional[float] = None
+    choices: Optional[List[str]] = None
+    max_len: int = 120
+
+    def json(self):
+        d = dict(key=self.key, type=self.type, label=T(f"struct.{self.key}"))
+        for k in ("min", "max", "choices"):
+            if getattr(self, k) is not None:
+                d[k] = getattr(self, k)
+        if self.type in ("text", "bands"):
+            d["max_len"] = self.max_len
+        return d
 
 
 REGISTRY: Dict[tuple, Component] = {}
@@ -681,12 +715,22 @@ def _bodice(ctx, style, p):
         back.labels.append((T("label.cb"), (0.6, low_yb - 2), 0.4))
         if style == "blouse":
             n_btn = cb["buttons"] or (4 if sz.height < 140 else 5)
-            span = bk.pts["CW"][1] - CNb[1] - 1.0
+            # a blouse worn tucked into a skirt with a waistband: the lowest button sits BUTTON_CLEAR above the top
+            # of the waistband, or of a sash worn over it (SASH_BAND wide, centred on the waistband), so no button is
+            # hidden or pressed under it; else the lowest is 0.5 cm below the waist. Buttons at most BUTTON_SPACING
+            # apart.
+            w = skirt_waistband(ctx) or 0.0
+            over = max(w, w / 2 + SASH_BAND / 2 if has_sash(ctx) else 0.0)
+            span = max(bk.pts["CW"][1] - CNb[1] - (1.5 + over + BUTTON_CLEAR if over else 1.0), 2.0)
+            n_btn = cb["buttons"] or max(n_btn, math.ceil(span / BUTTON_SPACING - 1e-9) + 1)
         else:
             # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
             # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
             n_btn = cb["buttons"] or max(4, math.ceil((low_yb - CNb[1]) / BUTTON_SPACING) + 1)
             span = low_yb - CNb[1] - 2.5
+        n_btn = max(int(n_btn), 2)
+        if span / (n_btn - 1) > BUTTON_SPACING + 1e-6:        # a count the user set, too far apart
+            ctx.checks.append((1, False, T("check.button_spacing", cm=span / (n_btn - 1), max=BUTTON_SPACING)))
         for i in range(n_btn):
             y = CNb[1] + 1.5 + i * span / (n_btn - 1)
             # horizontal buttonhole, 12 mm: from 0.3 cm past the CB line (in the extension) into the body, so the
@@ -1691,15 +1735,67 @@ def draft_petticoat(ctx, p):
     ctx.step("petticoat_casing", 80, pieces=[t1.code], values=dict(l=ctx.sz.waist - 4.0))
 
 
+def _spec_comps(ctx, kind=None):
+    """(garment, component) pairs of the spec that a draft can read: dicts only, of the garment kind if given."""
+    comps = ctx.spec.get("garments") if isinstance(ctx.spec, dict) else None
+    for g in comps if isinstance(comps, list) else []:
+        if isinstance(g, dict) and (kind is None or g.get("kind") == kind) and isinstance(g.get("components"), list):
+            for c in g["components"]:
+                if isinstance(c, dict) and (c.get("params") is None or isinstance(c.get("params"), dict)):
+                    yield g, c
+
+
+def _clamped(c, key):
+    """A component's parameter as the draft uses it: the default for a wrong type, clamped to its range."""
+    comp = REGISTRY.get((c.get("slot"), c.get("type")))
+    return comp.values(c.get("params"))[key] if comp else None
+
+
+def skirt_waistband(ctx):
+    """Finished width of the waistband of the first skirt in the spec, or None (no skirt with a waistband)."""
+    return next((_clamped(c, "width") for _, c in _spec_comps(ctx, "skirt")
+                 if c.get("slot") == "waist" and c.get("type") == "waistband"), None)
+
+
+def has_sash(ctx):
+    return any(isinstance(g, dict) and g.get("kind") == "sash" for g in ctx.spec.get("garments") or [])
+
+
+def band_hang(ctx):
+    """How far a tied sash end may hang below its tie point before it reaches an embroidered ring band over a circle
+    skirt: from the tie point (the middle of the waistband) to SASH_CLEAR above the band's top edge; None without a
+    drafted band skirt (spec.validate puts the sash after that skirt)."""
+    wbw = skirt_waistband(ctx) or 0.0
+    for _, c in _spec_comps(ctx, "band"):
+        if c.get("type") != "ring_band":
+            continue
+        sk = ctx.garments.get(c["params"].get("over")) if c.get("params") else None
+        if sk is None or not sk.pieces or not {"join_out", "waist"} <= {e.name for e in sk.pieces[0].edges}:
+            continue
+        q = sk.pieces[0]
+        depth = math.hypot(*q.edge("join_out").pts[0]) - math.hypot(*q.edge("waist").pts[0])
+        return depth - _clamped(c, "width") / 2 + wbw / 2 - SASH_CLEAR
+    return None
+
+
 @component("sash", "rebozo", ("sash",), [Param("width", "cm", 25.0, 15.0, 35.0, 1.0),
                                          Param("free_end", "cm", TIE_MAX, 20.0, TIE_MAX, 1.0)], source="golden")
 def draft_rebozo(ctx, p):
     """Rebozo sash: wraps the waistband once and is tied at the centre back. Each free end, untied and measured from
     the tie point to the tip of the fringe, is at most 35 cm (project rule, EN 14682 gives 36 cm), so length =
-    waistband girth + 2 x free end. The 6 cm fringe is pulled from each end inside that length (no end allowance)."""
+    waistband girth + 2 x free end. Over a circle skirt with an embroidered ring band, the free end is shorter, so,
+    tied (the knot takes KNOT_TAKE of each end), the end stops SASH_CLEAR above the band. The 6 cm fringe is pulled from each end inside that length (no
+    end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
-    L = float(math.floor(girth + 2 * p["free_end"]))   # whole cm, rounded down so the free ends stay within the limit
+    hang = band_hang(ctx)                  # tied, the ends stop above an embroidered skirt band, so the fringe never rubs it
+    free_end = p["free_end"]
+    if hang is not None:
+        lo = next(q.min for q in REGISTRY[("sash", "rebozo")].params if q.key == "free_end")
+        if hang + KNOT_TAKE < lo:                       # too little room: keep a sash that ties, and say so
+            ctx.checks.append((4, False, T("check.sash_band", need=lo - KNOT_TAKE, hang=hang)))
+        free_end = max(min(free_end, hang + KNOT_TAKE), lo)
+    L = float(math.floor(girth + 2 * free_end))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
     free = (L - girth) / 2
     s = G.sash(ctx.g.prefix, T("piece.rebozo_sash"), L, w, ctx.g.fabric,
@@ -1708,9 +1804,11 @@ def draft_rebozo(ctx, p):
         if e.name in ("left", "right"):     # the fringe is pulled from the cut length: no allowance at the ends
             e.sa = 0.0
     ctx.add(s)
-    ctx.ties.append(dict(piece=s.code, free=free))     # the free end includes the fringe
-    for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2), ("rebozo_tie", 99)):
+    ctx.ties.append(dict(piece=s.code, free=free, band=hang is not None and free_end < p["free_end"]))
+    wbw = skirt_waistband(ctx) or 3.0
+    for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2)):
         ctx.step(k, ph, pieces=[s.code], figure=False)
+    ctx.step("rebozo_tie", 99, pieces=[s.code], figure=False, values=dict(w=wbw, chain=wbw + 2.0))
 
 
 @component("band", "ring_band", ("band",), [Param("width", "cm", 5.0, 3.0, 8.0, 0.5)], source="golden")
@@ -1730,3 +1828,19 @@ def draft_ring_band(ctx, p):
     for k, ph in (("band_match", 76), ("band_turn", 77), ("band_topstitch", 78)):
         ctx.step(k, ph, pieces=[b.code], figure=k == "band_topstitch",
                  joins=[((b.code, "seam_a"), (b.code, "seam_b"))] if k == "band_match" else [])
+
+
+# ================================================================================================ structured values
+_FABRIC = Struct("fabric", "text")
+_OWN_CODE = Struct("code", "code")
+STRUCTURED = {
+    ("skirt", "circle"): [Struct("bands", "bands", 2, 4)],
+    ("skirt", "gathered"): [Struct("panels", "count", 1, 4), Struct("name", "key", choices=["gathered_skirt", "welniak_skirt"])],
+    ("hem", "ruffle"): [_OWN_CODE, Struct("name", "key", choices=["ruffle", "holan"]), _FABRIC],
+    ("waist", "waistband"): [_OWN_CODE, _FABRIC],
+    ("closure", "placket"): [_OWN_CODE, _FABRIC],
+    ("peplum", "tabs"): [_FABRIC],
+    ("band", "ring_band"): [Struct("over", "garment")],
+}
+for _k, _v in STRUCTURED.items():
+    REGISTRY[_k].structured = list(_v)

@@ -1841,28 +1841,35 @@
 "kind": "buttonhole",
 "pos": [
 0.3,
-12.1
+8.9
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-21.1
+14.7
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-30.1
+20.5
 ]
 },
 {
 "kind": "buttonhole",
 "pos": [
 0.3,
-39.1
+26.3
+]
+},
+{
+"kind": "buttonhole",
+"pos": [
+0.3,
+32.1
 ]
 }
 ]
@@ -6346,7 +6353,7 @@
 },
 {
 "code": "D1-S",
-"name": "Rebozo sash",
+"name": "Rebozo sash (adapted)",
 "cut": "Cut 1",
 "fabric": "cotton stripe celeste/ivory",
 "note": "6 cm fringe pulled from each end, inside the length; each free end 35.0 cm with the fringe, untied",
@@ -7911,7 +7918,7 @@
 "checks": [
 {
 "ok": true,
-"text": "Lowest hem is 27.9 cm above the floor (at least 15 cm so she does not step on it)."
+"text": "Lowest hem is 27.9 cm above the floor (at least 15 cm so the wearer does not step on it)."
 },
 {
 "ok": true,
