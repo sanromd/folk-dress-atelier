@@ -4,6 +4,7 @@
   and limits, and the notions as data. It matches spec.validate(strict=True) in structure; rules across fields (a
   band's ratios adding up to 1, a code used twice, a component that does not fit the garment kind) stay in the engine.
 - embroidery-1.json: the embroidery format (docs/embroidery.md).
+- pack-1.json, pack-request-1.json, and result-1.json: the design pack and the design result (dressgen/pack.py).
 """
 from __future__ import annotations
 
@@ -149,4 +150,7 @@ def spec_schema():
 
 def all_schemas() -> dict:
     """File name -> schema, for data/api/schema/."""
-    return {f"spec-{SPEC_VERSION}.json": spec_schema(), f"embroidery-{F.FORMAT}.json": embroidery_schema()}
+    from .pack import schemas
+    out = {f"spec-{SPEC_VERSION}.json": spec_schema(), f"embroidery-{F.FORMAT}.json": embroidery_schema()}
+    out.update(schemas())
+    return out

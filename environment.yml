@@ -11,6 +11,7 @@ dependencies:
   - trimesh
   - scipy
   - pytest
+  - jsonschema
   - pip
   - pip:
       - pyembroidery
