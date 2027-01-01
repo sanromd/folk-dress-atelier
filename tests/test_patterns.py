@@ -201,7 +201,7 @@ def test_api_data_is_current(tmp_path):
 
 
 def test_engine_files_are_enough_for_the_browser(tmp_path):
-    """meta.json engine_files (what atelier-studio copies into Pyodide) holds every module that dressgen.api needs:
+    """meta.json engine_files (what atelier-studio copies into Pyodide) holds every module that the browser worker imports (dressgen.api and dressgen.web):
     a copy with only those files drafts a chart size and an own-measurements design."""
     import pathlib
     import shutil
@@ -212,7 +212,7 @@ def test_engine_files_are_enough_for_the_browser(tmp_path):
     for f in ENGINE_FILES:
         (tmp_path / "dressgen" / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src / f, tmp_path / "dressgen" / f)
-    code = ("import sys; sys.path.insert(0, sys.argv[1]); from dressgen import api, spec as SP, sizes; "
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); from dressgen import api, web, spec as SP, sizes; "
             "api.components(); SP.draft(SP.load('D1'), sizes.SIZES['110']); print('ok')")
     r = subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path)], capture_output=True, text=True, timeout=300)
     assert r.stdout.strip().endswith("ok"), r.stderr[-2000:]
