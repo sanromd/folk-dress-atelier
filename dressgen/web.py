@@ -110,7 +110,7 @@ def generate(design_id, measurements="110"):
 
 ENGINE_FILES = ["__init__.py", "strings.py", "sizes.py", "geom.py", "blocks.py", "garments.py", "embroidery.py", "charts.py",
                 "compositions.py", "placement.py", "designs.py", "layout.py", "checks.py", "seamstress.py", "sewing.py",
-                "components.py", "spec.py", "steps.py", "tolerance.py", "flat.py", "api.py", "web.py",
+                "components.py", "spec.py", "steps.py", "tolerance.py", "flat.py", "notions.py", "embfmt.py", "api.py", "web.py",
                 "specs/D1.json", "specs/D2.json", "specs/D3.json", "specs/D4.json"]
 
 # Chart heights precomputed in the API format (data/api/): the heights that the golden-file regression
