@@ -96,7 +96,7 @@ def test_write_all(tmp_path):
     pr = open(files["render_prompts"], encoding="utf-8").read()
     assert "exactly these pieces and nothing else" in pr
     assert "skin warm olive, eyes brown, hair brown" in pr and "#a4161a" in pr and "Also avoid: black" in pr
-    assert "china poblana bead bands" in pr and "cotton lawn, ivory" in pr
+    assert "China Poblana bead bands" in pr and "cotton lawn, ivory" in pr
     assert "110 cm tall" in pr                           # the wearer in the brief, not the size drafted to grow into
     pdf = PdfReader(files["booklet"])
     text = " ".join(p.extract_text() for p in pdf.pages)
@@ -126,3 +126,35 @@ def test_palette_colours_by_place():
     assert cols["fabric:cotton-linen, cochineal"] == "#a4161a" and "fabric:cotton-linen, emerald" not in cols
     assert cols["fabric:cotton stripe celeste/ivory"] == "#f2ead8"
     assert cols["word:cotton-linen, emerald"] == O.COLOUR_WORDS["emerald"]      # no palette colour: the fabric's word
+
+
+def test_wearer_height_and_size():
+    from dressgen import brief as BR
+    import tempfile
+    for text, h, size in (("113", 113.0, "116"), ("about 4 years, 110", None, "110"), ("300", None, "110")):
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
+            f.write(BRIEF.replace("height_cm: 110", f"height_cm: {text}"))
+        b = BR.parse(f.name)
+        assert O.wearer_height(b) == h and O.size_for(O.wearer_height(b)) == size
+    assert O.size_of("113").height == 116 and O.size_of("122").height == 122
+
+
+def test_hem_on_the_wearer(tmp_path):
+    bp = tmp_path / "brief.md"
+    bp.write_text(BRIEF, encoding="utf-8")
+    sp = renamed()
+    ctx = SP.draft(sp, SIZES["152"])
+    clear, ok, text = O.wearer_hem(ctx, 110.0)                 # a 152 cm skirt on a 110 cm wearer
+    assert not ok and text.code == "check.hem_wearer" and text.values["up"] > 0
+    files = O.write_all(sp, str(tmp_path / "out"), None, str(bp), "152")
+    txt = " ".join(p.extract_text() for p in PdfReader(files["booklet"]).pages)
+    assert "growth tuck" in txt
+    assert "taken up with a growth tuck" in open(files["render_prompts"], encoding="utf-8").read()
+
+
+def test_order_of_work_reads_no_prose(tmp_path):
+    emb = copy.deepcopy(D1_EMB)
+    emb["motifs"][1]["name"] = "Garland after assembly step two"
+    files = O.write_all(renamed(), str(tmp_path / "out"), emb, None, "110")
+    txt = " ".join(p.extract_text() for p in PdfReader(files["booklet"]).pages)
+    assert "Order of work" in txt and "Embroidery: Garland after assembly step two" in txt

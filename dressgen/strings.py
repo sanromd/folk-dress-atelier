@@ -116,6 +116,7 @@ EN = {
     "word.chest": "chest",
     "check.huipil_neck": "Huipil neck opening {{perim, f1}} cm; head {{head, f1}} cm ({{source}}); needs head + 5 cm to pass over the head.",
     "check.gorset_strap": "Gorset strap ends {{cm, f1}} cm inside the blouse shoulder point (at least 2 cm so the puff sleeve shows).",
+    "check.hem_wearer": "On the wearer ({{h, g}} cm tall), the lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm). When it is less, take the hem up by at least {{up, f1}} cm for now with a growth tuck, and let it down as the wearer grows.",
     "check.hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so she does not step on it).",
     "check.band_match": "Curved band quarter {{band, f1}} cm matches the skirt join {{join, f1}} cm.",
     "check.ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled).",

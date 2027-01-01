@@ -165,3 +165,30 @@ def test_notion_safety():
     drafted = {(n["kind"], n["garment"]) for n in r["notion_items"][1:]}       # the draft adds what its pieces need
     assert all(n["source"] == "draft" for n in r["notion_items"][1:]) and ("button", "A") not in drafted
     assert {("button", "B"), ("elastic", "P"), ("lace", "P")} <= drafted
+
+
+def test_closures_are_counted_per_garment():
+    four = dict(BUTTONS)                                       # D1 blouse A has 4 buttonholes at 110 cm
+    assert _notion_checks(_with_notions(four), "110") == {}
+    assert _notion_checks(_with_notions(*[dict(four, name=f"button {i}") for i in range(5)]), "110") == \
+        {"notion.hard_parts": False}                           # 20 buttons in five notions: more than the marks
+    zip_ = {"kind": "zip", "name": "zip", "count": 1, "hard": True, "use": "closure", "at": "back", "garment": "A"}
+    assert _notion_checks(_with_notions(zip_), "110") == {"notion.hard_parts": False}   # A closes with buttons
+
+
+@pytest.mark.parametrize("bad", [
+    {"garments": [{"code": "A", "kind": "blouse", "fabric": 3, "components": []}]},
+    {"title": "   "}])
+def test_non_strict_draft_refuses_bad_types(bad):
+    sp = dict(copy.deepcopy(SP.load("D1")), **bad)
+    assert SP.validate(sp, strict=True)
+    if "garments" in bad:
+        assert SP.validate(sp)                                # refused before the draft, not a crash
+
+
+def test_structured_values_of_the_wrong_type_are_refused():
+    sp = copy.deepcopy(SP.load("D1"))
+    sp["garments"][1]["components"][1]["params"]["fabric"] = ["linen"]
+    assert "spec.value" in codes(SP.validate(sp))
+    sp["garments"][1]["components"][1]["params"]["fabric"] = "  "
+    assert SP.validate(sp, strict=True) and list(validator().iter_errors(sp))

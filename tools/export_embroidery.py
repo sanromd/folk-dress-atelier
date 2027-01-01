@@ -24,8 +24,8 @@ def d1() -> dict:
                                "and cempasúchil; satin and long-and-short on the conventions of floral embroidery "
                                "(docs/research/references.md)")
     poblana = F.from_chart("poblana_band", C.poblana_band(2), "new", period_cells=24)
-    poblana.update(name="Cross-stitch band in the style of china poblana bead bands (no beads)",
-                   source="Original chart in the style of the geometric beadwork of china poblana blouses "
+    poblana.update(name="Cross-stitch band in the style of China Poblana bead bands (no beads)",
+                   source="Original chart in the style of the geometric beadwork of China Poblana blouses "
                           "(en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch "
                           "with no beads (no small hard parts for the youngest sizes)")
     return {"embroidery": 1, "motifs": [poblana, band], "placements": [
@@ -34,7 +34,7 @@ def d1() -> dict:
          "mirror": True, "ground": IVORY, "note": "Mirrored across the CF fold."},
         {"motif": "poblana_band", "piece": "A-4", "layout": "row", "anchor": {"bbox": [0, 0.25]}, "offset_mm": [10, 5],
          "to": {"bbox": [1, 0.25]}, "to_offset_mm": [-10, 5], "align": "centre", "across": ["left", "right"],
-         "ground": IVORY, "note": "Centred on the outer half of the sleeve band."},
+         "ground": IVORY, "note": "On the outer half of the sleeve band, between the seam margin and the fold line."},
         {"motif": "d1_skirt_band", "piece": "E", "layout": "between", "edges": ["inner", "outer"], "inset_mm": 6,
          "across": ["seam_a", "seam_b"], "ground": IVORY, "note": "Garland along the curved band over the skirt join."}]}
 

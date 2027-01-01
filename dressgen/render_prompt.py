@@ -101,7 +101,7 @@ def _colour_words(m) -> str:
     seen = {}
     for e in m["elements"] if "elements" in m else [{"thread": t} for t in m["chart"]["key"].values()]:
         seen[e["thread"]] = m["threads"][e["thread"]]["hex"]
-    return ", ".join(f"{k.replace('_', ' ')} ({v})" for k, v in seen.items())
+    return ", ".join(f"{E.thread_words(k)} ({v})" for k, v in seen.items())
 
 
 def _stitch_words(m) -> str:
@@ -122,8 +122,12 @@ def embroidery_lines(spec, placed, ctx=None, back=False) -> dict:
         if p is None:
             continue
         piece = P.get(p.piece)
+        g_code = p.piece.split("-")[1]
+        ring = (p.piece.endswith("-4") and ctx is not None and g_code in ctx.garments and
+                ctx.garments[g_code].kind in ("blouse", "dress")) or \
+            (ctx is not None and g_code in ctx.garments and ctx.garments[g_code].kind == "band")
         on_back = piece is not None and "back" in str(piece.name).lower()
-        if on_back != back:
+        if not ring and on_back != back:      # a band round the sleeve or the skirt shows in both views
             continue
         m = M[p.key]
         v = getattr(p.anchor, "values", {})
@@ -152,11 +156,18 @@ def _closure_back(g) -> str:
             "placket": "a placket opening and one button at the centre back of the waistband"}.get(t, str(T(f"component.closure.{t}")).lower())
 
 
-def _hem_words(ctx) -> str:
+def _hem_words(ctx, brief=None) -> str:
+    """The lowest hem's height above the floor on the wearer (the brief's height, else the drafted size)."""
+    from .outputs import outside_leg, wearer_height
     lowest = max((g.finished_length for g in ctx.garments.values() if g.finished_length is not None), default=None)
     if lowest is None:
         return ""
-    return f" The lowest hem is {ctx.sz.outside_leg - lowest:.0f} cm above the floor (from the draft)."
+    from .checks import HEM_CLEARANCE
+    h = wearer_height(brief)
+    clear = (outside_leg(h) if h is not None else ctx.sz.outside_leg) - lowest
+    if clear < HEM_CLEARANCE:                   # the booklet has the hem taken up with a growth tuck
+        return f" The lowest hem is {HEM_CLEARANCE:.0f} cm above the floor (taken up with a growth tuck)."
+    return f" The lowest hem is {clear:.0f} cm above the floor (from the draft)."
 
 
 def _twirl_rings(gs) -> str:
@@ -219,7 +230,7 @@ def prompts(spec, ctx, placed, brief) -> dict:
         if g.kind == "sash":
             back_bits.append("sash tied at the centre back with its free ends hanging down")
     palette = _brief_values(brief, "Palette", "colour")
-    outfit = "Outfit, exactly these pieces and nothing else. " + " ".join(items) + _hem_words(ctx)
+    outfit = "Outfit, exactly these pieces and nothing else. " + " ".join(items) + _hem_words(ctx, brief)
     if palette:
         outfit += " Colours from the client's palette: " + "; ".join(palette) + "."
     avoid = AVOID

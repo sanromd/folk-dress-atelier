@@ -565,7 +565,7 @@ def place(emb: dict, ctx, design_id: str):
             else:
                 n, gap = repeats(run, period)
                 repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
-            n_el = len(m["elements"]) if "elements" in m else 1
+            n_el = len(motif(m).elements)          # a chart draws one element per run of cells
             if n * n_el > MAX_ALONG:
                 codes.append(T("emb.along_large", motif=m["key"], piece=code, n=n, el=n_el, max=MAX_ALONG))
         if not fits:

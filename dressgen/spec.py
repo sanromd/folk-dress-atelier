@@ -87,6 +87,8 @@ def _validate(spec) -> list:
         if not isinstance(kind, str) or kind not in C.KINDS:
             errs.append(T("spec.kind", kind=_show(kind)))
             continue
+        if "fabric" in g and not _text(g["fabric"]):
+            errs.append(T("spec.value", where=f"garment {_show(code)}", key="fabric"))
         comps = g.get("components")
         if comps is not None and not isinstance(comps, list):
             errs.append(T("spec.value", where=f"garment {_show(code)}", key="components"))
@@ -104,6 +106,10 @@ def _validate(spec) -> list:
             if comp is None or kind not in comp.kinds:
                 errs.append(T("spec.component", slot=_show(key[0]), type=_show(key[1]), kind=T(f"kind.{kind}")))
                 continue
+            for st in comp.structured:        # a draft reads these as text: any other type is an error
+                v = (c.get("params") or {}).get(st.key)
+                if v is not None and st.type in ("text", "code", "garment", "key") and not isinstance(v, str):
+                    errs.append(T("spec.value", where=f"garment {_show(code)} {c['slot']} {c['type']}", key=st.key))
             if key[0] in slots:
                 errs.append(T("spec.slot_twice", slot=T(f"slot.{key[0]}")))
             slots[key[0]] = key[1]
@@ -145,7 +151,7 @@ def _validate(spec) -> list:
 
 def _text(v, n=120):
     """Printable text of 1 to n characters that encodes as UTF-8 (no lone surrogate)."""
-    if not (isinstance(v, str) and 0 < len(v) <= n and v.isprintable()):
+    if not (isinstance(v, str) and 0 < len(v.strip()) and len(v) <= n and v.isprintable()):
         return False
     try:
         v.encode("utf-8")
@@ -269,7 +275,7 @@ def _struct_problem(st, v, where, codes, own) -> list:
     if st.type == "garment":
         return [] if isinstance(v, str) and v in codes else bad
     if st.type == "count":
-        if not (isinstance(v, int) and not isinstance(v, bool)):
+        if not whole(v):
             return bad
         return [] if st.min <= v <= st.max else [T("spec.range", where=where, key=st.key, value=float(v), min=st.min, max=st.max)]
     if st.type == "key":

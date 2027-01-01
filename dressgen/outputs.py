@@ -124,8 +124,12 @@ def flat_svg(fl: dict, colours: dict = None, title: str = "", embroidery=()) -> 
                                  ("gather", "short strokes: gathers")) if k in kinds]
     for i, (k, t) in enumerate(lines):
         y = yl + 2.6 * (len(used) + (1 if embroidery else 0) + i)
+        if k == "gather":
+            sw = "".join(f'M{x0 + 2.2 + 0.5 * q:.2f},{y - 1.1:.2f} l0.2,0.9 ' for q in range(5))
+        else:
+            sw = f"M{x0 + 2:.2f},{y - 0.5:.2f} l2.4,0"
         dash = f' stroke-dasharray="{DASH[k]}"' if k in DASH else ""
-        body.append(f'<path d="M{x0 + 2:.2f},{y - 0.5:.2f} l2.4,0" stroke="{INK}" stroke-width="{STROKE[k] * 1.5}"{dash}/>'
+        body.append(f'<path d="{sw}" stroke="{INK}" stroke-width="{STROKE[k]}"{dash}/>'
                     f'<text x="{x0 + 5:.2f}" y="{y:.2f}" font-family="DejaVu Sans" font-size="1.6" fill="{INK}">{t}</text>')
     if embroidery:
         y = yl + 2.6 * len(used)
@@ -250,20 +254,62 @@ def palette_colours(spec: dict, brief, fabrics=()) -> dict:
 
 
 def wearer_height(brief):
-    """The wearer's height in cm from the brief (height_cm), or None."""
+    """The wearer's height in cm from the brief (the first height_cm line that holds one number of 50 to 200), or
+    None."""
     import re
     if brief is None:
         return None
     for it in brief.items:
         if it.section == "Wearer" and it.key == "height_cm":
-            m = re.search(r"\d+(\.\d+)?", it.value)
-            if m:
-                return m.group(0)
+            nums = re.findall(r"\d+(?:\.\d+)?", it.value)
+            if len(nums) == 1 and 50.0 <= float(nums[0]) <= 200.0:
+                return float(nums[0])
     return None
 
 
+def outside_leg(height_cm) -> float:
+    """Waist to floor (cm) of a wearer of this height: the chart rows, linear between them (clamped at the ends)."""
+    from .sizes import CHART_ROWS
+    rows = sorted(CHART_ROWS)
+    h = min(max(float(height_cm), rows[0]), rows[-1])
+    lo = max(r for r in rows if r <= h)
+    hi = min(r for r in rows if r >= h)
+    a, b = chart_size(lo).outside_leg, chart_size(hi).outside_leg
+    return a if hi == lo else a + (b - a) * (h - lo) / (hi - lo)
+
+
+def wearer_hem(ctx, height_cm):
+    """(clearance cm, ok, text code) of the lowest hem on a wearer of this height, or None (no skirt, no height)."""
+    from .checks import HEM_CLEARANCE
+    from .strings import T
+    lowest = max((g.finished_length for g in ctx.garments.values() if g.finished_length is not None), default=None)
+    if lowest is None or height_cm is None:
+        return None
+    clear = outside_leg(height_cm) - lowest
+    ok = clear >= HEM_CLEARANCE - 1e-9
+    return clear, ok, T("check.hem_wearer", h=float(height_cm), cm=clear, min=HEM_CLEARANCE,
+                        up=max(0.0, HEM_CLEARANCE - clear))
+
+
+def size_for(height_cm) -> str:
+    """The chart row at or above a height (room to grow rather than too small), else the nearest; 110 without one."""
+    from .sizes import CHART_ROWS
+    if height_cm is None:
+        return "110"
+    rows = sorted(CHART_ROWS)
+    up = [r for r in rows if r >= height_cm - 1e-9]
+    return str(up[0] if up else rows[-1])
+
+
 def size_of(s):
-    return SIZES.get(str(s)) or chart_size(s)
+    """A size code of SIZES, or a height in cm: the chart row at or above it (size_for)."""
+    if str(s) in SIZES:
+        return SIZES[str(s)]
+    try:
+        h = float(s)
+    except (TypeError, ValueError):
+        raise KeyError(f"no size {s}")
+    return chart_size(size_for(h))
 
 
 def write_all(spec: dict, out_dir: str, emb: dict = None, brief_path: str = None, size=None) -> dict:
@@ -279,8 +325,8 @@ def write_all(spec: dict, out_dir: str, emb: dict = None, brief_path: str = None
     if errs:
         raise SP.SpecError(errs)
     brief = BR.parse(brief_path) if brief_path else None
-    if size is None:                       # the wearer's height from the brief, else 110 cm
-        size = wearer_height(brief) or "110"
+    if size is None:                       # the chart row for the wearer's height in the brief, else 110 cm
+        size = size_for(wearer_height(brief))
     sz = size_of(size)
     ctx = SP.draft(spec, sz)
     emb = spec.get("placements") if isinstance(spec.get("placements"), dict) else None
@@ -306,7 +352,8 @@ def write_all(spec: dict, out_dir: str, emb: dict = None, brief_path: str = None
     open(os.path.join(out_dir, "render_prompts.md"), "w", encoding="utf-8").write(RP.markdown(spec, pr))
     files["render_prompts"] = os.path.join(out_dir, "render_prompts.md")
     draft = api.draft(dict(spec=spec, size=sz.code, strict=True))
-    files["booklet"] = SB.write(spec, draft, files, emb, os.path.join(out_dir, "booklet.pdf"), wearer_height(brief))
+    files["booklet"] = SB.write(spec, draft, files, emb, os.path.join(out_dir, "booklet.pdf"), wearer_height(brief),
+                                wearer_hem(ctx, wearer_height(brief)))
     return files
 
 
@@ -378,7 +425,7 @@ def write_embroidery(emb: dict, ctx, placed, ed: str, size_code: str) -> dict:
                 continue
             piece = P[p.piece]
             reps = int(getattr(p.repeat, "values", {}).get("n", 1) or 1)
-            if reps * (len(m["elements"]) if "elements" in m else 1) > F.MAX_ALONG:
+            if reps * len(mo.elements) > F.MAX_ALONG:
                 continue                  # too large to draw; the placement carries emb.along_large
             along = F.band_along(m, piece, pl["edges"], continuous=bool(pl.get("across")))
             names = list(pl["edges"]) + [e for e in pl.get("across", []) if e not in pl["edges"]]
@@ -433,13 +480,13 @@ def template_svg(piece, p, pl, m, title) -> str:
     vx, vy, vw, vh = X(x0) - pad, X(y0) - pad - 20, max(X(x1 - x0) + 2 * pad, 190.0), X(y1 - y0) + 2 * pad + 28
     body = [f'<rect x="{vx:.1f}" y="{vy:.1f}" width="{vw:.1f}" height="{vh:.1f}" fill="white"/>',
             f'<path d="{_d([(X(a), X(b)) for a, b in piece.outline()], True)}" fill="none" stroke="#888" stroke-width="0.4"/>']
-    for e in piece.edges:
-        if e.fold:
-            body.append(f'<path d="{_d([(X(a), X(b)) for a, b in e.pts], False)}" stroke="#1d4e89" stroke-width="0.5" '
-                        f'stroke-dasharray="4,2" fill="none"/>')
-            mx, my = e.pts[len(e.pts) // 2]
-            body.append(f'<text x="{X(mx) + 1.5:.1f}" y="{X(my):.1f}" font-family="DejaVu Sans" font-size="3" '
-                        f'fill="#1d4e89">fold</text>')
+    folds = [e.pts for e in piece.edges if e.fold] + [pts for k, pts in piece.lines if k == "fold"]
+    for pts in folds:                 # the fold edge of a piece cut on the fold, and fold lines inside a piece
+        body.append(f'<path d="{_d([(X(a), X(b)) for a, b in pts], False)}" stroke="#1d4e89" stroke-width="0.5" '
+                    f'stroke-dasharray="4,2" fill="none"/>')
+        mx, my = pts[len(pts) // 2]
+        body.append(f'<text x="{X(mx) + 1.5:.1f}" y="{X(my) - 1:.1f}" font-family="DejaVu Sans" font-size="3" '
+                    f'fill="#1d4e89">fold</text>')
     for g in getattr(p.geom, "geoms", [p.geom]):
         if g.geom_type == "Polygon" and not g.is_empty:
             body.append(f'<path d="{_d([(X(a), X(b)) for a, b in g.exterior.coords], True)}" fill="#b3182a" '

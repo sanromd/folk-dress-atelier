@@ -45,7 +45,7 @@ def _param(p):
 
 def _struct(v):
     if v.type == "text":
-        return {"type": "string", "minLength": 1, "maxLength": v.max_len}
+        return {"type": "string", "minLength": 1, "maxLength": v.max_len, "pattern": "\\S"}
     if v.type in ("code", "garment"):
         return {"type": "string", "pattern": "^[A-Z][A-Z0-9]?$"}
     if v.type == "count":
@@ -56,7 +56,7 @@ def _struct(v):
         return {"type": "array", "minItems": int(v.min), "maxItems": int(v.max), "items": {
             "type": "object", "additionalProperties": False, "required": ["ratio", "fabric"],
             "properties": {"ratio": {"type": "number", "minimum": 0.1, "maximum": 0.9},
-                           "fabric": {"type": "string", "minLength": 1, "maxLength": v.max_len}}}}
+                           "fabric": {"type": "string", "minLength": 1, "maxLength": v.max_len, "pattern": "\\S"}}}}
     raise ValueError(v.type)
 
 

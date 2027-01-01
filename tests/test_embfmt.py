@@ -168,6 +168,11 @@ def test_size_limits_keep_outputs_small():
     band["period_mm"] = 1                              # thousands of repeats along the band
     ctx = SP.draft(d1_spec(d), SIZES["110"])
     assert "emb.along_large" in codes(c for _, cs in F.place(d, ctx, "D1") for c in cs)
+    chart_along = copy.deepcopy(D1_EMB)                  # a chart laid along the band counts its runs
+    chart_along["motifs"][0]["period_mm"] = 1
+    chart_along["placements"][2]["motif"] = "poblana_band"
+    ctx = SP.draft(d1_spec(chart_along), SIZES["110"])
+    assert "emb.along_large" in codes(c for _, cs in F.place(chart_along, ctx, "D1") for c in cs)
     big = copy.deepcopy(D1_EMB)
     big["motifs"][0]["chart"]["rows"] = ["g" * 200] * 101     # more cells than MAX_CELLS
     assert "emb.too_large" in codes(F.validate(big))

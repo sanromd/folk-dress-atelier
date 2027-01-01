@@ -430,6 +430,15 @@ def _shade(hexcol, f):
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
+THREAD_WORDS = {"dk": "dark", "lt": "light", "md": "medium", "br": "bright", "mx": "Mexican", "rosa": "pink"}
+
+
+def thread_words(key: str) -> str:
+    """Readable words for a thread key: green_md -> medium green, rosa_mx -> Mexican pink."""
+    parts = [THREAD_WORDS.get(w, w) for w in key.split("_")]
+    return " ".join(parts[1:] + parts[:1]) if len(parts) > 1 else parts[0]
+
+
 def _thr(threads, name):
     """(hex, label) of a thread: from `threads` (name -> {"hex", "brand", "code"}, the embroidery format's thread
     table) when given, else from THREADS (DMC)."""
@@ -495,7 +504,8 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guide
         notes = (["Blue dotted line = satin direction."] if any(st in ("satin", "longshort") for _, st in keys) else []) + \
                 (["Black dashed line = a line stitch, numbered at its start; circles = knots."]
                  if any(e.kind != "fill" for e in m.elements) else []) + \
-                (["Grey lines = seam lines of the piece."] if guides else [])
+                (["Grey lines = seam lines of the piece."] if guides else []) + \
+                (["Only the first repeats are numbered; the others repeat them."] if len(m.elements) > LABEL_MAX else [])
     key_h = 6 + 4.2 * len(keys) + 4.2 * len(notes)
     x0 -= pad; y0 -= pad + (14 if fmt else 8); x1 += pad; y1 += pad + (0 if key_top else key_h)
     W, H = max(x1 - x0, 150), y1 - y0
@@ -504,6 +514,7 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guide
     for g in guides or ():
         body.append(f'<path d="{_d(g, False)}" fill="none" stroke="#888" stroke-width="0.35"/>')
     labels = _label_points(m) if fmt else {}
+    late_labels = []          # numbers go over the outlines and the direction lines
     for j, e in enumerate(m.elements):
         k = keys.index((e.thread, e.stitch)) + 1
         if e.kind == "fill":
@@ -513,7 +524,8 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guide
             if fmt:               # one number where the fill shows (not under the fills stitched over it)
                 if j in labels:
                     lx, ly = labels[j]
-                    body.append(f'<text x="{lx:.1f}" y="{ly+0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
+                    late_labels.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="1.1" fill="white" fill-opacity="0.85"/>'
+                                       f'<text x="{lx:.1f}" y="{ly+0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
             elif area > 8:
                 body.append(f'<text x="{c[0]:.1f}" y="{c[1]+0.8:.1f}" font-family="DejaVu Sans" font-size="1.8" fill="#a51d2d" text-anchor="middle">{k}</text>')
             if e.angle is not None and area > 20 and e.stitch in ("satin", "longshort"):
@@ -525,10 +537,12 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guide
             body.append(f'<path d="{_d(e.pts, False)}" fill="none" stroke="#222" stroke-width="0.25" stroke-dasharray="1,0.6"/>')
             if fmt and j in labels:                     # a line stitch: its number at its start
                 lx, ly = labels[j]
-                body.append(f'<text x="{lx:.1f}" y="{ly-0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
+                late_labels.append(f'<circle cx="{lx:.1f}" cy="{ly-1.2:.1f}" r="1.1" fill="white" fill-opacity="0.85"/>'
+                                   f'<text x="{lx:.1f}" y="{ly-0.6:.1f}" font-family="DejaVu Sans" font-size="1.6" fill="#a51d2d" text-anchor="middle">{k}</text>')
         else:
             for x, y in e.pts:
                 body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="0.6" fill="none" stroke="#222" stroke-width="0.2"/>')
+    body += late_labels
     ky = (y0 + (17 if fmt else 14)) if key_top else (y1 - key_h + 4)
     key_note = ("DMC numbers recalled — confirm on a DMC card" if threads is None else
                 "thread codes as the design gives them — confirm on the maker's card")
@@ -547,45 +561,54 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guide
         y = ky + 4.2 * (i + 1)
         hx, lab = _thr(threads, th)
         body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{hx}" stroke="#333" stroke-width="0.15"/>'
-                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {_esc(str(lab))}  ({_esc(th.replace("_"," "))})  —  {STITCH_LABEL[st]}</text>')
+                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {_esc(str(lab))}  ({_esc(thread_words(th) if fmt else th.replace("_"," "))})  —  {STITCH_LABEL[st]}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}">{"".join(body)}</svg>')
+
+
+LABEL_MAX = 600      # elements numbered on a transfer; a long band is numbered on its first repeats only
 
 
 def _label_points(m: Motif, min_area=4.0, min_gap=2.2) -> dict:
     """Element index -> where to write its number on a transfer: inside the part of a fill that the later fills do
     not cover (its pole of inaccessibility), at least `min_gap` mm from the other numbers; a line at its start.
-    A fill that shows less than `min_area` mm², or has no room, gets no number."""
-    from shapely.geometry import Point, Polygon
+    A fill that shows less than `min_area` mm², or has no room, gets no number. Only the first LABEL_MAX elements
+    are numbered (the repeats after them are the same); the later fills are found with a spatial index."""
+    from shapely.geometry import Polygon
     from shapely.ops import polylabel, unary_union
-    polys = []
-    for e in m.elements:
-        p = Polygon(e.pts).buffer(0) if e.kind == "fill" and len(e.pts) >= 3 else None
-        polys.append(p)
-    out, used = {}, []
-    cover = None
-    for j in range(len(m.elements) - 1, -1, -1):
+    from shapely.strtree import STRtree
+    polys = [Polygon(e.pts).buffer(0) if e.kind == "fill" and len(e.pts) >= 3 else None for e in m.elements]
+    idx = [i for i, p in enumerate(polys) if p is not None and not p.is_empty]
+    tree = STRtree([polys[i] for i in idx]) if idx else None
+    out, grid = {}, {}
+
+    def free(x, y):
+        gx, gy = int(x // min_gap), int(y // min_gap)
+        return all(math.hypot(x - u, y - v) >= min_gap for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                   for u, v in grid.get((gx + dx, gy + dy), []))
+
+    def take(j, x, y):
+        out[j] = (x, y)
+        grid.setdefault((int(x // min_gap), int(y // min_gap)), []).append((x, y))
+
+    for j in range(min(len(m.elements), LABEL_MAX)):
         e, p = m.elements[j], polys[j]
         if e.kind == "line" and e.pts:
-            pt = e.pts[0]
-            if all(math.hypot(pt[0] - u[0], pt[1] - u[1]) >= min_gap for u in used):
-                out[j] = pt
-                used.append(pt)
+            if free(*e.pts[0]):
+                take(j, *e.pts[0])
             continue
         if p is None or p.is_empty:
             continue
-        vis = p if cover is None else p.difference(cover)
-        cover = p if cover is None else unary_union([cover, p])
+        later = [polys[idx[k]] for k in tree.query(p) if idx[k] > j]
+        vis = p.difference(unary_union(later)) if later else p
         if vis.is_empty or vis.area < min_area:
             continue
         part = max(getattr(vis, "geoms", [vis]), key=lambda q: q.area)
         if part.geom_type != "Polygon":
             continue
         c = polylabel(part, tolerance=0.2)
-        if part.exterior.distance(c) < 0.7 or any(math.hypot(c.x - u[0], c.y - u[1]) < min_gap for u in used):
-            continue
-        out[j] = (c.x, c.y)
-        used.append((c.x, c.y))
+        if part.exterior.distance(c) >= 0.7 and free(c.x, c.y):
+            take(j, c.x, c.y)
     return out
 
 

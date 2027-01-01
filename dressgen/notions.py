@@ -165,23 +165,26 @@ def _need(draft_items, n) -> int:
     return sum(int(d["count"]) for d in draft_items if d["garment"] == n.get("garment") and d["kind"] == n.get("kind"))
 
 
-def _closure_ok(n, draft_items, ctx) -> bool:
-    """A closure in the spec that the draft has: the draft's marks of that kind on that garment, and no more of
-    them than the marks; or a zip (one) or snaps (at most SNAP_MAX) on a garment with a closure component. Any other
-    hard part is a hard part for the size rule."""
+def _closure_ok(n, items, draft_items, ctx) -> bool:
+    """A closure in the spec that the draft has. Counted over every closure of the spec on that garment and of that
+    kind: no more than the draft's marks of that kind; or, on a garment with a closure component and no closure
+    marks, one zip or at most SNAP_MAX snaps in all. Any other hard part is a hard part for the size rule."""
     if ctx is None or n.get("use") != "closure" or n.get("kind") not in CLOSURE_KINDS:
         return False
     g = ctx.garments.get(n.get("garment"))
     if g is None:
         return False
-    count = int(n["count"]) if whole(n.get("count")) else None
+    same = [x for x in items if x.get("use") == "closure" and x.get("garment") == n.get("garment") and x.get("kind") == n["kind"]]
     need = _need(draft_items, n)
+    total = sum(int(x["count"]) if whole(x.get("count")) else need or 1 for x in same)
     if need:
-        return count is None or count <= need
+        return total <= need
+    if any(d["garment"] == g.code and d.get("use") == "closure" for d in draft_items):
+        return False                  # the garment closes with its own marks (buttons, hooks): no zip or snaps too
     c = g.comps.get("closure")
     if not (c and c[0].type != "none"):
         return False
-    return (n["kind"] == "zip" and (count or 1) <= 1) or (n["kind"] == "snap" and (count or 1) <= SNAP_MAX)
+    return (n["kind"] == "zip" and total <= 1) or (n["kind"] == "snap" and total <= SNAP_MAX)
 
 
 def _free(n) -> float:
@@ -199,7 +202,7 @@ def checks(notions, sz, ctx=None) -> list:
         return []            # the draft's own notions pass by construction (the golden checks of D1 to D4 stay)
     out = []
     allitems = items + draft_items
-    hard = [n for n in items if is_hard(n) and not _closure_ok(n, draft_items, ctx)]
+    hard = [n for n in items if is_hard(n) and not _closure_ok(n, items, draft_items, ctx)]
     if hard:
         out.append((hard_parts_ok(sz), T("notion.hard_parts", names=", ".join(n["name"] for n in hard), h=sz.height,
                                           min=HARD_PARTS_MIN_HEIGHT)))

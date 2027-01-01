@@ -3,9 +3,9 @@
  "motifs": [
   {
    "key": "poblana_band",
-   "name": "Cross-stitch band in the style of china poblana bead bands (no beads)",
+   "name": "Cross-stitch band in the style of China Poblana bead bands (no beads)",
    "label": "new",
-   "source": "Original chart in the style of the geometric beadwork of china poblana blouses (en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch with no beads (no small hard parts for the youngest sizes)",
+   "source": "Original chart in the style of the geometric beadwork of China Poblana blouses (en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch with no beads (no small hard parts for the youngest sizes)",
    "threads": {
     "blue": {
      "hex": "#2f4fa3",
@@ -10017,7 +10017,7 @@
     "right"
    ],
    "ground": "#f2ead8",
-   "note": "Centred on the outer half of the sleeve band."
+   "note": "On the outer half of the sleeve band, between the seam margin and the fold line."
   },
   {
    "motif": "d1_skirt_band",
