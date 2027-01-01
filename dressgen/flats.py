@@ -445,7 +445,10 @@ class Flat:
         b = Polygon(self.pieces[sf].outline())
         if not self.front:
             a = a.intersection(box(0, -50, 60, 80))
-        g = unary_union([a, b, sscale(a, -1, 1, origin=(0, 0)), sscale(b, -1, 1, origin=(0, 0))]).buffer(0.03).buffer(-0.03)
+        # the princess seams are sewn closed: a closing (grow, then shrink, mitred) fills the waist suppression wedges that
+        # open between the flat pattern pieces, and keeps the outer corners
+        g = unary_union([a, b, sscale(a, -1, 1, origin=(0, 0)), sscale(b, -1, 1, origin=(0, 0))]).buffer(
+            1.5, join_style=2).buffer(-1.5, join_style=2)
         col = "black" if did == "D2" else "cobalt"
         self.shape(g, self.fill(col))
         # velvet sheen
