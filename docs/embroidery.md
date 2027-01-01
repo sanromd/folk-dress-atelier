@@ -63,9 +63,12 @@ An element:
 | `emb.fit` | error | The work lies inside the seam line less its margin (table below), clear of fold lines inside the piece by 0.3 cm, and touches no side shorter than 35 % of the piece. A `between` band must also fit its strip. |
 | `emb.piece_missing`, `emb.edge_missing` | error | The piece or an edge the placement names is not in the draft. |
 | `emb.row_end`, `emb.row_short` | error | A row's end edge does not cross the row's line, or the row is shorter than one repeat. |
+| `emb.along_large` | error | A band laid between two edges makes more than 20 000 elements or 400 000 points (repeats × the motif's elements, a chart counted as its runs of equal cells), so its outputs would be too large. |
 | `emb.hidden` | warning | The work lies on a part of the piece that another garment covers when worn (a blouse tucked into a skirt). |
 | `emb.satin_long` | warning | A satin fill with stitches longer than 8 mm at that size (recalled practice: longer floats snag). Split the area or work it in long-and-short. |
 | `emb.contrast_low` | warning | The motif's strongest thread has a contrast ratio below 1.5 : 1 against the ground (WCAG formula; inferred threshold). |
+
+Repeats: a row lays whole repeats centred on its run; a mirrored row anchored on a fold edge starts with half a repeat on the fold and leaves its gap at the far end only; a `between` band with `across` edges fills its run with whole repeats, stretched, so the band continues over those seams.
 
 Margins of `emb.fit` (all inferred except the seam margin, a project rule):
 
