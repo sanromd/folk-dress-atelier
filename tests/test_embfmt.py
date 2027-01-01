@@ -173,6 +173,14 @@ def test_size_limits_keep_outputs_small():
     chart_along["placements"][2]["motif"] = "poblana_band"
     ctx = SP.draft(d1_spec(chart_along), SIZES["110"])
     assert "emb.along_large" in codes(c for _, cs in F.place(chart_along, ctx, "D1") for c in cs)
+    pts = copy.deepcopy(D1_EMB)                          # few elements with many points: the point cap
+    band = next(m for m in pts["motifs"] if m["key"] == "d1_skirt_band")
+    import math as _m
+    band["elements"] = [{"kind": "line", "thread": band["elements"][0]["thread"], "stitch": "stem",
+                         "pts": [[i * 0.02, 5 + _m.sin(i / 10)] for i in range(5000)]}]
+    band["period_mm"] = 2
+    ctx = SP.draft(d1_spec(pts), SIZES["110"])
+    assert "emb.along_large" in codes(c for _, cs in F.place(pts, ctx, "D1") for c in cs)
     big = copy.deepcopy(D1_EMB)
     big["motifs"][0]["chart"]["rows"] = ["g" * 200] * 101     # more cells than MAX_CELLS
     assert "emb.too_large" in codes(F.validate(big))

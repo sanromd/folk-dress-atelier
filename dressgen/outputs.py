@@ -36,7 +36,7 @@ from .sizes import SIZES, chart_size
 
 INK = "#1f1b19"
 STROKE = {"body": 0.12, "lace": 0.08, "seam": 0.06, "gather": 0.045, "fold": 0.045, "edge": 0.08}
-DASH = {"seam": "0.35,0.2"}
+DASH = {"seam": "0.6,0.35"}
 
 
 def _d(pts, closed):
@@ -69,27 +69,37 @@ def flat_svg(fl: dict, colours: dict = None, title: str = "", embroidery=()) -> 
             hx = _colour_of(fl, s, colours)
             fab = _fabric_of(fl, s)
             word = hx and not (colours.get("fabric:" + fab) or (not s.get("fabric") and colours.get(s["garment"])))
-            if hx:
-                used.setdefault((hx, "stripe" in fab.lower()), fab + (" (colour from the fabric's name, not the palette)"
-                                                                      if word else ""))
-            elif colours and s.get("fabric"):          # a fabric with no colour: white, named in the legend
-                used.setdefault(("#ffffff", s["fabric"]), s["fabric"] + " (no colour in the palette)")
+            if hx:                                     # one entry per fabric, in its colour
+                used.setdefault((hx, "stripe" in fab.lower(), fab),
+                                fab + (" (colour from the fabric's name, not the palette)" if word else ""))
+            elif colours and fab:                      # a fabric with no colour: white, named in the legend
+                used.setdefault(("#ffffff", False, fab), fab + " (no colour in the palette)")
+        elif s["kind"] == "lace" and s["closed"]:
+            used.setdefault(("#ffffff", False, "lace"), "lace (white)")
     nlines = len({s["kind"] for s in fl["shapes"]} & {"seam", "fold", "gather"})
     leg_h = 2.6 * (len(used) + nlines) + (2.6 if embroidery else 0.0) + 2.5
     x0, y0, x1, y1 = x0 - pad, y0 - pad - 4.0, x1 + pad, y1 + pad + 2.0 + leg_h
     W, H = x1 - x0, y1 - y0
     defs, body = [], [f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{W:.2f}" height="{H:.2f}" fill="#ffffff"/>']
 
-    def stripes(pts, n):
-        """White stripes 0.5 cm wide every 1.2 cm over a striped fabric, clipped to its shape."""
+    def stripes(pts, n, fab="", base=""):
+        """Stripes 0.5 cm wide every 1.2 cm over a striped fabric, clipped to its shape: in the fabric name's other
+        colour (celeste on ivory for "stripe celeste/ivory"), else white."""
+        other = next((COLOUR_WORDS[w] for w in fab.lower().replace("/", " ").replace(",", " ").split()
+                      if w in COLOUR_WORDS and COLOUR_WORDS[w].lower() != base.lower()), None)
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         cid = f"clip{n}"
         defs.append(f'<clipPath id="{cid}"><path d="{_d(pts, True)}"/></clipPath>')
         bars = "".join(f'<rect x="{x:.2f}" y="{min(ys):.2f}" width="0.5" height="{max(ys) - min(ys):.2f}"/>'
                        for x in [min(xs) + 1.2 * i for i in range(int((max(xs) - min(xs)) / 1.2) + 1)])
-        return f'<g clip-path="url(#{cid})" fill="#ffffff" fill-opacity="0.7">{bars}</g>'
+        return f'<g clip-path="url(#{cid})" fill="{other or "#ffffff"}" fill-opacity="{1.0 if other else 0.7}">{bars}</g>'
 
-    for s in fl["shapes"]:
+    top = [s for s in fl["shapes"] if s["part"] in ("knot", "tail")]      # a sash knot lies over the embroidery
+    for s in [s for s in fl["shapes"] if s["part"] not in ("knot", "tail")] + [None] + top:
+        if s is None:
+            for pts, closed in embroidery:
+                body.append(f'<path d="{_d(pts, closed)}" fill="#b3182a" fill-opacity="0.25" stroke="#b3182a" stroke-width="0.05"/>')
+            continue
         k = s["kind"]
         pts = s["pts"]
         if k in ("button", "hook", "dot"):
@@ -102,21 +112,18 @@ def flat_svg(fl: dict, colours: dict = None, title: str = "", embroidery=()) -> 
             striped = bool(hx) and "stripe" in _fabric_of(fl, s).lower()
             body.append(f'<path d="{_d(pts, True)}" fill="{hx or "#ffffff"}" stroke="none"/>')
             if striped:
-                body.append(stripes(pts, len(defs)))
+                body.append(stripes(pts, len(defs), _fabric_of(fl, s), hx))
             body.append(f'<path d="{_d(pts, True)}" fill="none" stroke="{INK}" stroke-width="{STROKE[k]}" '
                         'stroke-linejoin="round"/>')
             continue
         dash = f' stroke-dasharray="{DASH[k]}"' if k in DASH else ""
         body.append(f'<path d="{_d(pts, s["closed"])}" fill="none" stroke="{INK}" stroke-width="{STROKE.get(k, 0.06)}" '
                     f'stroke-linecap="round"{dash}/>')
-    for pts, closed in embroidery:
-        body.append(f'<path d="{_d(pts, closed)}" fill="#b3182a" fill-opacity="0.25" stroke="#b3182a" stroke-width="0.05"/>')
     yl = y1 - pad - leg_h + 2.5
-    for i, ((hx, striped), fab) in enumerate(used.items()):
+    for i, ((hx, striped, fabric), fab) in enumerate(used.items()):
         y = yl + 2.6 * i
         sw = [(x0 + 2, y - 1.3), (x0 + 4.4, y - 1.3), (x0 + 4.4, y + 0.3), (x0 + 2, y + 0.3)]
-        striped = striped is True
-        body.append(f'<path d="{_d(sw, True)}" fill="{hx}"/>' + (stripes(sw, len(defs)) if striped else "") +
+        body.append(f'<path d="{_d(sw, True)}" fill="{hx}"/>' + (stripes(sw, len(defs), fabric, hx) if striped else "") +
                     f'<path d="{_d(sw, True)}" fill="none" stroke="{INK}" stroke-width="0.04"/><text x="{x0 + 5:.2f}" y="{y:.2f}" font-family="DejaVu Sans" '
                     f'font-size="1.6" fill="{INK}">{_esc(fab)}</text>')
     kinds = {s["kind"] for s in fl["shapes"]}
@@ -175,9 +182,13 @@ def embroidery_on_flat(ctx, fl: dict, pls) -> list:
             gc, part = bands[pl.piece]
             over = unary_union([Polygon(sh["pts"]).buffer(0) for sh in fl["shapes"]       # the bodice covers the band's
                                 if sh["garment"] == gc and sh["part"] == "bodice" and sh["kind"] == "body"])   # inner end
+            h = float(getattr(pl.anchor, "values", {}).get("h", 0.0))
             for sh in fl["shapes"]:
                 if sh["garment"] == gc and sh["part"] == part and sh["kind"] == "body":
-                    g = Polygon(sh["pts"]).buffer(0).buffer(-0.35).difference(over)   # the work inside the band
+                    band = Polygon(sh["pts"]).buffer(0)
+                    width = 2 * band.area / band.length if band.length else 0.0     # a long strip: about its width
+                    inset = max(0.35, (width - h) / 2) if h else 0.35               # the work at its own height
+                    g = band.buffer(-inset).difference(over)
                     for q in getattr(g, "geoms", [g]):
                         if q.geom_type == "Polygon" and not q.is_empty:
                             out.append(([(round(x, 2), round(y, 2)) for x, y in q.exterior.coords], True))
@@ -278,6 +289,11 @@ def outside_leg(height_cm) -> float:
     return a if hi == lo else a + (b - a) * (h - lo) / (hi - lo)
 
 
+def grows(height_cm, sz) -> bool:
+    """True when the brief gives the wearer's height and the size is drafted for another height (room to grow)."""
+    return height_cm is not None and abs(float(height_cm) - sz.height) >= 0.5
+
+
 def wearer_hem(ctx, height_cm):
     """(clearance cm, ok, text code) of the lowest hem on a wearer of this height, or None (no skirt, no height)."""
     from .checks import HEM_CLEARANCE
@@ -287,8 +303,9 @@ def wearer_hem(ctx, height_cm):
         return None
     clear = outside_leg(height_cm) - lowest
     ok = clear >= HEM_CLEARANCE - 1e-9
-    return clear, ok, T("check.hem_wearer", h=float(height_cm), cm=clear, min=HEM_CLEARANCE,
-                        up=max(0.0, HEM_CLEARANCE - clear))
+    if ok:
+        return clear, ok, T("check.hem_wearer", h=float(height_cm), cm=clear, min=HEM_CLEARANCE)
+    return clear, ok, T("check.hem_wearer_tuck", h=float(height_cm), cm=clear, min=HEM_CLEARANCE, up=HEM_CLEARANCE - clear)
 
 
 def size_for(height_cm) -> str:
@@ -306,9 +323,11 @@ def size_of(s):
     if str(s) in SIZES:
         return SIZES[str(s)]
     try:
-        h = float(s)
+        h = float(s) if not isinstance(s, bool) else float("nan")
     except (TypeError, ValueError):
-        raise KeyError(f"no size {s}")
+        h = float("nan")
+    if not (50.0 <= h <= 200.0):
+        raise KeyError(f"no size {s}: give a size code or a height of 50 to 200 cm")
     return chart_size(size_for(h))
 
 
@@ -394,7 +413,7 @@ def write_embroidery(emb: dict, ctx, placed, ed: str, size_code: str) -> dict:
         key, th = m["key"], m["threads"]
         name = m.get("name") or key
         mo = F.motif(m)
-        prev = E.preview_svg(mo, threads=th)
+        prev = _caption(E.preview_svg(mo, threads=th), m)
         _write(os.path.join(ed, f"{key}_preview"), prev, png=900)
         files[f"preview_{key}"] = os.path.join(ed, f"{key}_preview.png")
         s = scales.get(key, 1.0)
@@ -425,9 +444,9 @@ def write_embroidery(emb: dict, ctx, placed, ed: str, size_code: str) -> dict:
                 continue
             piece = P[p.piece]
             reps = int(getattr(p.repeat, "values", {}).get("n", 1) or 1)
-            if reps * len(mo.elements) > F.MAX_ALONG:
+            if reps * len(mo.elements) > F.MAX_ALONG or reps * sum(len(e.pts) for e in mo.elements) > F.MAX_ALONG_PTS:
                 continue                  # too large to draw; the placement carries emb.along_large
-            along = F.band_along(m, piece, pl["edges"], continuous=bool(pl.get("across")))
+            along = F.band_along(m, piece, pl["edges"], continuous=bool(pl.get("across")), n=reps)
             names = list(pl["edges"]) + [e for e in pl.get("across", []) if e not in pl["edges"]]
             guides = [[(x * 10.0, y * 10.0) for x, y in piece.edge(e).pts] for e in names]
             sv = E.transfer_svg(along, f"{name} along {p.piece} (size {size_code})", threads=th, guides=guides, key_top=True)
@@ -528,6 +547,26 @@ def _cell(v):
     """A CSV cell that a spreadsheet does not read as a formula."""
     s = str(v)
     return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
+
+def _caption(svg: str, m: dict) -> str:
+    """A preview with a caption under it: what it shows (one repeat or the motif), its size, and a 10 mm bar."""
+    import re
+    vb = re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"', svg)
+    vx, vy, vw, vh = (float(v) for v in vb.groups())
+    w, h = F.size_mm(m)
+    what = "one repeat" if "period_mm" in m else "the motif"
+    f = min(2.6, vw / 34.0)                  # the caption fits the preview's width
+    extra = 4.0 * f + 2.0
+    text = (f'<rect x="{vx:.2f}" y="{vy + vh:.2f}" width="{vw:.2f}" height="{extra}" fill="white"/>'
+            f'<path d="M{vx + 2:.2f},{vy + vh + 1.2 * f:.2f} l10,0 M{vx + 2:.2f},{vy + vh + 0.8 * f:.2f} l0,{0.8 * f:.2f} '
+            f'M{vx + 12:.2f},{vy + vh + 0.8 * f:.2f} l0,{0.8 * f:.2f}" stroke="{INK}" stroke-width="0.3"/>'
+            f'<text x="{vx + 14:.2f}" y="{vy + vh + 1.5 * f:.2f}" font-family="DejaVu Sans" font-size="{f:.2f}" fill="{INK}">10 mm</text>'
+            f'<text x="{vx + 2:.2f}" y="{vy + vh + 3.3 * f:.2f}" font-family="DejaVu Sans" font-size="{f:.2f}" fill="{INK}">'
+            f'Preview of {what}: {w:.0f} × {h:.0f} mm at size 110.</text>')
+    svg = svg.replace(vb.group(0), f'viewBox="{vx:.2f} {vy:.2f} {vw:.2f} {vh + extra:.2f}"', 1)
+    svg = re.sub(r'height="([\d.]+)mm"', lambda q: f'height="{float(q.group(1)) + extra:.1f}mm"', svg, count=1)
+    return svg[:svg.rindex("</svg>")] + text + "</svg>"
 
 
 def _write(base, svg, png=None):

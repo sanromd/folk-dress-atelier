@@ -430,11 +430,13 @@ def _shade(hexcol, f):
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
-THREAD_WORDS = {"dk": "dark", "lt": "light", "md": "medium", "br": "bright", "mx": "Mexican", "rosa": "pink"}
+THREAD_WORDS = {"dk": "dark", "lt": "light", "md": "medium", "br": "bright", "mx": "Mexican", "rosa": "rose"}
 
 
 def thread_words(key: str) -> str:
-    """Readable words for a thread key: green_md -> medium green, rosa_mx -> Mexican pink."""
+    """Readable words for a thread key: green_md -> medium green, rosa_mx -> Mexican pink, rosa_lt -> light rose."""
+    if key == "rosa_mx":
+        return "Mexican pink"
     parts = [THREAD_WORDS.get(w, w) for w in key.split("_")]
     return " ".join(parts[1:] + parts[:1]) if len(parts) > 1 else parts[0]
 
@@ -600,6 +602,8 @@ def _label_points(m: Motif, min_area=4.0, min_gap=2.2) -> dict:
         if p is None or p.is_empty:
             continue
         later = [polys[idx[k]] for k in tree.query(p) if idx[k] > j]
+        if len(later) > 64:             # buried under many later fills: no room for a number, and costly to test
+            continue
         vis = p.difference(unary_union(later)) if later else p
         if vis.is_empty or vis.area < min_area:
             continue

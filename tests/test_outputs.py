@@ -145,7 +145,8 @@ def test_hem_on_the_wearer(tmp_path):
     sp = renamed()
     ctx = SP.draft(sp, SIZES["152"])
     clear, ok, text = O.wearer_hem(ctx, 110.0)                 # a 152 cm skirt on a 110 cm wearer
-    assert not ok and text.code == "check.hem_wearer" and text.values["up"] > 0
+    assert not ok and text.code == "check.hem_wearer_tuck" and text.values["up"] > 0
+    assert O.wearer_hem(SP.draft(sp, SIZES["110"]), 110.0)[2].code == "check.hem_wearer"
     files = O.write_all(sp, str(tmp_path / "out"), None, str(bp), "152")
     txt = " ".join(p.extract_text() for p in PdfReader(files["booklet"]).pages)
     assert "growth tuck" in txt
@@ -158,3 +159,21 @@ def test_order_of_work_reads_no_prose(tmp_path):
     files = O.write_all(renamed(), str(tmp_path / "out"), emb, None, "110")
     txt = " ".join(p.extract_text() for p in PdfReader(files["booklet"]).pages)
     assert "Order of work" in txt and "Embroidery: Garland after assembly step two" in txt
+
+
+@pytest.mark.parametrize("bad", ["nan", "999", "-5", True, None, "abc"])
+def test_size_of_refuses_bad_sizes(bad):
+    with pytest.raises(KeyError):
+        O.size_of(bad)
+
+
+def test_prompt_and_flat_details(tmp_path):
+    bp = tmp_path / "brief.md"
+    bp.write_text(BRIEF, encoding="utf-8")
+    files = O.write_all(renamed(), str(tmp_path / "out"), D1_EMB, str(bp), "122")
+    pr = open(files["render_prompts"], encoding="utf-8").read()
+    for words in ("four small buttons", "lace edge shows 2 cm", "35 cm from the knot", "growth tuck", "Mexican pink"):
+        assert words in pr, words
+    assert "#2f7a3a" not in pr and "CF fold" not in pr            # colours as words; no seamstress terms
+    svg = open(tmp_path / "out" / "flat_front.svg", encoding="utf-8").read()
+    assert O.COLOUR_WORDS["celeste"] in svg and "linen, ivory" in svg   # the stripe's second colour; every fabric

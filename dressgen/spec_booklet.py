@@ -163,7 +163,7 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str, wearer_cm=None, 
     rows = [["", "Check"]]
     for c in draft["checks"] + draft["seam_checks"] + draft["assembly_checks"]:
         rows.append(["pass" if c["ok"] else "FAIL", P(_t(c["text"]))])
-    if wearer_hem is not None and grow:           # the size is drafted to grow into: the hem on the wearer now
+    if wearer_hem is not None and grow:           # the size is drafted to grow into (outputs.grows): the hem now
         rows.append(["pass" if wearer_hem[1] else "FAIL", P(_t(wearer_hem[2]))])
     for f in draft["flags"]:
         rows.append([f["severity"], P(_t(f["text"]))])

@@ -57,6 +57,7 @@ CONTRAST_MIN = 1.5       # lowest contrast ratio (WCAG formula) of the motif's s
 MAX_MOTIFS, MAX_ELEMENTS, MAX_POINTS = 64, 4000, 200000     # size limits for untrusted input (inferred)
 MAX_CELLS, MAX_CHART_ROWS, MAX_CHART_COLS, MAX_PLACEMENTS = 20000, 400, 2000, 200
 MAX_ALONG = 20000         # elements of a band laid along a piece (repeats x elements), so outputs stay small
+MAX_ALONG_PTS = 400000    # and their points (repeats x points)
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
 KEYLIKE = re.compile(r"[a-z][a-z0-9_]{0,39}")        # edge names
@@ -565,8 +566,9 @@ def place(emb: dict, ctx, design_id: str):
             else:
                 n, gap = repeats(run, period)
                 repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
-            n_el = len(motif(m).elements)          # a chart draws one element per run of cells
-            if n * n_el > MAX_ALONG:
+            unit = motif(m)                        # a chart draws one element per run of cells
+            n_el, n_pt = len(unit.elements), sum(len(e.pts) for e in unit.elements)
+            if n * n_el > MAX_ALONG or n * n_pt > MAX_ALONG_PTS:
                 codes.append(T("emb.along_large", motif=m["key"], piece=code, n=n, el=n_el, max=MAX_ALONG))
         if not fits:
             codes.append(T("emb.fit", motif=m["key"], piece=code, size=sz.code))
@@ -593,11 +595,12 @@ def _midline(a, b):
     return pts
 
 
-def band_along(m: dict, piece, edges, continuous=False) -> E.Motif:
+def band_along(m: dict, piece, edges, continuous=False, n=None) -> E.Motif:
     """A band motif laid along the strip between two edges of a piece, in the piece's frame (mm): whole repeats
     stretched to the run, less 10 mm at each end, or with `continuous` (the band runs on over the seams at its ends)
-    filling the whole run (the curved transfer of a `between` placement). Callers keep repeats x elements within
-    MAX_ALONG (place reports emb.along_large)."""
+    filling the whole run (the curved transfer of a `between` placement). `n`: the repeat count of place(). Callers
+    keep repeats x elements within MAX_ALONG and repeats x points within MAX_ALONG_PTS (place reports
+    emb.along_large)."""
     mid = _midline(piece.edge(edges[0]).pts, piece.edge(edges[1]).pts)
     path = LineString([(x * 10.0, y * 10.0) for x, y in mid])
     unit = motif(m)
@@ -607,7 +610,7 @@ def band_along(m: dict, piece, edges, continuous=False) -> E.Motif:
     period = float(m.get("period_mm", w))
     free = 0.0 if continuous else 10.0
     L = path.length - 2 * free
-    n = max(1, round(L / period))
+    n = n or max(1, round(L / period))      # the count that place() reported and checked against the caps
     k = L / (n * period)
     out = E.Motif(f"{m.get('name') or m['key']} along {piece.code} ({n} repeats)", source=m.get("source", ""))
 

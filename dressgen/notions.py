@@ -176,7 +176,7 @@ def _closure_ok(n, items, draft_items, ctx) -> bool:
         return False
     same = [x for x in items if x.get("use") == "closure" and x.get("garment") == n.get("garment") and x.get("kind") == n["kind"]]
     need = _need(draft_items, n)
-    total = sum(int(x["count"]) if whole(x.get("count")) else need or 1 for x in same)
+    total = sum(int(x["count"]) if whole(x.get("count")) and 1 <= x["count"] <= 500 else need or 1 for x in same)
     if need:
         return total <= need
     if any(d["garment"] == g.code and d.get("use") == "closure" for d in draft_items):

@@ -97,11 +97,14 @@ def _where(piece, geom) -> str:
     return f"the {part} of the {str(piece.name).lower()}"
 
 
-def _colour_words(m) -> str:
-    seen = {}
+def _colour_words(m, most=8) -> str:
+    """The motif's thread colours as words, each once, at most `most` (the attached previews give exact colours)."""
+    seen = []
     for e in m["elements"] if "elements" in m else [{"thread": t} for t in m["chart"]["key"].values()]:
-        seen[e["thread"]] = m["threads"][e["thread"]]["hex"]
-    return ", ".join(f"{E.thread_words(k)} ({v})" for k, v in seen.items())
+        w = E.thread_words(e["thread"])
+        if w not in seen:
+            seen.append(w)
+    return ", ".join(seen[:most]) + (" and more" if len(seen) > most else "")
 
 
 def _stitch_words(m) -> str:
@@ -123,8 +126,9 @@ def embroidery_lines(spec, placed, ctx=None, back=False) -> dict:
             continue
         piece = P.get(p.piece)
         g_code = p.piece.split("-")[1]
-        ring = (p.piece.endswith("-4") and ctx is not None and g_code in ctx.garments and
-                ctx.garments[g_code].kind in ("blouse", "dress")) or \
+        ring = (piece is not None and p.piece.endswith("-4") and any(w in str(getattr(piece.name, "code", ""))
+                                                                     for w in ("band", "cuff")) and ctx is not None and
+                g_code in ctx.garments and ctx.garments[g_code].kind in ("blouse", "dress")) or \
             (ctx is not None and g_code in ctx.garments and ctx.garments[g_code].kind == "band")
         on_back = piece is not None and "back" in str(piece.name).lower()
         if not ring and on_back != back:      # a band round the sleeve or the skirt shows in both views
@@ -132,42 +136,83 @@ def embroidery_lines(spec, placed, ctx=None, back=False) -> dict:
         m = M[p.key]
         v = getattr(p.anchor, "values", {})
         r = getattr(p.repeat, "values", {}) if p.repeat else {}
+        name = re.sub(r"\s*\(one repeat\)", "", m.get("name") or m["key"]).strip()
+        fold = p.repeat and p.repeat.code == "place.fmt_repeat_fold"
         if p.kind == "single":
             size = f"a motif about {v.get('w', 0):.1f} x {v.get('h', 0):.1f} cm"
         elif p.kind == "row":
-            size = f"a straight band {v.get('h', 0):.1f} cm high and {v.get('l', 0):.1f} cm long"
+            length = 2 * v.get("l", 0) if fold else v.get("l", 0)      # a band from the fold shows on both sides
+            size = f"a straight band {v.get('h', 0):.1f} cm high and {length:.1f} cm long{', centred' if fold else ''}"
         else:
-            size = f"a band {v.get('h', 0):.1f} cm high following the curve of the piece for {r.get('l', 0):.1f} cm"
-        where = _where(piece, p.geom) if piece is not None else f"piece {p.piece}"
-        s = (f"{size}, {m.get('name') or m['key']}, on {where}{' (mirrored on the other side)' if p.mirror else ''}, "
-             f"{_stitch_words(m)} in {_colour_words(m)}")
-        if p.note:
-            s += f" ({p.note})"
-        out.setdefault(p.piece.split("-")[1], []).append(s)
+            size = (f"a band {v.get('h', 0):.1f} cm high following the curve all round, {r.get('n', 1)} repeats"
+                    if r else f"a band {v.get('h', 0):.1f} cm high following the curve")
+        where = _where(piece, p.geom) if piece is not None else "the garment"
+        twin = " (the same on the other side)" if p.mirror and not fold else ""
+        out.setdefault(g_code, []).append(f"{size}, {name}, on {where}{twin}, {_stitch_words(m)} in {_colour_words(m)}")
     return out
 
 
-def _closure_back(g) -> str:
+NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+
+def _closure_back(g, ctx=None) -> str:
+    """The back closure in words; buttons counted from the buttonhole marks, with those a skirt waistband hides."""
     c = g.comps.get("closure")
     if not c:
         return ""
     t = c[0].type
+    if t == "back_buttons":
+        back = next((p for p in g.pieces if p.code == f"{g.prefix}-2"), None)
+        ys = [m[1][1] for m in back.marks if m[0] == "buttonhole"] if back is not None else []
+        if ys:
+            n = len(ys)
+            tucked = ctx is not None and g.kind == "blouse" and any(o.kind == "skirt" for o in ctx.garments.values())
+            hidden = sum(1 for y in ys if tucked and y > 1.6 + ctx.sz.back_waist)
+            words = NUMBERS[n] if n < len(NUMBERS) else str(n)
+            return (f"a row of {words} small buttons at the centre back" +
+                    (f", the lowest {NUMBERS[hidden] if hidden > 1 else ''} under the skirt waistband".replace("  ", " ")
+                     if hidden else ""))
     return {"back_buttons": "a row of small buttons at the centre back", "zip": "an invisible zip at the centre back",
             "placket": "a placket opening and one button at the centre back of the waistband"}.get(t, str(T(f"component.closure.{t}")).lower())
 
 
+def _details(g, ctx) -> list:
+    """Visible details the component names leave out: sleeve length and lace, the petticoat lace, the sash ends."""
+    from .geom import polylen
+    out = []
+    sl = g.comps.get("sleeve")
+    piece = next((p for p in g.pieces if p.code == f"{g.prefix}-3"), None)
+    if sl and piece is not None and any(e.name == "seam_front" for e in piece.edges):
+        L = polylen(piece.edge("seam_front").pts) + float(sl[1].get("band_w", 0.0))
+        out.append(f"the sleeves end about {L:.0f} cm below the armpit" +
+                   (", with a narrow lace edge peeping from under the sleeve bands" if sl[1].get("lace") is True else ""))
+    if g.kind == "petticoat":
+        show = float(g.comps["skirt"][1].get("show", 0.0))
+        out.append(f"its lace edge shows {show:g} cm below the skirt hem" if show > 0 else "hidden under the skirt")
+    if g.kind == "sash":
+        free = max((t["free"] for t in ctx.ties if t["piece"].startswith(g.prefix)), default=None)
+        if free:
+            out.append(f"tied at the centre back, its two ends hanging about {free:.0f} cm from the knot"
+                       + (", fringed" if g.comps["sash"][0].type == "rebozo" else ""))
+    return out
+
+
 def _hem_words(ctx, brief=None) -> str:
-    """The lowest hem's height above the floor on the wearer (the brief's height, else the drafted size)."""
-    from .outputs import outside_leg, wearer_height
+    """The lowest hem on the wearer, as the booklet's checks give it: on the drafted size, or, when the size is
+    drafted to grow into (outputs.grows), on the brief's wearer, with the growth tuck when the check asks for one."""
+    from .outputs import grows, wearer_hem, wearer_height
     lowest = max((g.finished_length for g in ctx.garments.values() if g.finished_length is not None), default=None)
     if lowest is None:
         return ""
-    from .checks import HEM_CLEARANCE
     h = wearer_height(brief)
-    clear = (outside_leg(h) if h is not None else ctx.sz.outside_leg) - lowest
-    if clear < HEM_CLEARANCE:                   # the booklet has the hem taken up with a growth tuck
-        return f" The lowest hem is {HEM_CLEARANCE:.0f} cm above the floor (taken up with a growth tuck)."
-    return f" The lowest hem is {clear:.0f} cm above the floor (from the draft)."
+    if grows(h, ctx.sz):
+        clear, ok, txt = wearer_hem(ctx, h)
+        if not ok:
+            return (f" The outfit is made in size {ctx.sz.height:g} cm to grow into; on this {h:g} cm child the hem is taken "
+                    f"up with a growth tuck {txt.values['up']:.1f} cm deep, so the lowest hem is {txt.values['min']:.0f} "
+                    "cm above the floor.")
+        return f" The lowest hem is {clear:.0f} cm above the floor."
+    return f" The lowest hem is {ctx.sz.outside_leg - lowest:.0f} cm above the floor."
 
 
 def _twirl_rings(gs) -> str:
@@ -214,12 +259,14 @@ def prompts(spec, ctx, placed, brief) -> dict:
         words = _component_words(g)
         if words:
             s += f"; {words}"
+        for d in _details(g, ctx):
+            s += f"; {d}"
         if g.code in emb:
             s += ". Embroidery: " + "; ".join(emb[g.code])
         else:
             s += ". No embroidery"
         items.append(s + ".")
-        cb = _closure_back(g)
+        cb = _closure_back(g, ctx)
         if cb:
             back_bits.append(f"{name}: {cb}")
         if g.code in emb_back:
@@ -228,11 +275,12 @@ def prompts(spec, ctx, placed, brief) -> dict:
         if sk:
             skirt_types.append(sk)
         if g.kind == "sash":
-            back_bits.append("sash tied at the centre back with its free ends hanging down")
+            back_bits.append("the sash knot at the centre back with its two ends hanging down")
     palette = _brief_values(brief, "Palette", "colour")
     outfit = "Outfit, exactly these pieces and nothing else. " + " ".join(items) + _hem_words(ctx, brief)
-    if palette:
-        outfit += " Colours from the client's palette: " + "; ".join(palette) + "."
+    if palette:                  # the colours only: the outfit above says which piece has which fabric
+        cols = [re.sub(r"\s*,\s*", " ", ",".join(v.split(",")[:2])).strip() for v in palette]
+        outfit += " Colours from the client's palette: " + "; ".join(cols) + "."
     avoid = AVOID
     extra = [re.sub(r"<[^>]*>", "", v).strip() for v in _brief_values(brief, "Must avoid")]
     extra = [v for v in dict.fromkeys(extra) if v and v.lower() not in AVOID.lower()]
