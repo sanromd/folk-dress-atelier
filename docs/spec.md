@@ -30,7 +30,7 @@ A design is a spec: JSON that names its garments and the component in each slot.
 | `components[]` | `slot`, `type`, and `params` (values outside a parameter's range are clamped to it). Some components also take `code` (own piece code, for example the waistband `C`), `fabric`, and `name`. |
 | `seams` | Seam type per joint: `"<piece number>.<edge>": "<seam type>"`. The edge and the edges sewn to it get the type and its default allowance (`sewing.DEFAULT_SA`). |
 | `before`, `after`, `notes` | Design steps from `seamstress.SEWING`: groups before cutting, after the garments, or inside a garment at a phase (`{"garment": "B", "group": "d2_skirt", "phase": 4}`). |
-| `placements` | Embroidery placement set (`D1` to `D4`; placement.py). |
+| `placements` | Embroidery: a placement set of the example designs (`D1` to `D4`; placement.py), or an embroidery object in the embroidery format (docs/embroidery.md). |
 | `fabrics` | `[name, use]` pairs for the fabric table (lining and interfacing lookups). |
 
 ## Garment kinds and slots

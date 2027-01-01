@@ -44,7 +44,7 @@ One JSON entry point for apps (the atelier-studio worker under Pyodide, a later 
 | `tolerances[]` | Tolerance stack-up per girth and opening: `measure`, `basis` (rss or worst), `nominal_cm`, `required_cm`, `margin_cm`, `worst_cm`, `rss_cm`, `ok`, `terms[]` (step, count, each_cm), and `text`. |
 | `flat` | Front flat for the app: `bounds`, `shapes[]` (`garment`, `part`, `kind`, `pts`, `closed`), and `fabrics` (garment or component code to fabric). |
 | `spec` | The spec that was drafted. |
-| `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size). |
+| `placements[]` | Embroidery placement per piece, with `anchor`, `repeat`, `note`, and `transfer` (true when `web.transfer()` draws a 1:1 transfer for any size, and for every placement in the embroidery format). A spec whose `placements` is an embroidery object (docs/embroidery.md) adds `checks[]` per placement (`severity`, `text`: `emb.fit`, `emb.satin_long`, `emb.contrast_low`); a placement whose piece or edge is missing goes to `flags` as an error. |
 | `assembly[]` | Ordered steps: `n`, `id`, `garment` (null for design steps before cutting or after the garments), `group`, `phase`, `text`, `pieces[]`, `joins[]` (`a` and `b` with piece, edge, seam, sa, and length; `notches[]` with id, kind, and mate), `seam`, and `figure`. |
 | `assembly_checks[]` | Assembly checks of plan section 6 (`ok`, `text`). |
 | `design`, `notions` | Design data, as plain text. The notions of an example design give the counts and lengths of the drafted size (buttons, hooks, cords, bias); a spec gives its own `notions` list. |

@@ -143,13 +143,25 @@ def draft(req: dict) -> dict:
     D = DZ.DESIGNS.get(did) if spec_in is None else None
     ctx = SP.draft(sp, sz)
     ps = ctx.pieces
-    pls = placements(sp["placements"], sz.code, ps, sz) if sp.get("placements") else []
+    flags = []
+    pl_codes = {}
+    if isinstance(sp.get("placements"), dict):
+        from . import embfmt
+        pls = []
+        for pl, codes in embfmt.place(sp["placements"], ctx, did):
+            if pl is not None:
+                pls.append(pl)
+                pl_codes[id(pl)] = codes
+            else:
+                flags += [dict(severity="error", text=c) for c in codes]
+    else:
+        pls = placements(sp["placements"], sz.code, ps, sz) if sp.get("placements") else []
     seams, groups, seam_flags = SW.seams_and_notches(ps, ctx.joins)
     types = {(p.code, e.name): SW.seam_type(p, e, eq) for p in ps for e in p.edges}
     design_fabrics = D["fabrics"] if D else [tuple(f) for f in sp.get("fabrics", [])]
     lay = LY.yardage(ps, {pl.piece for pl in pls}, design_fabrics, fabrics=req.get("fabrics"),
                      default_width=req.get("default_fabric_width_cm"))
-    flags = list(seam_flags) + SW.seam_check_flags(ps, types)
+    flags = list(seam_flags) + SW.seam_check_flags(ps, types) + flags
     for f, v in lay.items():
         if v["width_source"] == "guess":
             flags.append(dict(severity="info", text=T("flag.fabric_width_guess", fabric=f, w=v["width_cm"])))
@@ -191,7 +203,9 @@ def draft(req: dict) -> dict:
                      frame_cm=LY.FRAME, pieces=counts.get(f, [])) for f, v in lay.items()],
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None,
-                         transfer=pl.key in MOTIFS)
+                         transfer=pl.key in MOTIFS or id(pl) in pl_codes,
+                         **({"checks": [dict(severity="error" if c.code == "emb.fit" else "warning", text=c)
+                                        for c in pl_codes[id(pl)]]} if id(pl) in pl_codes else {}))
                     for pl in pls],
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),

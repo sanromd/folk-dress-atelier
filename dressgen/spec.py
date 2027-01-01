@@ -72,6 +72,14 @@ def validate(spec) -> list:
                 errs.append(T("spec.band_over", garment=str(over)))
     if not spec.get("garments"):
         errs.append(T("spec.no_garments"))
+    pl = spec.get("placements")
+    if isinstance(pl, dict):
+        from . import embfmt
+        own = {str((c.get("params") or {}).get("code")) for g in spec.get("garments") or [] for c in g.get("components") or []
+               if isinstance(c, dict) and (c.get("params") or {}).get("code")}
+        errs += embfmt.validate(pl, codes | own)
+    elif pl is not None and pl not in EXAMPLES:
+        errs.append(T("spec.placements", sets=", ".join(EXAMPLES)))
     return errs
 
 
@@ -118,7 +126,10 @@ def draft(spec: dict, sz) -> "C.Ctx":
                 comp.draft(ctx, vals)
         _seam_overrides(ctx, gd, g.get("seams") or {})
     ctx.g = None
-    if spec.get("placements"):
+    if isinstance(spec.get("placements"), dict):
+        from .embfmt import mark
+        mark(spec["placements"], ctx, spec["id"])
+    elif spec.get("placements"):
         from .designs import _mark_placements
         _mark_placements(spec["placements"], sz, ctx.pieces)
     return ctx

@@ -1,0 +1,38 @@
+"""Write the D1 embroidery in the embroidery format (docs/embroidery.md) as a test fixture.
+
+    python tools/export_embroidery.py > tests/fixtures/D1_embroidery.json
+
+The motifs come from charts.py and compositions.py, the placements restate placement.py for D1 as data.
+tests/test_embfmt.py checks that the two give the same placements within 1 mm.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from dressgen import charts as C, compositions as K, embfmt as F  # noqa: E402
+
+IVORY = "#f2ead8"   # ivory cotton lawn and ivory linen (embroidery.THREADS ivory)
+
+
+def d1() -> dict:
+    band = F.from_motif("d1_skirt_band", K.d1_skirt_band(120.0, 120.0), "new", period_mm=120.0,
+                        name="D1 skirt garland (one repeat)",
+                        source="Original garland of dahlia, ceibo and cempasúchil on the conventions of Mexican and "
+                               "Argentine floral embroidery (docs/research/references.md); drawn for this design")
+    poblana = F.from_chart("poblana_band", C.poblana_band(2), "new", period_cells=24)
+    return {"embroidery": 1, "motifs": [poblana, band], "placements": [
+        {"motif": "poblana_band", "piece": "A-1", "layout": "row", "anchor": {"edge": "cf", "at": "end"},
+         "offset_mm": [0, 20], "to": {"edge": "armhole", "cross": True}, "to_offset_mm": [-20, 0], "align": "top",
+         "mirror": True, "ground": IVORY, "note": "Mirrored across the CF fold."},
+        {"motif": "poblana_band", "piece": "A-4", "layout": "row", "anchor": {"bbox": [0, 0.25]}, "offset_mm": [10, 5],
+         "to": {"bbox": [1, 0.25]}, "to_offset_mm": [-10, 5], "align": "centre", "across": ["left", "right"],
+         "ground": IVORY, "note": "Centred on the outer half of the sleeve band."},
+        {"motif": "d1_skirt_band", "piece": "E", "layout": "between", "edges": ["inner", "outer"], "inset_mm": 6,
+         "across": ["seam_a", "seam_b"], "ground": IVORY, "note": "Garland along the curved band over the skirt join."}]}
+
+
+if __name__ == "__main__":
+    json.dump(d1(), sys.stdout, ensure_ascii=False, indent=1)
+    sys.stdout.write("\n")
