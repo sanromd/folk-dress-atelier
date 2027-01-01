@@ -77,13 +77,15 @@ def test_write_all(tmp_path):
         assert os.path.getsize(files[k]) > 1000, k
     for m in ("poblana_band", "d1_skirt_band"):
         assert (out / "embroidery" / f"{m}_preview.png").exists()
-        tr = PdfReader(str(out / "embroidery" / f"{m}_transfer_122_A4.pdf"))
+    for f in ("d1_skirt_band_transfer_122_A4.pdf", "poblana_band_place_X1-A-1_122_A4.pdf", "poblana_band_place_X1-A-4_122_A4.pdf"):
+        tr = PdfReader(str(out / "embroidery" / f))
         box = tr.pages[0].mediabox                                    # A4 portrait, 210 x 297 mm in points
         assert abs(float(box.width) - 595.3) < 1 and abs(float(box.height) - 841.9) < 1
         assert "100 mm" in tr.pages[-1].extract_text() or "100 mm" in tr.pages[0].extract_text()
     assert (out / "embroidery" / "poblana_band_chart_A4.pdf").exists()                 # counted motif: symbol chart
     along = PdfReader(files["along_d1_skirt_band_1"])                                   # curved transfer of the band
     assert "100 mm" in along.pages[0].extract_text() and len(along.pages) >= 2
+    assert not (out / "embroidery" / "poblana_band_transfer_122_A4.pdf").exists()      # counted: chart + template
     rows = list(csv.DictReader(open(files["threads"], encoding="utf-8")))
     assert {r["motif"] for r in rows} == {"poblana_band", "d1_skirt_band"}
     assert all(r["code"].startswith("DMC ") and r["hex"].startswith("#") for r in rows)
@@ -95,11 +97,12 @@ def test_write_all(tmp_path):
     assert "exactly these pieces and nothing else" in pr
     assert "skin warm olive, eyes brown, hair brown" in pr and "#a4161a" in pr and "Also avoid: black" in pr
     assert "china poblana bead bands" in pr and "cotton lawn, ivory" in pr
-    assert "122 cm tall" in pr
+    assert "110 cm tall" in pr                           # the wearer in the brief, not the size drafted to grow into
     pdf = PdfReader(files["booklet"])
     text = " ".join(p.extract_text() for p in pdf.pages)
     assert len(pdf.pages) >= 3 and "Assembly" in text and "Embroidery" in text
-    for words in ("Toile fitting checklist", "Finished measurements", "14-count", "Skeins", "open flames", "test square"):
+    for words in ("Toile fitting checklist", "Finished measurements", "14-count", "Skeins", "open flames", "test square",
+                  "drafted for 122 cm (room to grow)", "Order of work", "Other materials", "Calico", "Waste canvas", "Prewash", "Embroidery: "):
         assert words in text, words
     assert " she " not in pr and " her " not in pr
 
@@ -118,7 +121,8 @@ def test_palette_colours_by_place():
         f.write(BRIEF)
     cols = O.palette_colours(renamed(), BR.parse(f.name))
     # by place (blouse A, skirt B), or by the colour name in the fabric (ivory linen band E, celeste/ivory sash S)
-    assert {k: v for k, v in cols.items() if not k.startswith("fabric:")} == {"A": "#f2ead8", "B": "#a4161a", "E": "#f2ead8", "S": "#f2ead8"}
+    assert {k: v for k, v in cols.items() if ":" not in k} == {"A": "#f2ead8", "B": "#a4161a", "E": "#f2ead8", "S": "#f2ead8"}
     # by the colour's name as a whole word in each fabric, the bands and waistband included
     assert cols["fabric:cotton-linen, cochineal"] == "#a4161a" and "fabric:cotton-linen, emerald" not in cols
     assert cols["fabric:cotton stripe celeste/ivory"] == "#f2ead8"
+    assert cols["word:cotton-linen, emerald"] == O.COLOUR_WORDS["emerald"]      # no palette colour: the fabric's word

@@ -114,7 +114,7 @@ MEASUREMENTS = [
     # key, label, required, how to measure
     ("height", "Height", True, "Barefoot, against a wall."),
     ("chest", "Chest", True, "Fullest part, under the arms, tape level, over a vest."),
-    ("waist", "Waist", True, "Natural waist (where she bends sideways); tape snug, not tight."),
+    ("waist", "Waist", True, "Natural waist (where the child bends sideways); tape snug, not tight."),
     ("hip", "Hip", True, "Fullest part of the seat."),
     ("back_waist", "Back waist length", True, "From the bone at the base of the neck (C7) down the spine to the waist."),
     ("arm", "Arm length", True, "Shoulder point to wrist bone, arm slightly bent."),
@@ -123,7 +123,7 @@ MEASUREMENTS = [
     ("neck", "Neck", False, "Round the base of the neck."),
     ("upper_arm", "Upper arm", False, "Fullest part of the upper arm, arm relaxed."),
     ("wrist", "Wrist", False, "Round the wrist bone."),
-    ("head", "Head", False, "Round the head above the ears and eyebrows (for the huipil neck)."),
+    ("head", "Head", False, "Round the head above the ears and eyebrows (for a neck opening that goes over the head)."),
     ("skirt_length", "Skirt length", False, "Finished skirt, waist to hem. Leave blank for mid-calf (0.68 x waist to floor)."),
 ]
 

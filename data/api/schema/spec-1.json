@@ -21,7 +21,8 @@
   "title": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 120
+   "maxLength": 120,
+   "pattern": "\\S"
   },
   "length": {
    "enum": [
@@ -61,7 +62,8 @@
      "fabric": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "\\S"
      },
      "components": {
       "type": "array",
@@ -2132,7 +2134,8 @@
     "items": {
      "type": "string",
      "minLength": 1,
-     "maxLength": 120
+     "maxLength": 120,
+     "pattern": "\\S"
     }
    }
   },
@@ -2283,7 +2286,8 @@
      "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "\\S"
      },
      "count": {
       "type": "integer",

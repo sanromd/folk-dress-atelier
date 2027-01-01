@@ -357,7 +357,7 @@ COMPONENTS_EN = {
     # spec problems
     "spec.version": "The spec must have \"spec\": {{v}}.",
     "spec.id": "The spec id must be 1 to 4 capital letters or digits, starting with a letter.",
-    "spec.garment_code": "Garment code {{code}} is missing, not 1 or 2 capital letters or digits, or used twice.",
+    "spec.garment_code": "Garment code {{garment}} is missing, not 1 or 2 capital letters or digits, or used twice.",
     "spec.kind": "Garment kind {{kind}} is not known.",
     "spec.component": "{{slot}} {{type}} is not a component of a {{kind}}.",
     "spec.slot_twice": "Slot {{slot}} is filled twice.",
@@ -494,6 +494,7 @@ COMPONENTS_EN = {
     "emb.ground": "Placement {{n}}: the ground colour must be a hex colour (#rrggbb).",
     "emb.piece_missing": "Placement {{n}}: piece {{piece}} is not in the draft.",
     "emb.edge_missing": "Placement {{n}}: piece {{piece}} has no edge {{edge}}.",
+    "emb.along_large": "{{motif}} on {{piece}}: {{n}} repeats of {{el}} elements make more than {{max}} elements. Use a longer repeat or fewer elements.",
     "emb.row_end": "Placement {{n}}: the edge {{edge}} of {{piece}} does not cross the band's centre line, so the band has no end.",
     "emb.row_short": "Placement {{n}}: the band runs {{l, f1}} cm, shorter than one repeat of {{p, f1}} cm.",
     "emb.hidden": "Embroidery {{motif}} on {{piece}} lies below the waist of a blouse that is tucked into the skirt, where nobody sees it.",
@@ -503,7 +504,9 @@ COMPONENTS_EN = {
     "place.fmt_single": "{{motif}}, {{w, f1}} x {{h, f1}} cm: top centre at x {{x, f1}} cm, y {{y, f1}} cm from the piece's origin (the centre line at the neck-point level, or the piece's own corner)",
     "place.fmt_row": "{{motif}}: band {{h, f1}} cm high and {{l, f1}} cm long, from x {{x, f1}} cm with its top at y {{y, f1}} cm from the piece's origin (the centre line at the neck-point level, or the piece's own corner)",
     "place.fmt_between": "{{motif}}: a band {{h, f1}} cm high centred between the edges {{a}} and {{b}}, at least {{d, f1}} cm inside each (curved transfer for the size)",
-    "place.fmt_repeat": "{{l, f1}} cm run: {{n}} whole repeats of {{p, f1}} cm, centred, {{gap, f1}} cm free at each end (across a fold, centre one repeat on the fold)",
+    "place.fmt_repeat_fold": "{{l, f1}} cm run from the {{edge}} fold: half a repeat on the fold (the other half is on the mirrored side), then {{n}} whole repeats of {{p, f1}} cm, {{gap, f1}} cm free at the far end",
+    "place.fmt_repeat_fill": "{{l, f1}} cm run: {{n}} repeats stretched to {{q, f1}} cm each (drawn at {{p, f1}} cm), with no gap: the band continues across the {{edges}}",
+    "place.fmt_repeat": "{{l, f1}} cm run: {{n}} whole repeats of {{p, f1}} cm, centred, {{gap, f1}} cm free at each end",
 }
 
 

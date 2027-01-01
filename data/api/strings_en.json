@@ -155,6 +155,7 @@
   "yoke": "yoke"
  },
  "emb": {
+  "along_large": "{{motif}} on {{piece}}: {{n}} repeats of {{el}} elements make more than {{max}} elements. Use a longer repeat or fewer elements.",
   "anchor": "Placement {{n}}: {{key}} must name an edge (and where on it) or a point of the bounding box.",
   "body": "Motif {{motif}} needs either elements or a chart.",
   "chart": "Motif {{motif}}: the chart needs rows of equal length, a key, and a cell size of 0.5 to 10 mm.",
@@ -298,7 +299,7 @@
    "label": "Chest"
   },
   "head": {
-   "how": "Round the head above the ears and eyebrows (for the huipil neck).",
+   "how": "Round the head above the ears and eyebrows (for a neck opening that goes over the head).",
    "label": "Head"
   },
   "height": {
@@ -330,7 +331,7 @@
    "label": "Upper arm"
   },
   "waist": {
-   "how": "Natural waist (where she bends sideways); tape snug, not tight.",
+   "how": "Natural waist (where the child bends sideways); tape snug, not tight.",
    "label": "Waist"
   },
   "wrist": {
@@ -520,7 +521,9 @@
   "flags_anchor": "lower point of each flag 6.0 cm above the finished hem; flags hang square to the hem; cord line 0.5 cm above the flag tops",
   "flags_repeat": "{{n}} flags per quarter, {{total}} in all; colours in order emerald, rosa, cobalt, orange",
   "fmt_between": "{{motif}}: a band {{h, f1}} cm high centred between the edges {{a}} and {{b}}, at least {{d, f1}} cm inside each (curved transfer for the size)",
-  "fmt_repeat": "{{l, f1}} cm run: {{n}} whole repeats of {{p, f1}} cm, centred, {{gap, f1}} cm free at each end (across a fold, centre one repeat on the fold)",
+  "fmt_repeat": "{{l, f1}} cm run: {{n}} whole repeats of {{p, f1}} cm, centred, {{gap, f1}} cm free at each end",
+  "fmt_repeat_fill": "{{l, f1}} cm run: {{n}} repeats stretched to {{q, f1}} cm each (drawn at {{p, f1}} cm), with no gap: the band continues across the {{edges}}",
+  "fmt_repeat_fold": "{{l, f1}} cm run from the {{edge}} fold: half a repeat on the fold (the other half is on the mirrored side), then {{n}} whole repeats of {{p, f1}} cm, {{gap, f1}} cm free at the far end",
   "fmt_row": "{{motif}}: band {{h, f1}} cm high and {{l, f1}} cm long, from x {{x, f1}} cm with its top at y {{y, f1}} cm from the piece's origin (the centre line at the neck-point level, or the piece's own corner)",
   "fmt_single": "{{motif}}, {{w, f1}} x {{h, f1}} cm: top centre at x {{x, f1}} cm, y {{y, f1}} cm from the piece's origin (the centre line at the neck-point level, or the piece's own corner)",
   "guarda_anchor": "lower edge of the band 4.7 cm above the finished hem; band {{h, f1}} cm high",
@@ -777,7 +780,7 @@
   "choice": "{{where}}: {{key}} = {{value}} is not one of {{choices}}.",
   "component": "{{slot}} {{type}} is not a component of a {{kind}}.",
   "excludes": "{{a}} does not combine with {{b}}.",
-  "garment_code": "Garment code {{code}} is missing, not 1 or 2 capital letters or digits, or used twice.",
+  "garment_code": "Garment code {{garment}} is missing, not 1 or 2 capital letters or digits, or used twice.",
   "group_own": "The step group {{group}} belongs to an example design (or to its placement set): a new design writes its own steps.",
   "id": "The spec id must be 1 to 4 capital letters or digits, starting with a letter.",
   "key": "{{where}}: the key {{key}} is not part of the spec format.",

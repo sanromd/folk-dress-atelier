@@ -27,7 +27,7 @@ def d1() -> dict:
     poblana.update(name="Cross-stitch band in the style of china poblana bead bands (no beads)",
                    source="Original chart in the style of the geometric beadwork of china poblana blouses "
                           "(en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch "
-                          "with no beads, for size 110")
+                          "with no beads (no small hard parts for the youngest sizes)")
     return {"embroidery": 1, "motifs": [poblana, band], "placements": [
         {"motif": "poblana_band", "piece": "A-1", "layout": "row", "anchor": {"edge": "cf", "at": "end"},
          "offset_mm": [0, 20], "to": {"edge": "armhole", "cross": True}, "to_offset_mm": [-20, 0], "align": "top",

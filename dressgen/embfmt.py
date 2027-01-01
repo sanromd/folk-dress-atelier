@@ -42,11 +42,21 @@ MARGIN_FINISHED = 0.5    # cm inside a finished edge beyond its turn-up (inferre
 MARGIN_GATHER = 3.0      # cm from the gathered side of a gathered join: the gathers bunch the cloth (inferred)
 MARGIN_CLOSURE = 1.0     # cm around a button, buttonhole, or hook, and around a button stand (inferred)
 MARGIN_FOLD = 0.3        # cm clear of a fold line inside a piece (inferred; the approved D1 sleeve band has 0.33 cm)
-ERRORS = ("emb.fit", "emb.piece_missing", "emb.edge_missing", "emb.row_end", "emb.row_short")
+ERRORS = ("emb.fit", "emb.piece_missing", "emb.edge_missing", "emb.row_end", "emb.row_short", "emb.along_large")
+EDGE_WORDS = {"cf": "centre front", "cb": "centre back", "inner": "inner (upper) edge", "outer": "outer (lower) edge",
+              "seam_a": "one side seam", "seam_b": "the other side seam", "left": "left end", "right": "right end",
+              "top": "top edge", "bottom": "bottom edge", "hem": "hem", "waist": "waist seam", "neck": "neckline",
+              "armhole": "armhole", "shoulder": "shoulder seam", "side": "side seam", "princess": "princess seam"}
+
+
+def edge_words(name: str) -> str:
+    """Plain words for an edge name of a piece."""
+    return EDGE_WORDS.get(name, name.replace("_", " "))
 SATIN_MAX_MM = 8.0       # longest satin stitch; longer floats snag (hand-embroidery practice, recalled)
 CONTRAST_MIN = 1.5       # lowest contrast ratio (WCAG formula) of the motif's strongest thread against the ground (inferred)
 MAX_MOTIFS, MAX_ELEMENTS, MAX_POINTS = 64, 4000, 200000     # size limits for untrusted input (inferred)
-MAX_CELLS, MAX_CHART_ROWS, MAX_CHART_COLS, MAX_PLACEMENTS = 200000, 400, 2000, 200
+MAX_CELLS, MAX_CHART_ROWS, MAX_CHART_COLS, MAX_PLACEMENTS = 20000, 400, 2000, 200
+MAX_ALONG = 20000         # elements of a band laid along a piece (repeats x elements), so outputs stay small
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
 KEYLIKE = re.compile(r"[a-z][a-z0-9_]{0,39}")        # edge names
@@ -54,11 +64,16 @@ PIECE = re.compile(r"[A-Z][A-Z0-9]?(-[0-9]{1,2})?")
 
 
 # ================================================================================================ validation
+def whole(v) -> bool:
+    """A JSON integer: an int, or a float with no fraction (JSON and JSON Schema do not tell 2 from 2.0)."""
+    return (type(v) is int) or (type(v) is float and math.isfinite(v) and v.is_integer())
+
+
 def validate(emb, garments=None) -> list:
     """Problems with an embroidery object, as text codes (empty when it can be placed). `garments` = the spec's
     garment codes and own piece codes; a placement on another garment is an error. Every value is type-checked, so
     untrusted input gives codes, not an exception."""
-    if not isinstance(emb, dict) or type(emb.get("embroidery")) is not int or emb.get("embroidery") != FORMAT:
+    if not isinstance(emb, dict) or not whole(emb.get("embroidery")) or emb.get("embroidery") != FORMAT:
         return [T("emb.version", v=FORMAT)]
     errs = [T("emb.key", key=_show(k), where="embroidery") for k in sorted(set(emb) - {"embroidery", "motifs", "placements"})]
     motifs = emb.get("motifs")
@@ -173,7 +188,7 @@ def _check_element(k, i, e, threads):
         errs.append(T("emb.value", motif=k, key="angle"))
     if "width" in e and not _num(e["width"], 0.1, 10.0):
         errs.append(T("emb.value", motif=k, key="width"))
-    if "region" in e and not (type(e["region"]) is int and 0 <= e["region"] <= 999):
+    if "region" in e and not (whole(e["region"]) and 0 <= e["region"] <= 999):
         errs.append(T("emb.value", motif=k, key="region"))
     return errs
 
@@ -284,12 +299,11 @@ def motif(m: dict) -> E.Motif:
     if "chart" in m:
         ch = m["chart"]
         c = float(ch["cell_mm"])
-        for y, row in enumerate(ch["rows"]):
-            for x, cell in enumerate(row):
-                if cell == ".":
-                    continue
-                out.add(E.El("fill", [(x * c, y * c), ((x + 1) * c, y * c), ((x + 1) * c, (y + 1) * c), (x * c, (y + 1) * c)],
-                             ch["key"][cell], "cross", 0.0))
+        for y, row in enumerate(ch["rows"]):            # one fill per run of equal cells in a row
+            for run in re.finditer(r"([^.])\1*", row):
+                x0, x1 = run.start(), run.end()
+                out.add(E.El("fill", [(x0 * c, y * c), (x1 * c, y * c), (x1 * c, (y + 1) * c), (x0 * c, (y + 1) * c)],
+                             ch["key"][run.group(1)], "cross", 0.0))
         return out
     for e in m["elements"]:
         out.add(E.El(e["kind"], [tuple(map(float, p)) for p in e["pts"]], e["thread"], e.get("stitch", "satin"),
@@ -523,9 +537,15 @@ def place(emb: dict, ctx, design_id: str):
             fits = _fits(region, folds, g, sp)
             if run < period - 1e-6:
                 codes.append(T("emb.row_short", n=i, l=run, p=period))
-            n, gap = repeats(run, period)
             anchor = T("place.fmt_row", motif=name, x=min(x0, x1), y=top, l=run, h=h)
-            repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
+            a_edge = pl["anchor"].get("edge")
+            if pl.get("mirror") and a_edge and piece.edge(a_edge).fold:     # the run starts on the fold
+                n = max(0, int((run - period / 2.0) // period))
+                repeat = T("place.fmt_repeat_fold", l=run, p=period, n=n, gap=run - period / 2.0 - n * period,
+                           edge=edge_words(a_edge))
+            else:
+                n, gap = repeats(run, period)
+                repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
         else:   # between two edges
             ea, eb = (piece.edge(n_) for n_ in pl["edges"])
             inset = float(pl.get("inset_mm", 0.0)) / 10.0
@@ -536,9 +556,18 @@ def place(emb: dict, ctx, design_id: str):
             fits = _fits(region, folds, g, sp) and h <= width + 1e-6
             mid = _midline(ea.pts, eb.pts)
             run = LineString(mid).length
-            n, gap = repeats(run, period)
-            anchor = T("place.fmt_between", motif=name, a=pl["edges"][0], b=pl["edges"][1], d=inset, h=h)
-            repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
+            anchor = T("place.fmt_between", motif=name, a=edge_words(pl["edges"][0]), b=edge_words(pl["edges"][1]),
+                       d=inset, h=h)
+            if across:                  # the band continues over the seams at its ends: whole repeats fill the run
+                n = max(1, round(run / period))
+                repeat = T("place.fmt_repeat_fill", l=run, p=period, n=n, q=run / n,
+                           edges=", ".join(edge_words(x) for x in sorted(across)))
+            else:
+                n, gap = repeats(run, period)
+                repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
+            n_el = len(m["elements"]) if "elements" in m else 1
+            if n * n_el > MAX_ALONG:
+                codes.append(T("emb.along_large", motif=m["key"], piece=code, n=n, el=n_el, max=MAX_ALONG))
         if not fits:
             codes.append(T("emb.fit", motif=m["key"], piece=code, size=sz.code))
         if not g.is_empty and _hidden(piece, ctx, g):
@@ -564,9 +593,11 @@ def _midline(a, b):
     return pts
 
 
-def band_along(m: dict, piece, edges) -> E.Motif:
+def band_along(m: dict, piece, edges, continuous=False) -> E.Motif:
     """A band motif laid along the strip between two edges of a piece, in the piece's frame (mm): whole repeats
-    stretched to the run, less 10 mm at each end (the curved transfer of a `between` placement)."""
+    stretched to the run, less 10 mm at each end, or with `continuous` (the band runs on over the seams at its ends)
+    filling the whole run (the curved transfer of a `between` placement). Callers keep repeats x elements within
+    MAX_ALONG (place reports emb.along_large)."""
     mid = _midline(piece.edge(edges[0]).pts, piece.edge(edges[1]).pts)
     path = LineString([(x * 10.0, y * 10.0) for x, y in mid])
     unit = motif(m)
@@ -574,13 +605,14 @@ def band_along(m: dict, piece, edges) -> E.Motif:
     x0 = min(p[0] for e in unit.elements for p in e.pts)
     y0 = min(p[1] for e in unit.elements for p in e.pts)
     period = float(m.get("period_mm", w))
-    L = path.length - 20.0
+    free = 0.0 if continuous else 10.0
+    L = path.length - 2 * free
     n = max(1, round(L / period))
     k = L / (n * period)
     out = E.Motif(f"{m.get('name') or m['key']} along {piece.code} ({n} repeats)", source=m.get("source", ""))
 
     def tf(x, y, r):
-        d = 10.0 + (r * period + (x - x0)) * k
+        d = free + (r * period + (x - x0)) * k
         d = min(max(d, 0.0), path.length)
         p = path.interpolate(d)
         q = path.interpolate(min(d + 0.5, path.length)) if d + 0.5 <= path.length else path.interpolate(d - 0.5)

@@ -23,6 +23,7 @@ import re
 
 from . import components as C
 from .strings import T
+from .embfmt import whole
 
 SPEC_VERSION = 1
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "specs")
@@ -62,7 +63,7 @@ def _validate(spec) -> list:
     """Problems that stop a draft. Every value is type-checked first, so untrusted input gives codes, not an
     exception."""
     errs = []
-    if not isinstance(spec, dict) or type(spec.get("spec")) is not int or spec.get("spec") != SPEC_VERSION:
+    if not isinstance(spec, dict) or not whole(spec.get("spec")) or spec.get("spec") != SPEC_VERSION:
         return [T("spec.version", v=SPEC_VERSION)]
     if not isinstance(spec.get("id"), str) or not re.fullmatch(r"[A-Z][A-Z0-9]{0,3}", spec["id"]):
         errs.append(T("spec.id"))
@@ -81,7 +82,7 @@ def _validate(spec) -> list:
         kind = g.get("kind")
         code = g.get("code")
         if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9]?", code) or code in seen:
-            errs.append(T("spec.garment_code", code=_show(code)))
+            errs.append(T("spec.garment_code", garment=_show(code)))
         seen.add(code if isinstance(code, str) else None)
         if not isinstance(kind, str) or kind not in C.KINDS:
             errs.append(T("spec.kind", kind=_show(kind)))
@@ -173,13 +174,18 @@ def _show(v, n=40) -> str:
     return s.encode("utf-8", "replace").decode("utf-8")[:n]
 
 
+def _list(v) -> list:
+    """A list value, or an empty list for anything else (untrusted input; the base checks report the wrong type)."""
+    return v if isinstance(v, list) else []
+
+
 def strict_problems(spec: dict) -> list:
     """The strict checks of validate(strict=True) (structure of the spec is already valid enough to walk)."""
     from .sewing import SEAM_TYPES
     errs = [T("spec.key", key=_show(k), where="spec") for k in sorted(set(spec) - TOP_KEYS)]
     if "title" in spec and not _text(spec["title"]):
         errs.append(T("spec.value", where="spec", key="title"))
-    garments = [g for g in spec.get("garments") or [] if isinstance(g, dict)]
+    garments = [g for g in _list(spec.get("garments")) if isinstance(g, dict)]
     codes = {g["code"] for g in garments if isinstance(g.get("code"), str)}
     own = set()
     for g in garments:
@@ -225,8 +231,8 @@ def strict_problems(spec: dict) -> list:
                 if v not in SEAM_TYPES:
                     errs.append(T("spec.choice", where=where, key=f"seams {k}", value=str(v), choices=", ".join(SEAM_TYPES)))
     sid = spec.get("id") if isinstance(spec.get("id"), str) else ""
-    groups = [x for k in ("before", "after") for x in spec.get(k) or [] if isinstance(x, str)]
-    groups += [n["group"] for n in spec.get("notes") or [] if isinstance(n, dict) and isinstance(n.get("group"), str)]
+    groups = [x for k in ("before", "after") for x in _list(spec.get(k)) if isinstance(x, str)]
+    groups += [n["group"] for n in _list(spec.get("notes")) if isinstance(n, dict) and isinstance(n.get("group"), str)]
     for grp in dict.fromkeys(groups):   # an example design's own step groups, and the set transfer steps, belong to it
         own = re.match(r"(d[1-4])_", grp)
         if (own and own.group(1).upper() != sid) or (grp == "embroidery_transfer" and not isinstance(spec.get("placements"), str)):

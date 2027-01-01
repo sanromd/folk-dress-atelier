@@ -47,7 +47,8 @@
      "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "\\S"
      },
      "label": {
       "enum": [
@@ -60,7 +61,8 @@
      "source": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 1000
+      "maxLength": 1000,
+      "pattern": "\\S"
      },
      "threads": {
       "type": "object",
@@ -86,12 +88,14 @@
         "brand": {
          "type": "string",
          "minLength": 1,
-         "maxLength": 40
+         "maxLength": 40,
+         "pattern": "\\S"
         },
         "code": {
          "type": "string",
          "minLength": 1,
-         "maxLength": 40
+         "maxLength": 40,
+         "pattern": "\\S"
         }
        }
       }
@@ -469,7 +473,8 @@
      "note": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 500
+      "maxLength": 500,
+      "pattern": "\\S"
      }
     },
     "allOf": [

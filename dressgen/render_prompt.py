@@ -44,10 +44,13 @@ def _brief_values(brief, section, key=None):
 
 
 def wearer(brief, sz) -> str:
-    """The [CHILD] slot: height from the draft, colouring from the brief (as written there), no age guess."""
+    """The [CHILD] slot: height from the brief (else the draft), colouring from the brief (as written there), no age
+    guess. A size drafted larger than the wearer (room to grow) is described by the outfit's hem and lengths."""
     col = "; ".join(_brief_values(brief, "Wearer", "colouring"))
     col = re.sub(r"<[^>]*>", "", col).strip(" ,;")
-    parts = [f"A child {sz.height:g} cm tall, child proportions (the body about {heads(sz.height):g} head lengths tall)"]
+    from .outputs import wearer_height
+    h = float(wearer_height(brief) or sz.height)        # the wearer as the brief gives them, not the drafted size
+    parts = [f"A child {h:g} cm tall, child proportions (the body about {heads(h):g} head lengths tall)"]
     parts.append(f"colouring as the client describes it: {col}" if col else "colouring not given in the brief: keep it neutral")
     parts.append("natural friendly smile, no make-up, no jewellery, simple leather shoes")
     return ", ".join(parts) + "."
@@ -58,14 +61,22 @@ def _component_words(g) -> str:
     for slot, (comp, vals) in g.comps.items():
         if comp.type == "none":
             continue
-        w = str(T(f"component.{slot}.{comp.type}")).lower()
+        w = re.sub(r"\s*\([^)]*\)", "", str(T(f"component.{slot}.{comp.type}")).lower()).strip()
         word = SLOT_WORDS.get(slot, slot.replace("_", " "))
+        if slot == "skirt" and isinstance(vals.get("bands"), list) and len(vals["bands"]) > 1:
+            n = len(vals["bands"])
+            names = ["upper", "lower"] if n == 2 else ["top", "middle", "bottom"] if n == 3 else [f"band {i + 1}" for i in range(n)]
+            w += " in bands from the waist down: " + ", ".join(f"{a} band {b.get('fabric', '')}".strip()
+                                                           for a, b in zip(names, vals["bands"]) if isinstance(b, dict))
         bits.append(w if (word in w or slot in ("skirt", "bodice", "band", "sash")) else f"{word}: {w}")
     return "; ".join(bits)
 
 
 def _fabric_words(g) -> str:
     """The garment's fabric, or each piece's fabric where the pieces differ (skirt bands, tiers, contrast pieces)."""
+    sk = g.comps.get("skirt")
+    if sk and isinstance(sk[1].get("bands"), list) and len(sk[1]["bands"]) > 1:
+        return g.fabric                  # the bands and their fabrics are named with the skirt component
     by = {}
     for p in g.pieces:
         if "interfacing" not in p.fabric.lower():
@@ -170,8 +181,11 @@ def _twirl_rings(gs) -> str:
             rings += fabs[:1] + over + fabs[1:]
         else:
             rings += [f"the {KIND_NAMES[g.kind]} ({_fabric_words(g)})"] + over
-    if any(g.kind == "petticoat" for g in gs):
-        rings.append("the petticoat lace at the outer edge, only if the petticoat shows below the hem")
+    for g in gs:
+        if g.kind == "petticoat":
+            show = float(g.comps["skirt"][1].get("show", 0.0))
+            if show > 0:
+                rings.append(f"the petticoat lace showing {show:g} cm beyond the hem at the outer edge")
     return " From the centre out: " + ", then ".join(dict.fromkeys(rings)) + "." if rings else ""
 
 

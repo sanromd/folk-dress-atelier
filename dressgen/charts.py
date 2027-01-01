@@ -155,7 +155,98 @@ def randa_collar_chart() -> Dict:
 
 
 # --------------------------------------------------------------------------- renderers
-def chart_svg(ch: Dict, cell=3.0, title=None, threads=None) -> str:
+SYMBOLS = "●▲■◆★✚○△□◇☆×♥♣♠♦▼◀▶◼"     # distinct chart symbols for the embroidery format (one per thread)
+
+
+def _wrap(text, n):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > n:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    return lines + ([cur] if cur else [])
+
+
+def chart_svg(ch: Dict, cell=3.0, title=None, threads=None, period=None) -> str:
+    """A counted chart with symbols and a key. `threads`: the embroidery format's thread table (name -> {"hex",
+    "brand", "code"}); without it the threads are DMC from THREADS and the chart's own letters are the symbols.
+    With `threads`, each key gets a distinct symbol, the chart gets centre arrows, the repeat boundaries (every
+    `period` cells) are drawn, and the text wraps to the chart's width."""
+    if threads is None:               # the example designs' charts (unchanged drawing)
+        return _chart_svg_dmc(ch, cell, title)
+    from .embroidery import _thr
+    grid = ch["grid"]
+    H, W = len(grid), len(grid[0])
+    key = ch["key"]
+    fmt = True
+    pad = 10
+    sym = {c: (SYMBOLS[i % len(SYMBOLS)] if fmt else c) for i, c in enumerate(key)}
+    Wpx = W * cell + 2 * pad
+    if fmt:
+        Wpx = max(Wpx, 160)
+    chars = int((Wpx - 2 * pad) / 1.75)
+    head = _wrap(title or ch["name"], int(chars * 0.75)) if fmt else [title or ch["name"]]
+    note = _wrap(ch.get("note", ""), chars) if fmt else [ch.get("note", "")]
+    src = _wrap("Source: " + ch.get("source", "") + ". Thick grid lines every 10 stitches" +
+                ("; red lines: repeat boundaries; arrows: centre." if fmt else "."), int(chars * 1.15)) if fmt else \
+        ["Source: " + ch.get("source", "") + ". Thick grid lines every 10 stitches."]
+    oy = 6 + 5 * len(head) + (6 if fmt else 0)
+    legend_h = 5 * len(note) + 5 * len(key) + 4.5 * len(src) + 6
+    Hpx = oy + H * cell + 8 + legend_h + 4
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wpx}mm" height="{Hpx}mm" viewBox="0 0 {Wpx} {Hpx}">',
+           f'<rect width="100%" height="100%" fill="white"/>']
+    for k, t in enumerate(head):
+        out.append(f'<text x="{pad}" y="{7 + 5 * k}" font-family="DejaVu Sans" font-size="4" font-weight="bold">{_esc(t)}</text>')
+    filet = ch.get("filet", False)
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            X, Y = pad + x * cell, oy + y * cell
+            if c in key:
+                th, _ = key[c]
+                if filet:
+                    if c == "F":
+                        out.append(f'<rect x="{X}" y="{Y}" width="{cell}" height="{cell}" fill="#444"/>')
+                    else:
+                        out.append(f'<circle cx="{X+cell/2}" cy="{Y+cell/2}" r="{cell*0.38}" fill="none" stroke="#444" stroke-width="0.5"/>'
+                                   f'<path d="M{X},{Y} L{X+cell},{Y+cell} M{X+cell},{Y} L{X},{Y+cell}" stroke="#444" stroke-width="0.3"/>')
+                else:
+                    hx = _thr(threads, th)[0]
+                    out.append(f'<rect x="{X}" y="{Y}" width="{cell}" height="{cell}" fill="{hx}"/>')
+                    lum = _lum(hx)
+                    font = "DejaVu Sans" if fmt else "DejaVu Sans Mono"
+                    out.append(f'<text x="{X+cell/2}" y="{Y+cell*0.72}" font-family="{font}" font-size="{cell*0.62}" text-anchor="middle" fill="{"#000" if lum>0.5 else "#fff"}">{_esc(sym[c])}</text>')
+    for x in range(W + 1):
+        w = 0.35 if x % 10 == 0 else 0.1
+        out.append(f'<line x1="{pad+x*cell}" y1="{oy}" x2="{pad+x*cell}" y2="{oy+H*cell}" stroke="#555" stroke-width="{w}"/>')
+    for y in range(H + 1):
+        w = 0.35 if y % 10 == 0 else 0.1
+        out.append(f'<line x1="{pad}" y1="{oy+y*cell}" x2="{pad+W*cell}" y2="{oy+y*cell}" stroke="#555" stroke-width="{w}"/>')
+    if fmt:
+        if period:
+            for x in range(0, W + 1, int(period)):
+                out.append(f'<line x1="{pad+x*cell}" y1="{oy-2}" x2="{pad+x*cell}" y2="{oy+H*cell+2}" stroke="#b3182a" stroke-width="0.5"/>')
+        cx, cy = pad + W * cell / 2, oy + H * cell / 2
+        out.append(f'<path d="M{cx-2},{oy-5} L{cx+2},{oy-5} L{cx},{oy-1.5} Z" fill="#111"/>'
+                   f'<path d="M{pad-5},{cy-2} L{pad-5},{cy+2} L{pad-1.5},{cy} Z" fill="#111"/>')
+    ly = oy + H * cell + 8
+    for k, t in enumerate(note):
+        out.append(f'<text x="{pad}" y="{ly + 5 * k}" font-family="DejaVu Sans" font-size="3">{_esc(t)}</text>')
+    ly += 5 * (len(note) - 1)
+    for i, (c, (th, st)) in enumerate(key.items()):
+        y = ly + 5 * (i + 1)
+        hx, lab = _thr(threads, th)
+        out.append(f'<rect x="{pad}" y="{y-3}" width="4" height="4" fill="{hx}" stroke="#333" stroke-width="0.2"/>'
+                   f'<text x="{pad+6}" y="{y}" font-family="DejaVu Sans" font-size="3">{_esc(sym[c])} = {_esc(lab)} ({_esc(th.replace("_"," "))}){" — filet fill" if filet else ""}</text>')
+    ys = ly + 5 * (len(key) + 1) + 2
+    for k, t in enumerate(src):
+        out.append(f'<text x="{pad}" y="{ys + 4.5 * k}" font-family="DejaVu Sans" font-size="2.6">{_esc(t)}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _chart_svg_dmc(ch: Dict, cell=3.0, title=None, threads=None) -> str:
     """A counted chart with symbols and a key. `threads`: the embroidery format's thread table (name -> {"hex",
     "brand", "code"}); without it the threads are DMC from THREADS."""
     from .embroidery import _thr

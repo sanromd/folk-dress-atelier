@@ -159,8 +159,16 @@ def _top(F, ctx, g, waist_y, skirt_hem, back=False):
     else:
         body = _mirror_full(front.outline())
     tucked = g.kind == "blouse" and any(o.kind == "skirt" for o in ctx.garments.values())
-    if tucked:
-        clip = Polygon(body).intersection(box(-200, -50, 200, waist_y))   # tucked into the skirt
+    if tucked:               # tucked into the skirt: the sides taper into the waistband over the last 5 cm
+        ht = (ctx.sz.waist + 2.0) / 4.0 + 0.2
+        bp = Polygon(body).buffer(0)
+        cut = bp.intersection(LineString([(-200, waist_y - 5.0), (200, waist_y - 5.0)]))
+        wide = max((abs(x) for x, _ in getattr(cut, "coords", [])), default=None) if cut.geom_type == "LineString" else \
+            max((abs(x) for q in getattr(cut, "geoms", []) for x, _ in q.coords), default=None)
+        wide = max(wide or ht, ht)
+        taper = Polygon([(-200, -50), (200, -50), (200, waist_y - 5.0), (wide, waist_y - 5.0), (ht, waist_y),
+                         (-ht, waist_y), (-wide, waist_y - 5.0), (-200, waist_y - 5.0)])
+        clip = bp.intersection(taper)
         body = list(max(getattr(clip, "geoms", [clip]), key=lambda q: q.area).exterior.coords)
     F.add(code, "bodice", "body", body, True)
     F.both(code, "bodice", "seam", fr.shoulder if not back else front.edge("shoulder").pts)

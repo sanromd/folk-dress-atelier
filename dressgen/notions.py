@@ -21,7 +21,10 @@ each size, the petticoat elastic, and the lace of the petticoat hem and of sleev
   free end;
 - neck, hood, and shoulder: no cord, drawstring, or tie at any size (EN 14682 bars them up to 7 years; the engine
   applies it at every size);
-- closure counts: a closure in the spec counts at least as many as the draft's marks.
+- closure counts: a closure in the spec counts at least as many as the draft's marks; a closure counts as a closure
+  (and not as a hard part) only up to the draft's marks of its kind on its garment, or one zip or SNAP_MAX snaps on
+  a garment with a closure component;
+- any notion with a free end is checked, whatever its kind; a kind `other` with a free end follows the cord limit.
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ import math
 from .components import TIE_MAX
 from .sizes import HARD_PARTS_MIN_HEIGHT, hard_parts_ok
 from .strings import T
+from .embfmt import whole
 
 KINDS = ("button", "hook_eye", "snap", "zip", "elastic", "ribbon", "tie", "cord", "drawstring", "lace", "trim",
          "bias_tape", "interfacing", "thread", "bead", "sequin", "bell", "pompom", "clip", "other")
@@ -90,7 +94,7 @@ def validate(notions, garments=(), strict=True) -> list:
         if not _text(n.get("name")):
             errs.append(T("notion.value", n=i, key="name"))
         closure = n.get("use") == "closure"
-        if ("count" in n or not closure) and not (type(n.get("count")) is int and 1 <= n["count"] <= 500):
+        if ("count" in n or not closure) and not (whole(n.get("count")) and 1 <= n["count"] <= 500):
             errs.append(T("notion.value", n=i, key="count"))
         if type(n.get("hard")) is not bool:
             errs.append(T("notion.value", n=i, key="hard"))
@@ -153,23 +157,43 @@ def derived(ctx) -> list:
     return out
 
 
+SNAP_MAX = 12        # snaps on one garment that count as its closure when the draft has no snap marks (inferred)
+
+
+def _need(draft_items, n) -> int:
+    """How many of this closure the draft has on that garment (from its marks)."""
+    return sum(int(d["count"]) for d in draft_items if d["garment"] == n.get("garment") and d["kind"] == n.get("kind"))
+
+
 def _closure_ok(n, draft_items, ctx) -> bool:
-    """A closure in the spec that the draft has: the same garment has closure marks, or a zip or snap closure."""
+    """A closure in the spec that the draft has: the draft's marks of that kind on that garment, and no more of
+    them than the marks; or a zip (one) or snaps (at most SNAP_MAX) on a garment with a closure component. Any other
+    hard part is a hard part for the size rule."""
     if ctx is None or n.get("use") != "closure" or n.get("kind") not in CLOSURE_KINDS:
         return False
     g = ctx.garments.get(n.get("garment"))
     if g is None:
         return False
-    if any(d["garment"] == g.code and d["kind"] == n["kind"] for d in draft_items):
-        return True
+    count = int(n["count"]) if whole(n.get("count")) else None
+    need = _need(draft_items, n)
+    if need:
+        return count is None or count <= need
     c = g.comps.get("closure")
-    return bool(c) and c[0].type != "none" and n["kind"] in ("zip", "snap")
+    if not (c and c[0].type != "none"):
+        return False
+    return (n["kind"] == "zip" and (count or 1) <= 1) or (n["kind"] == "snap" and (count or 1) <= SNAP_MAX)
+
+
+def _free(n) -> float:
+    v = n.get("free_end_cm", 0.0)
+    return float(v) if _num(v, 0.0, 1e6) else 0.0
 
 
 def checks(notions, sz, ctx=None) -> list:
     """Safety checks at one size: [(ok, text)], one line per rule that a notion touches. With ctx, the draft's own
-    notions are checked too, and each closure of the spec against the draft's count."""
-    items = [n for n in notions or [] if isinstance(n, dict)]
+    notions are checked too, and each closure of the spec against the draft's count. Items that fail validation
+    (a count or a free end of the wrong type) are read as zero, so the checks never raise."""
+    items = [n for n in notions or [] if isinstance(n, dict) and isinstance(n.get("name"), str)]
     draft_items = derived(ctx) if ctx is not None else []
     if not items:
         return []            # the draft's own notions pass by construction (the golden checks of D1 to D4 stay)
@@ -179,48 +203,51 @@ def checks(notions, sz, ctx=None) -> list:
     if hard:
         out.append((hard_parts_ok(sz), T("notion.hard_parts", names=", ".join(n["name"] for n in hard), h=sz.height,
                                           min=HARD_PARTS_MIN_HEIGHT)))
-    ties = [n for n in items if n.get("kind") in LENGTH_KINDS]   # the draft's own lengths are sewn down (free end 0)
+    ties = [n for n in items if n.get("kind") in LENGTH_KINDS or _free(n) > 0]   # the draft's own are sewn down
     bad = []
     for n in ties:
-        free = float(n.get("free_end_cm", 0.0))
+        free = _free(n)
         at = n.get("at")
         if free <= 0:
             continue
-        if at in NECK or at == "hem" or n.get("hard") is True:
+        hair = at == "hair" or n.get("use") == "hair"
+        if at in NECK or at == "hem" or is_hard(n):
             bad.append((n, 0.0))
-        elif n.get("kind") in CORD_KINDS or (at == "hair" and sz.height <= NECK_CORD_MAX_HEIGHT):
+        elif n.get("kind") in CORD_KINDS or n.get("kind") == "other" or (hair and sz.height <= NECK_CORD_MAX_HEIGHT):
             if free > CORD_MAX + 1e-9:
                 bad.append((n, CORD_MAX))
         elif free > TIE_MAX + 1e-9:
             bad.append((n, TIE_MAX))
     if ties:
-        worst = max(float(n.get("free_end_cm", 0.0)) for n in ties)
+        worst = max(_free(n) for n in ties)
         names = ", ".join(f"{n['name']} (at most {lim:g} cm)" for n, lim in bad)
         out.append((not bad, T("notion.free_end", cm=worst, names=names or "none")))
     neck = [n for n in allitems if n.get("at") in NECK and n.get("kind") in ("cord", "drawstring", "tie")]
     if neck:
         out.append((False, T("notion.neck_cord", names=", ".join(n["name"] for n in neck))))
     for n in items:
-        if n.get("use") == "closure" and "count" in n and ctx is not None:
-            need = sum(d["count"] for d in draft_items if d["garment"] == n.get("garment") and d["kind"] == n.get("kind"))
-            if need and n["count"] < need:
-                out.append((False, T("notion.count", name=n["name"], n=n["count"], need=need)))
+        if n.get("use") == "closure" and whole(n.get("count")) and ctx is not None:
+            need = _need(draft_items, n)
+            if need and int(n["count"]) < need:
+                out.append((False, T("notion.count", name=n["name"], n=int(n["count"]), need=need)))
     return out
 
 
 def items_for(spec_notions, ctx) -> list:
     """The notions of a draft: the spec's (a closure without a count takes the draft's count), then the draft's own
-    that the spec does not name (same kind and garment). Each carries "source": spec or draft."""
+    that no closure of the spec names (same kind and garment). Each carries "source": spec or draft."""
     draft_items = derived(ctx)
     out = []
     for n in spec_notions if isinstance(spec_notions, list) else []:
         if not isinstance(n, dict):
             continue
         n = dict(n, source="spec")
-        if n.get("use") == "closure" and "count" not in n:
-            n["count"] = sum(d["count"] for d in draft_items if d["garment"] == n.get("garment") and d["kind"] == n["kind"]) or 1
+        if whole(n.get("count")):
+            n["count"] = int(n["count"])
+        elif n.get("use") == "closure":
+            n["count"] = _need(draft_items, n) or 1
         out.append(n)
-    named = {(n.get("kind"), n.get("garment")) for n in out}
+    named = {(n.get("kind"), n.get("garment")) for n in out if n.get("use") == "closure"}
     out += [d for d in draft_items if (d["kind"], d["garment"]) not in named]
     return out
 
@@ -229,7 +256,7 @@ def line(n) -> str:
     """One English line for the notions list of the API (atelier-studio shows strings)."""
     if isinstance(n, str):
         return n
-    parts = [f"{n['count']} × {n['name']}" if "count" in n else n["name"]]
+    parts = [f"{int(n['count'])} × {n['name']}" if whole(n.get("count")) else n["name"]]
     if n.get("size_mm"):
         parts.append(f"{float(n['size_mm']):g} mm")
     if n.get("length_cm"):

@@ -12,7 +12,7 @@ import os
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table
 
 from .booklet import BODY, H1, H2, H3, SMALL, TINY, tbl
 from .components import REGISTRY
@@ -55,6 +55,9 @@ CARE = [   # (fibre word in a fabric name, line)
     (("wool", "flannel", "felt"), "Wool: air between uses; spot-clean; hand-wash cold with wool detergent, or dry-clean."),
     (("silk",), "Silk: hand-wash cold or dry-clean; do not wring; iron on low heat on the reverse."),
 ]
+PREWASH = ("Prewash each fabric on its own before cutting. Test each dark or bright fabric for colour fastness: wash a "
+           "scrap with a white scrap and look for staining. When dark and light pieces are sewn together, wash cold with a "
+           "colour-catcher sheet (recalled general practice).")
 FLAME = ("Keep the outfit away from candles, lanterns, and open flames. Cotton, linen, and silk catch fire easily; wool is "
          "slower to ignite (recalled, general textile guidance; no test was done on these fabrics).")
 THREAD_CARE = "Test each embroidery thread for colour fastness on a scrap before the first wash."
@@ -62,6 +65,10 @@ PRINT = ("Print the pattern pieces from atelier-studio or from the pattern files
          "square on tile A1 first), the full-size plotter file, or the projector (calibrate it with the 100 mm grid first).")
 SOURCES = {"size_table": "size table", "estimate": "estimate: measure the wearer", "default": "default",
            "tape": "tape measure", "input": "tape measure"}
+
+
+def _label(c) -> str:
+    return str(T(f"component.{c['slot']}.{c['type']}")).lower()
 
 
 def _applies(kinds, spec):
@@ -72,10 +79,15 @@ def _applies(kinds, spec):
     return any(k in have for k in kinds)
 
 
-def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
+def write(spec: dict, draft: dict, files: dict, emb, path: str, wearer_cm=None) -> str:
     P = lambda s, st=SMALL: Paragraph(s, st)   # noqa: E731
+    h = draft["measurements"]["height"]["value"]
+    grow = ""
+    if wearer_cm is not None and abs(float(wearer_cm) - h) >= 0.5:
+        grow = (f" The brief's wearer is {float(wearer_cm):g} cm tall; this booklet is drafted for {h:g} cm "
+                f"({'room to grow' if h > float(wearer_cm) else 'smaller than the wearer: check the size'}).")
     S = [Paragraph(_t(f"{spec['id']} {spec.get('title', '')}"), H1),
-         P(_t(f"Size {draft['size']}. Drafted by the atelier engine {draft['engine']} from the spec in strict mode. "
+         P(_t(f"Size {draft['size']}. Drafted by the atelier engine {draft['engine']} from the spec in strict mode.{grow} "
               "Units: cm on the pieces, mm in the embroidery. " + PRINT), BODY),
          Spacer(1, 4 * mm)]
     if "flat_front" in files:
@@ -86,7 +98,14 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
     for g in spec["garments"]:
         comps = ", ".join(str(T(f"component.{c['slot']}.{c['type']}")) for c in g["components"] if c["type"] != "none"
                           and (c["slot"], c["type"]) in REGISTRY)
-        rows.append([P(f"<b>{g['code']}</b> {_t(T('kind.' + g['kind']))}"), P(_t(g.get("fabric", ""))), P(_t(comps))])
+        fabs = [g.get("fabric", "")]
+        for c in g["components"]:                   # bands, waistbands, plackets, and ruffles in their own fabrics
+            pr = c.get("params") or {}
+            fabs += [b.get("fabric", "") for b in pr.get("bands", []) if isinstance(b, dict)]
+            if isinstance(pr.get("fabric"), str):
+                fabs.append(f"{pr['fabric']} ({_label(c)})")
+        fabs = [f for f in dict.fromkeys(fabs) if f]
+        rows.append([P(f"<b>{g['code']}</b> {_t(T('kind.' + g['kind']))}"), P(_t("; ".join(fabs))), P(_t(comps))])
     S.append(tbl(rows, [32, 50, 98]))
 
     # ---- sizes and fitting
@@ -97,10 +116,11 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
         rows.append([P(_t(v["label"])), f"{v['value']:g}", P(_t(SOURCES.get(v["source"], v["source"]))), P(_t(v["how"]), TINY)])
     S.append(tbl(rows, [38, 14, 36, 92]))
     S += [Spacer(1, 2 * mm), Paragraph("Finished measurements", H3)]
-    rows = [["Garment", "Where", "Body cm", "Ease cm", "Finished cm"]]
+    rows = [["Garment", "Where", "Body (or armhole) cm", "Ease cm", "Finished (or cap) cm"]]
     for e in draft["ease"]:
-        rows.append([P(_t(e["garment_text"])), P(_t(e["location_text"])), f"{e['body_cm']:.1f}", f"{e['ease_cm']:.1f}",
-                     f"{e['finished_cm']:.1f}"])
+        rows.append([P(_t(e["garment_text"])), P(_t(e["location_text"]) + (f" (cap is {e['ratio']:.2f} × the armhole)"
+                                                                          if e.get("ratio") else "")),
+                     f"{e['body_cm']:.1f}", f"{e['ease_cm']:.1f}", f"{e['finished_cm']:.1f}"])
     S.append(tbl(rows, [40, 50, 30, 30, 30]))
     S += [Spacer(1, 2 * mm), Paragraph("Toile fitting checklist", H3)]
     S.append(tbl([["Check", "Pass when"]] + [[P(f"<b>{a}</b>"), P(b)] for a, b, k in FITTING if _applies(k, spec)], [40, 140]))
@@ -109,15 +129,15 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
     S += [Paragraph("Fabric", H2)]
     rows = [["Fabric", "Width cm", "Buy m"]] + [[P(_t(f["fabric"])), f"{f['width_cm']:g}", f"{f['buy_m']:g}"] for f in draft["fabric"]]
     S.append(tbl(rows, [120, 30, 30]))
-    S += [Paragraph("Notions", H2)]
     items = draft.get("notion_items") or []
     if items:
         from .notions import line
         rows = [["Notion", "From"]] + [[P(_t(line(n))), "spec" if n.get("source") == "spec" else "pattern"] for n in items]
         rows += [[P(_t(n)), "spec"] for n in draft["notions"] if n not in {line(x) for x in items}]
-        S.append(tbl(rows, [150, 30]))
+        S.append(KeepTogether([Paragraph("Notions", H2), tbl(rows, [150, 30])]))
     else:
-        S += [P("• " + _t(n)) for n in draft["notions"] or ["none listed in the spec"]]
+        S += [Paragraph("Notions", H2)] + [P("• " + _t(n)) for n in draft["notions"] or ["none listed in the spec"]]
+    S.append(KeepTogether([Paragraph("Other materials", H3)] + [P("• " + _t(x)) for x in materials(spec, draft, emb)]))
 
     if emb:
         S += _embroidery(spec, draft, files, emb, P)
@@ -126,8 +146,16 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
                                                    for p in draft["pieces"]]
     S.append(tbl(rows, [24, 56, 50, 50]))
     S += [Paragraph("Assembly", H2)]
+    late = {}
+    if emb:                                # embroidery worked after a seam: its line follows that step
+        M = {m["key"]: m for m in emb["motifs"]}
+        for line in _order(draft, emb, M):
+            n = int(line.split("after assembly step ")[1].split(",")[0]) if "after assembly step " in line else 0
+            late.setdefault(n, []).append(line)
     for i, st in enumerate(draft["assembly"], 1):
         S.append(P(f"<b>{i}.</b> {_t(st['text'])}"))
+        for line in late.get(st.get("n", i), []):
+            S.append(P(f"<b>{i}a.</b> Embroidery: {_t(line)}"))
     S += [Paragraph("Checks", H2)]
     rows = [["", "Check"]]
     for c in draft["checks"] + draft["seam_checks"] + draft["assembly_checks"]:
@@ -137,7 +165,7 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
     S.append(tbl(rows, [16, 164]))
     fabrics = " ".join(g.get("fabric", "") for g in spec["garments"]).lower()
     S += [Paragraph("Care and safety", H2)]
-    S += [P("• " + line) for words, line in CARE if any(w in fabrics for w in words)]
+    S += [P("• " + PREWASH)] + [P("• " + line) for words, line in CARE if any(w in fabrics for w in words)]
     if emb:
         S.append(P("• " + THREAD_CARE))
     S.append(P("• " + FLAME))
@@ -145,6 +173,56 @@ def write(spec: dict, draft: dict, files: dict, emb, path: str) -> str:
                             title=f"{spec['id']} {spec.get('title', '')}")
     doc.build(S)
     return path
+
+
+def materials(spec, draft, emb) -> list:
+    """What the seamstress needs besides the fabrics and notions: calico for the toile, thread per fabric colour,
+    waste canvas for counted bands, and backing for satin work on light fabrics (quantities inferred)."""
+    fits = [g for g in spec["garments"] if g["kind"] in ("blouse", "dress", "vest", "overblouse")]
+    buy = {f["fabric"]: f["buy_m"] for f in draft["fabric"]}
+    out = []
+    if fits:
+        m = sum(buy.get(g.get("fabric", ""), 0.0) for g in fits) or 1.0
+        out.append(f"Calico for the toile of the fitted garments ({', '.join(g['code'] for g in fits)}): about {m:.1f} m.")
+    out.append("Sewing thread: one spool of polyester-cotton or cotton thread for each fabric colour: "
+               + "; ".join(f["fabric"] for f in draft["fabric"] if "interfacing" not in f["fabric"].lower()) + ".")
+    if emb:
+        for m in emb["motifs"]:
+            if "chart" in m:
+                runs = [p for p in draft["placements"] if p["key"] == m["key"]]
+                cell = float(m["chart"]["cell_mm"])
+                out.append(f"Waste canvas, {25.4 / cell:.0f}-count, for {m.get('name') or m['key']}: one piece 4 cm longer "
+                           f"and 4 cm wider than each red outline on its placement templates ({len(runs)} placements; "
+                           "double it where a band is mirrored across a fold).")
+        if any("elements" in m and any(e.get("stitch", "satin") in ("satin", "longshort") for e in m["elements"])
+               for m in emb["motifs"]):
+            out.append("Backing for satin and long-and-short work on light fabrics: fine cotton batiste or a tear-away "
+                       "stabiliser, 5 cm larger than the work on every side.")
+    return out
+
+
+def _order(draft, emb, M):
+    """A line per placement that is worked after sewing (it runs across seams): after which assembly step."""
+    out = []
+    for pl in emb["placements"]:
+        if not pl.get("across"):
+            continue
+        code = next((p["piece"] for p in draft["placements"] if p["key"] == pl["motif"] and
+                     p["piece"].endswith("-" + pl["piece"])), None)
+        step = None
+        for st in draft["assembly"]:
+            for j in st["joins"]:
+                for side in (j["a"], j["b"]):
+                    if side["piece"] == code and side["edge"] in pl["across"]:
+                        step = st["n"]
+        name = M[pl["motif"]].get("name") or pl["motif"]
+        from .embfmt import edge_words
+        seams = ", ".join(edge_words(e) for e in pl["across"])
+        when = f"after assembly step {step}" if step else "after those seams are sewn"
+        out.append(f"{name} on {pl['piece']}: this band runs across seams, so cut this piece and embroider it {when}, "
+                   f"once the seams at its {seams} are sewn and pressed open; stitch across the pressed seams. All "
+                   "other embroidery is worked on the uncut fabric in a frame, then cut.")
+    return out
 
 
 def _embroidery(spec, draft, files, emb, P):
@@ -196,16 +274,15 @@ def _embroidery(spec, draft, files, emb, P):
         rows.append([p["piece"], P(_t(M[p["key"]].get("name") or p["key"]) if p["key"] in M else _t(p["key"])),
                      P(_t(p["anchor"] or "")), P(rep), P(checks)])
     S.append(tbl(rows, [18, 30, 52, 40, 40]))
-    notes = []
+    from .embfmt import edge_words
+    notes = _order(draft, emb, M)
     for pl in emb["placements"]:
         name = M[pl["motif"]].get("name") or pl["motif"]
-        if pl.get("across"):
-            notes.append(f"{name} on {pl['piece']}: sew the seams {', '.join(pl['across'])} first and press them open; "
-                         "then stitch the motif across the pressed seams.")
         if pl["layout"] == "between":
             d = float(pl.get("inset_mm", 0.0))
-            notes.append(f"{name} on {pl['piece']}: lay the curved transfer between the seam lines {pl['edges'][0]} and "
-                         f"{pl['edges'][1]}" + (f", {d:g} mm inside each. Sew those seams later with an edge-stitch foot "
-                                                 "or along a marked line, so the stitching stays clear of the band." if d else "."))
-    S += [P("• " + _t(n)) for n in dict.fromkeys(notes)]
+            notes.append(f"{name} on {pl['piece']}: lay the curved transfer between the {edge_words(pl['edges'][0])} and "
+                         f"the {edge_words(pl['edges'][1])}" + (f", {d:g} mm inside each seam line. Sew those two seams "
+                                                                "later with an edge-stitch foot or along a marked line, so "
+                                                                "the stitching stays clear of the band." if d else "."))
+    S += [Paragraph("Order of work", H3)] + [P("• " + _t(n)) for n in dict.fromkeys(notes)]
     return S

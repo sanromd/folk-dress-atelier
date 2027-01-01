@@ -141,6 +141,8 @@ def _broken_embroidery():
     yield "piece", edit(lambda d: pl(d, 0).update(piece="A-1-2"))
     yield "note too long", edit(lambda d: pl(d, 0).update(note="x" * 501))
     yield "too many across", edit(lambda d: pl(d, 0).update(across=["a"] * 21))
+    yield "blank name", edit(lambda d: d["motifs"][0].update(name="   "))
+    yield "blank source", edit(lambda d: d["motifs"][0].update(source=" "))
 
 
 def test_schema_and_validator_agree():
@@ -149,3 +151,31 @@ def test_schema_and_validator_agree():
     for name, doc in _broken_embroidery():
         assert F.validate(doc), name
         assert list(v.iter_errors(doc)), name
+
+
+def test_repeats_start_on_the_fold_and_fill_across_seams():
+    ctx = SP.draft(d1_spec(), SIZES["122"])
+    got = {p.piece: p for p, _ in F.place(D1_EMB, ctx, "D1") if p is not None}
+    cf = got["D1-A-1"].repeat                          # a mirrored row from the CF fold: half a repeat on the fold
+    assert cf.code == "place.fmt_repeat_fold" and cf.values["gap"] < cf.values["p"]
+    ring = got["D1-E"].repeat                          # a band across the quarter seams: no gap, repeats stretched
+    assert ring.code == "place.fmt_repeat_fill" and abs(ring.values["q"] * ring.values["n"] - ring.values["l"]) < 1e-6
+
+
+def test_size_limits_keep_outputs_small():
+    d = copy.deepcopy(D1_EMB)
+    band = next(m for m in d["motifs"] if m["key"] == "d1_skirt_band")
+    band["period_mm"] = 1                              # thousands of repeats along the band
+    ctx = SP.draft(d1_spec(d), SIZES["110"])
+    assert "emb.along_large" in codes(c for _, cs in F.place(d, ctx, "D1") for c in cs)
+    big = copy.deepcopy(D1_EMB)
+    big["motifs"][0]["chart"]["rows"] = ["g" * 200] * 101     # more cells than MAX_CELLS
+    assert "emb.too_large" in codes(F.validate(big))
+    chart = F.motif(D1_EMB["motifs"][0])               # a chart is drawn as runs, not one element per cell
+    cells = sum(len(r) - r.count(".") for r in D1_EMB["motifs"][0]["chart"]["rows"])
+    assert len(chart.elements) < cells
+
+
+def test_csv_cells_are_not_formulas(tmp_path):
+    from dressgen import outputs as O
+    assert O._cell("=HYPERLINK(1)") == "'=HYPERLINK(1)" and O._cell("DMC 321") == "DMC 321"

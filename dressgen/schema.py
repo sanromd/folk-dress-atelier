@@ -6,7 +6,8 @@
   design's own step groups, a notion's garment that the spec does not have) stay in the engine.
 - embroidery-1.json: the embroidery format (docs/embroidery.md), with the limits and the keys each layout takes.
   Rules across fields (a thread or motif that the motif or file does not define, a fill with no area, the total
-  number of elements, points, and chart cells) stay in embfmt.validate.
+  number of elements, points, and chart cells, rows of one length in a chart) stay in embfmt.validate, and so does the
+  rule that text holds printable characters only. An integer may be written as 2 or 2.0 in both.
 - pack-1.json, pack-request-1.json, and result-1.json: the design pack and the design result (dressgen/pack.py).
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from .sewing import SEAM_TYPES
 from .spec import EXAMPLES, LENGTHS, SPEC_VERSION
 
 BASE = "https://github.com/sanromd/folk-dress-atelier/data/api/schema/"
-TEXT = {"type": "string", "minLength": 1, "maxLength": 120}
+TEXT = {"type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S"}   # not blank
 NUM = {"type": "number"}
 PT = {"type": "array", "items": NUM, "minItems": 2, "maxItems": 2}
 
@@ -80,7 +81,7 @@ def notion_schema():
 
 def embroidery_schema():
     key = {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"}
-    text = lambda n: {"type": "string", "minLength": 1, "maxLength": n}      # noqa: E731
+    text = lambda n: {"type": "string", "minLength": 1, "maxLength": n, "pattern": "\\S"}      # noqa: E731
     at = {"oneOf": [{"enum": list(F.ANCHOR_AT)}, {"type": "number", "minimum": 0, "maximum": 1}]}
     bbox = {"type": "object", "additionalProperties": False, "required": ["bbox"],
             "properties": {"bbox": {"type": "array", "minItems": 2, "maxItems": 2,
