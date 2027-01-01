@@ -429,8 +429,17 @@ def _shade(hexcol, f):
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
-def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, pad=4.0) -> str:
-    """Colour preview with simulated thread sheen (one hatch pattern per element)."""
+def _thr(threads, name):
+    """(hex, label) of a thread: from `threads` (name -> {"hex", "brand", "code"}, the embroidery format's thread
+    table) when given, else from THREADS (DMC)."""
+    if threads is not None:
+        t = threads[name]
+        return t["hex"], f'{t["brand"]} {t["code"]}'
+    return THREADS[name][0], f"DMC {THREADS[name][1]}"
+
+
+def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, pad=4.0, threads=None) -> str:
+    """Colour preview with simulated thread sheen (one hatch pattern per element). `threads`: see _thr."""
     x0, y0, x1, y1 = m.bounds()
     x0 -= pad; y0 -= pad; x1 += pad; y1 += pad
     W, H = x1 - x0, y1 - y0
@@ -444,7 +453,7 @@ def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, 
     else:
         body.append(f'<rect x="{x0}" y="{y0}" width="{W}" height="{H}" fill="{background}"/>')
     for i, e in enumerate(m.elements):
-        col = T(e.thread)
+        col = _thr(threads, e.thread)[0]
         if e.kind == "fill":
             ang = _auto_angle(e) if e.stitch in ("satin", "longshort") else (e.angle or 0)
             pid = f"h{i}"
@@ -471,7 +480,7 @@ def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, 
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}"><defs>{"".join(defs)}</defs>{"".join(body)}</svg>')
 
 
-def transfer_svg(m: Motif, title="", pad=6.0, key_top=False) -> str:
+def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None) -> str:
     """1:1 transfer drawing: outlines only with colour/stitch numbers and a key."""
     x0, y0, x1, y1 = m.bounds()
     keys = list(dict.fromkeys((e.thread, e.stitch) for e in m.elements))
@@ -499,19 +508,24 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False) -> str:
             for x, y in e.pts:
                 body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="0.6" fill="none" stroke="#222" stroke-width="0.2"/>')
     ky = (y0 + 14) if key_top else (y1 - key_h + 4)
-    body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch (DMC numbers recalled — confirm on a DMC card). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
+    key_note = ("DMC numbers recalled — confirm on a DMC card" if threads is None else
+                "thread codes as the design gives them — confirm on the maker's card")
+    body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch ({key_note}). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
     body.append(f'<path d="M{x1-pad-10:.1f},{y0+5} l10,0 M{x1-pad-10:.1f},{y0+4} l0,2 M{x1-pad:.1f},{y0+4} l0,2" stroke="#111" stroke-width="0.3"/>'
                 f'<text x="{x1-pad-5:.1f}" y="{y0+3.4}" font-family="DejaVu Sans" font-size="2.4" text-anchor="middle">10 mm</text>')
     for i, (th, st) in enumerate(keys):
         y = ky + 4.2 * (i + 1)
-        body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{T(th)}" stroke="#333" stroke-width="0.15"/>'
-                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  DMC {THREADS[th][1]}  ({th.replace("_"," ")})  —  {STITCH_LABEL[st]}</text>')
+        hx, lab = _thr(threads, th)
+        body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{hx}" stroke="#333" stroke-width="0.15"/>'
+                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {lab}  ({th.replace("_"," ")})  —  {STITCH_LABEL[st]}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}">{"".join(body)}</svg>')
 
 
-def thread_table(m: Motif):
+def thread_table(m: Motif, threads=None):
+    """[(code, thread key, hex, stitch)] per thread and stitch. With `threads` (see _thr) the code carries its brand."""
     rows = []
     for th, st in dict.fromkeys((e.thread, e.stitch) for e in m.elements):
-        rows.append((THREADS[th][1], th, T(th), STITCH_LABEL[st]))
+        hx, lab = _thr(threads, th)
+        rows.append((THREADS[th][1] if threads is None else lab, th, hx, STITCH_LABEL[st]))
     return rows

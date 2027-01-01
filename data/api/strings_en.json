@@ -749,7 +749,7 @@
   "needs": "{{a}} does not combine with {{b}}.",
   "no_garments": "The spec has no garments.",
   "own_code": "{{where}}: own piece code {{piece}} must be 1 or 2 capital letters or digits, and no garment or other piece may use it.",
-  "placements": "placements must be an embroidery object (docs/embroidery.md) or one of the sets {{sets}}.",
+  "placements": "placements must be an embroidery object (docs/embroidery.md), or the set of the example design with the same id ({{sets}}).",
   "range": "{{where}}: {{key}} = {{value, g}} is outside {{min, g}} to {{max, g}}.",
   "slot_missing": "A {{kind}} needs a component in the slot {{slot}}.",
   "slot_twice": "Slot {{slot}} is filled twice.",

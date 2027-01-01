@@ -372,7 +372,7 @@ COMPONENTS_EN = {
     "spec.choice": "{{where}}: {{key}} = {{value}} is not one of {{choices}}.",
     "spec.own_code": "{{where}}: own piece code {{piece}} must be 1 or 2 capital letters or digits, and no garment or other piece may use it.",
     "spec.bands_sum": "{{where}}: the band ratios must add up to 1.",
-    "spec.placements": "placements must be an embroidery object (docs/embroidery.md) or one of the sets {{sets}}.",
+    "spec.placements": "placements must be an embroidery object (docs/embroidery.md), or the set of the example design with the same id ({{sets}}).",
     # seam checks (plan 8.2)
     "check.tier_opening": "The opening ({{cm, f0}} cm) ends at least 2 cm above the first tier seam ({{depth, f1}} cm below the waist).",
     "seamcheck.sleeve_cap": "Sleeve cap {{cap, f1}} cm over the armhole {{ah, f1}} cm: ratio {{r, f2}} (range {{lo, f2}} to {{hi, f2}}).",

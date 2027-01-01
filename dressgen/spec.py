@@ -101,7 +101,7 @@ def _validate(spec) -> list:
         own = {str((c.get("params") or {}).get("code")) for g in spec.get("garments") or [] for c in g.get("components") or []
                if isinstance(c, dict) and (c.get("params") or {}).get("code")}
         errs += embfmt.validate(pl, codes | own)
-    elif pl is not None and pl not in EXAMPLES:
+    elif pl is not None and (pl not in EXAMPLES or pl != spec.get("id")):    # a set places on its own design's pieces
         errs.append(T("spec.placements", sets=", ".join(EXAMPLES)))
     return errs
 

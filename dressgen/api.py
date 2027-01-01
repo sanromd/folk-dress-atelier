@@ -215,6 +215,7 @@ def draft(req: dict) -> dict:
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
+        flat_back=FL.flat(ctx, "back"),
         notions=DZ.notions(did, sz, ps) if D else [NO.line(n) for n in sp.get("notions", [])],
         notion_items=[] if D else [n for n in sp.get("notions", []) if isinstance(n, dict)],
     )
