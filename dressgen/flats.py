@@ -333,7 +333,8 @@ class Flat:
             self.folds(sk_top, hem_y, waist_half, hem_half, nf, 0.3 if kind == "circle" else 0.08)
             if kind == "gathered":
                 self.gathers([(-waist_half, sk_top + 0.1), (waist_half, sk_top + 0.1)], depth=1.0, every=0.4)
-            self.callout((hem_half * 0.4, (sk_top + hem_y) / 2), (hem_half + 4, (sk_top + hem_y) / 2), 6)
+            if did != "D1":                  # D1 numbers its skirt 8 (_d1_skirt); its 6 is the sash
+                self.callout((hem_half * 0.4, (sk_top + hem_y) / 2), (hem_half + 4, (sk_top + hem_y) / 2), 6)
         # ---- waistband, bodice, gorset (layer order as worn)
         if did == "D3":
             self._waistband(waist_half, wb_top, wb_h, hem_half)
@@ -355,8 +356,9 @@ class Flat:
                 cn = neck_pts[0][1]
                 self.line([(0, cn), (0, waist_y + 0.8)], W_SEAM)
                 self.topstitch([(-0.9, cn + 0.3), (-0.9, waist_y + 0.8)])
-                for i in range(4):
-                    self.button(0.0, cn + 1.5 + i * (waist_y - cn - 2.0) / 3, 0.42)
+                for m in self.pieces[f"{did}-A-2"].marks:       # the drafted buttons, above the waistband and sash
+                    if m[0] == "buttonhole":
+                        self.button(0.0, m[1][1], 0.42)
             if did == "D1" and front:
                 self._band_on("D1-A-1", "poblana_band")
         if did != "D3":
@@ -606,9 +608,14 @@ class Flat:
         self.callout((hw * 0.5, top + Lf), (hw + 8, top + Lf + 1), 3)
 
     def _d1_skirt(self, poly, top, hem, wh, hh):
-        """Red top, green lower 45 %, curved ivory band over the join with the garland."""
-        t = 0.55
-        yj = top + (hem - top) * t
+        """Red top, green lower 45 %, curved ivory band over the join with the garland. The join is drawn at its drafted
+        depth below the waist seam at the centre (the arc rises 2 cm towards the sides)."""
+        q = self.pieces.get("D1-B-1")
+        if q is not None and {"join_out", "waist"} <= {e.name for e in q.edges}:
+            yj = top + math.hypot(*q.edge("join_out").pts[0]) - math.hypot(*q.edge("waist").pts[0]) + 2.0
+        else:
+            yj = top + (hem - top) * 0.55
+        t = (yj - top) / (hem - top)
         xj = wh + (hh - wh) * t
         arc = [(x, yj + 1.6 * (1 - (x / (xj + 2)) ** 2) * 0) for x in np.linspace(-xj - 4, xj + 4, 40)]
         arc = [(x, yj - 2.0 * (1 - (x / (xj + 4)) ** 2)) for x in np.linspace(-xj - 4, xj + 4, 40)]
@@ -726,9 +733,12 @@ class Flat:
         self.callout((x0 + 8.5 * 2, y_cord + 3.5), (hh + 4, y_cord + 2), 7)
 
     def _rebozo(self, wh, wb_top, wb_h):
-        stripes = ["celeste", "ivory"]
-        h = 5.0
-        y0 = wb_top - 1.0
+        from .components import KNOT_TAKE, KNOT_X, SASH_BAND
+        from .components import REBOZO_FRINGE
+        from . import spec as SP
+        h = SASH_BAND                               # folded to SASH_BAND, centred on the waistband
+        tie = wb_top + wb_h / 2
+        y0 = tie - h / 2
         if self.front:
             band = [(-wh - 0.6, y0), (wh + 0.6, y0), (wh + 0.8, y0 + h), (-wh - 0.8, y0 + h)]
             self.shape(band, self.fill("celeste"))
@@ -739,17 +749,24 @@ class Flat:
             self.shape(band, "none")
             self.callout((wh * 0.6, y0 + h / 2), (wh + 18, y0 - 3), 6)
         else:
-            knot = Point(0, y0 + h / 2).buffer(2.2).intersection(box(-3, y0 - 1, 3, y0 + h + 1))
+            # the knot KNOT_X beside the centre back (clear of the waistband button); each tied end hangs its drafted
+            # free length less what the knot takes, the last REBOZO_FRINGE cm of it fringe
+            ctx = SP.draft(SP.load(self.did), self.sz)
+            free = max((t["free"] for t in ctx.ties), default=20.0)
+            end = tie + max(free - KNOT_TAKE, REBOZO_FRINGE + 2.0)
+            fr = end - REBOZO_FRINGE
+            x = KNOT_X
+            knot = Point(x, tie).buffer(2.2).intersection(box(x - 3, y0 - 1, x + 3, y0 + h + 1))
             band = [(-wh - 0.6, y0), (wh + 0.6, y0), (wh + 0.8, y0 + h), (-wh - 0.8, y0 + h)]
             self.shape(band, self.fill("celeste"))
             for sgn in (1, -1):
-                tail = [(sgn * 0.5, y0 + h / 2), (sgn * 3.8, y0 + h / 2 + 1), (sgn * 5.2, y0 + 19), (sgn * 1.2, y0 + 19.5)]
+                tail = [(x + sgn * 0.5, tie), (x + sgn * 3.8, tie + 1), (x + sgn * 5.2, fr), (x + sgn * 1.2, fr + 0.5)]
                 self.shape(tail, self.fill("celeste"))
                 for j in range(12):
-                    xx = sgn * (1.3 + j * 0.33)
-                    self.line([(xx, y0 + 19.3 + 0.04 * j * sgn), (xx + sgn * 0.1, y0 + 24)], 0.06)
+                    xx = x + sgn * (1.3 + j * 0.33)
+                    self.line([(xx, fr + 0.3 + 0.04 * j * sgn), (xx + sgn * 0.1, end)], 0.06)
             self.shape(knot, self.fill("celeste"))
-            self.callout((3, y0 + 12), (wh + 18, y0 + 10), 6)
+            self.callout((x + 3, tie + (fr - tie) / 2), (wh + 18, y0 + 10), 6)
 
     # ---------------------------------------------------------------- output
     def svg(self) -> str:
@@ -809,7 +826,7 @@ CALLOUTS = {
     "D1": {1: "Neckline: bias binding, finished 0.8 cm; no ties or cords", 2: "Puff sleeve: cap and hem gathered",
            3: "Sleeve band 3.2 cm with the counted bead band; randa or cotton lace 1.5 cm below",
            4: "Front yoke: counted bead band 2.5 cm high, 2.0 cm below the CF neck point",
-           5: "Waistband 3 cm, button at centre back", 6: "Rebozo sash (front); knot and fringed tails at the back",
+           5: "Waistband 3 cm, button at centre back", 6: "Rebozo sash (front); knot beside the centre back and fringed tails",
            7: "Curved ivory band 5 cm over the red/green join, garland of dahlia, ceibo and cempasúchil",
            8: "Full circle skirt: cochineal red 55 %, emerald 45 %", 9: "Petticoat lace shows 2 cm below the hem"},
     "D2": {1: "Neckline: bias binding, finished 0.8 cm", 2: "Three-quarter puff sleeve, gathered at cap and band",
