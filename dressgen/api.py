@@ -148,8 +148,8 @@ def draft(req: dict) -> dict:
     ps = ctx.pieces
     flags = []
     pl_codes = {}
+    from . import embfmt
     if isinstance(sp.get("placements"), dict):
-        from . import embfmt
         pls = []
         for pl, codes in embfmt.place(sp["placements"], ctx, did):
             if pl is not None:
@@ -209,15 +209,16 @@ def draft(req: dict) -> dict:
         placements=[dict(piece=pl.piece, key=pl.key, kind=pl.kind, scale=float(pl.scale), fits=bool(pl.fits),
                          mirror=bool(pl.mirror), anchor=pl.anchor or None, repeat=pl.repeat or None, note=pl.note or None,
                          transfer=pl.key in MOTIFS or id(pl) in pl_codes,
-                         **({"checks": [dict(severity="error" if c.code == "emb.fit" else "warning", text=c)
+                         **({"checks": [dict(severity="error" if c.code in embfmt.ERRORS else "warning", text=c)
                                         for c in pl_codes[id(pl)]]} if id(pl) in pl_codes else {}))
                     for pl in pls],
         assembly=steps,
         assembly_checks=ST.checks(ctx, types, steps),
         flat=FL.flat(ctx),
         flat_back=FL.flat(ctx, "back"),
-        notions=DZ.notions(did, sz, ps) if D else [NO.line(n) for n in sp.get("notions", [])],
-        notion_items=[] if D else [n for n in sp.get("notions", []) if isinstance(n, dict)],
+        notions=DZ.notions(did, sz, ps) if D else [NO.line(n) for n in (
+            [n for n in sp.get("notions") or [] if isinstance(n, str)] + NO.items_for(sp.get("notions") or [], ctx))],
+        notion_items=[] if D else NO.items_for(sp.get("notions") or [], ctx),
     )
     return to_json(out)
 

@@ -11,6 +11,7 @@
  ],
  "properties": {
   "spec": {
+   "type": "integer",
    "const": 1
   },
   "id": {
@@ -2250,7 +2251,6 @@
     "required": [
      "kind",
      "name",
-     "count",
      "hard",
      "use",
      "at"
@@ -2337,7 +2337,67 @@
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9]?$"
      }
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "use": {
+         "const": "closure"
+        }
+       },
+       "required": [
+        "use"
+       ]
+      },
+      "then": {
+       "required": [
+        "garment"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "button",
+          "hook_eye",
+          "snap",
+          "zip"
+         ]
+        }
+       }
+      },
+      "else": {
+       "required": [
+        "count"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "enum": [
+          "ribbon",
+          "tie",
+          "cord",
+          "drawstring",
+          "elastic",
+          "lace",
+          "trim",
+          "bias_tape"
+         ]
+        }
+       },
+       "required": [
+        "kind"
+       ]
+      },
+      "then": {
+       "required": [
+        "free_end_cm"
+       ]
+      }
+     }
+    ]
    }
   }
  }

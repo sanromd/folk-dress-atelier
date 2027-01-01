@@ -103,20 +103,41 @@ def test_notions_validate():
     bad = dict(RIBBON, colour="red")
     del bad["free_end_cm"]
     got = codes(SP.validate(_with_notions(bad, "6 buttons", dict(BUTTONS, use="closure", kind="bead")), strict=True))
-    assert {"notion.key", "notion.free_end_missing", "notion.item", "notion.value"} <= got
+    assert {"notion.key", "notion.free_end_missing", "notion.item", "notion.closure"} <= got
+    v = validator()                                                   # the schema takes and refuses the same notions
+    closure = {k: x for k, x in BUTTONS.items() if k != "count"}
+    assert list(v.iter_errors(_with_notions(BUTTONS, BEADS, RIBBON, NECK_TIE, closure))) == []
+    for n in (dict(RIBBON, colour="red"), {k: x for k, x in RIBBON.items() if k != "free_end_cm"},
+              dict(BUTTONS, kind="bead"), {k: x for k, x in closure.items() if k != "garment"},
+              {k: x for k, x in BEADS.items() if k != "count"}):
+        assert SP.validate(_with_notions(n), strict=True) and list(v.iter_errors(_with_notions(n))), n
     assert SP.validate(_with_notions("6 buttons")) == []               # a text line passes without strict
     r = api.draft(dict(spec=_with_notions("6 buttons"), size="110"))
-    assert any(f["text"]["code"] == "flag.notions_text" for f in r["flags"]) and r["notions"] == ["6 buttons"]
+    assert any(f["text"]["code"] == "flag.notions_text" for f in r["flags"]) and r["notions"][0] == "6 buttons"
 
 
 def test_notion_safety():
     assert _notion_checks(_with_notions(BUTTONS), "110") == {}        # closures are allowed at every size
     assert _notion_checks(_with_notions(BUTTONS, BEADS), "110") == {"notion.hard_parts": False}
     assert _notion_checks(_with_notions(BEADS), "122") == {"notion.hard_parts": True}
-    assert _notion_checks(_with_notions(RIBBON), "110") == {"notion.free_end": True}
+    assert _notion_checks(_with_notions(RIBBON), "110") == {"notion.free_end": False}          # hair: 14 cm to 134 cm
+    assert _notion_checks(_with_notions(dict(RIBBON, free_end_cm=12)), "110") == {"notion.free_end": True}
+    assert _notion_checks(_with_notions(RIBBON), "152") == {"notion.free_end": True}           # then the 35 cm rule
     assert _notion_checks(_with_notions(dict(RIBBON, free_end_cm=40)), "152") == {"notion.free_end": False}
-    got = _notion_checks(_with_notions(NECK_TIE), "128")
-    assert got == {"notion.free_end": True, "notion.neck_cord": False}
-    assert _notion_checks(_with_notions(NECK_TIE), "140") == {"notion.free_end": True}
+    cord = dict(RIBBON, kind="cord", name="waist cord", use="decorative", at="waist", free_end_cm=20)
+    assert _notion_checks(_with_notions(cord), "152") == {"notion.free_end": False}            # cords: 14 cm
+    hem = dict(RIBBON, name="hem ribbon", use="decorative", at="hem", free_end_cm=5)
+    assert _notion_checks(_with_notions(hem), "152") == {"notion.free_end": False}             # nothing free at the hem
+    for size in ("128", "152"):                                                                 # no neck ties at any size
+        assert _notion_checks(_with_notions(NECK_TIE), size) == {"notion.free_end": False, "notion.neck_cord": False}
+    few = dict(BUTTONS, count=2)
+    assert _notion_checks(_with_notions(few), "110") == {"notion.count": False}                # the draft has more holes
+    closure = {k: v for k, v in BUTTONS.items() if k != "count"}
+    assert SP.validate(_with_notions(closure), strict=True) == []                               # count from the draft
+    assert "notion.closure" in codes(SP.validate(_with_notions(dict(closure, garment=None)), strict=True) +
+                                     SP.validate(_with_notions({k: v for k, v in closure.items() if k != "garment"}), strict=True))
     r = api.draft(dict(spec=_with_notions(BUTTONS), size="110"))
-    assert r["notions"] == ["6 × shirt button, 10 mm (back)"] and r["notion_items"] == [BUTTONS]
+    assert r["notions"][0] == "6 × shirt button, 10 mm (back)" and r["notion_items"][0] == dict(BUTTONS, source="spec")
+    drafted = {(n["kind"], n["garment"]) for n in r["notion_items"][1:]}       # the draft adds what its pieces need
+    assert all(n["source"] == "draft" for n in r["notion_items"][1:]) and ("button", "A") not in drafted
+    assert {("button", "B"), ("elastic", "P"), ("lace", "P")} <= drafted

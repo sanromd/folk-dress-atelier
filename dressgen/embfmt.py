@@ -24,7 +24,7 @@ import math
 import re
 
 from shapely.affinity import rotate, scale as sscale, translate
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import unary_union
 
 from . import embroidery as E
@@ -38,56 +38,66 @@ LAYOUTS = ("single", "row", "between")
 ANCHOR_AT = ("start", "mid", "end")
 SCALES = ("fixed", "chest")
 MARGIN_SEAM = 1.2        # cm inside a seam line that joins another piece (placement.MARGIN, project rule)
-MARGIN_FINISHED = 0.5    # cm inside a finished edge that joins no piece (turned-under band edge, binding; inferred)
+MARGIN_FINISHED = 0.5    # cm inside a finished edge beyond its turn-up (inferred; the approved D1 band has 0.6 cm)
+MARGIN_GATHER = 3.0      # cm from the gathered side of a gathered join: the gathers bunch the cloth (inferred)
+MARGIN_CLOSURE = 1.0     # cm around a button, buttonhole, or hook, and around a button stand (inferred)
+MARGIN_FOLD = 0.3        # cm clear of a fold line inside a piece (inferred; the approved D1 sleeve band has 0.33 cm)
+ERRORS = ("emb.fit", "emb.piece_missing", "emb.edge_missing", "emb.row_end", "emb.row_short")
 SATIN_MAX_MM = 8.0       # longest satin stitch; longer floats snag (hand-embroidery practice, recalled)
 CONTRAST_MIN = 1.5       # lowest contrast ratio (WCAG formula) of the motif's strongest thread against the ground (inferred)
 MAX_MOTIFS, MAX_ELEMENTS, MAX_POINTS = 64, 4000, 200000     # size limits for untrusted input (inferred)
+MAX_CELLS, MAX_CHART_ROWS, MAX_CHART_COLS, MAX_PLACEMENTS = 200000, 400, 2000, 200
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
+KEYLIKE = re.compile(r"[a-z][a-z0-9_]{0,39}")        # edge names
 PIECE = re.compile(r"[A-Z][A-Z0-9]?(-[0-9]{1,2})?")
 
 
 # ================================================================================================ validation
 def validate(emb, garments=None) -> list:
     """Problems with an embroidery object, as text codes (empty when it can be placed). `garments` = the spec's
-    garment codes; a placement on another garment is an error."""
-    if not isinstance(emb, dict) or emb.get("embroidery") != FORMAT:
+    garment codes and own piece codes; a placement on another garment is an error. Every value is type-checked, so
+    untrusted input gives codes, not an exception."""
+    if not isinstance(emb, dict) or type(emb.get("embroidery")) is not int or emb.get("embroidery") != FORMAT:
         return [T("emb.version", v=FORMAT)]
-    errs = []
-    extra = set(emb) - {"embroidery", "motifs", "placements"}
-    for k in sorted(extra):
-        errs.append(T("emb.key", key=str(k), where="embroidery"))
+    errs = [T("emb.key", key=_show(k), where="embroidery") for k in sorted(set(emb) - {"embroidery", "motifs", "placements"})]
     motifs = emb.get("motifs")
     if not isinstance(motifs, list) or not motifs or len(motifs) > MAX_MOTIFS:
         return errs + [T("emb.motifs", max=MAX_MOTIFS)]
-    keys, n_el, n_pts = set(), 0, 0
+    keys, n_el, n_pts, n_cells = set(), 0, 0, 0
     for m in motifs:
-        if not isinstance(m, dict) or not KEY.fullmatch(str(m.get("key", ""))) or m.get("key") in keys:
-            errs.append(T("emb.motif_key", key=str(m.get("key") if isinstance(m, dict) else m)))
+        key = m.get("key") if isinstance(m, dict) else None
+        if not isinstance(key, str) or not KEY.fullmatch(key) or key in keys:
+            errs.append(T("emb.motif_key", key=_show(key)))
             continue
-        k = m["key"]
+        k = key
         keys.add(k)
         for f in sorted(set(m) - {"key", "name", "label", "source", "threads", "elements", "chart", "period_mm"}):
-            errs.append(T("emb.key", key=str(f), where=k))
-        if m.get("label") not in LABELS:
+            errs.append(T("emb.key", key=_show(f), where=k))
+        if "name" in m and not _text(m["name"], 120):
+            errs.append(T("emb.value", motif=k, key="name"))
+        if not isinstance(m.get("label"), str) or m["label"] not in LABELS:
             errs.append(T("emb.label", motif=k, labels=", ".join(LABELS)))
-        if not isinstance(m.get("source"), str) or not m["source"].strip():
+        if not _text(m.get("source"), 1000):
             errs.append(T("emb.source", motif=k))
         threads = m.get("threads")
-        if not isinstance(threads, dict) or not threads:
+        if not isinstance(threads, dict) or not threads or len(threads) > 64:
             errs.append(T("emb.threads", motif=k))
             threads = {}
         for tk, tv in threads.items():
-            if not KEY.fullmatch(str(tk)) or not isinstance(tv, dict) or not HEX.fullmatch(str(tv.get("hex", ""))) \
-                    or not isinstance(tv.get("code"), str) or not isinstance(tv.get("brand"), str):
-                errs.append(T("emb.thread", motif=k, thread=str(tk)))
+            if not KEY.fullmatch(tk) or not isinstance(tv, dict) or set(tv) != {"hex", "brand", "code"} \
+                    or not isinstance(tv["hex"], str) or not HEX.fullmatch(tv["hex"]) \
+                    or not _text(tv["code"], 40) or not _text(tv["brand"], 40):
+                errs.append(T("emb.thread", motif=k, thread=_show(tk)))
         if ("elements" in m) == ("chart" in m):
             errs.append(T("emb.body", motif=k))
             continue
         if "period_mm" in m and not _num(m["period_mm"], 1.0, 1000.0):
             errs.append(T("emb.value", motif=k, key="period_mm"))
         if "chart" in m:
-            errs += _check_chart(k, m["chart"], threads)
+            c_errs, cells = _check_chart(k, m["chart"], threads)
+            errs += c_errs
+            n_cells += cells
             continue
         els = m["elements"]
         if not isinstance(els, list) or not els:
@@ -95,21 +105,43 @@ def validate(emb, garments=None) -> list:
             continue
         for i, e in enumerate(els, 1):
             n_el += 1
+            if n_el > MAX_ELEMENTS:
+                break
             errs += _check_element(k, i, e, threads)
             if isinstance(e, dict) and isinstance(e.get("pts"), list):
                 n_pts += len(e["pts"])
-    if n_el > MAX_ELEMENTS or n_pts > MAX_POINTS:
-        errs.append(T("emb.too_large", el=MAX_ELEMENTS, pts=MAX_POINTS))
+    if n_el > MAX_ELEMENTS or n_pts > MAX_POINTS or n_cells > MAX_CELLS:
+        errs.append(T("emb.too_large", el=MAX_ELEMENTS, pts=MAX_POINTS, cells=MAX_CELLS))
     pls = emb.get("placements")
-    if not isinstance(pls, list) or not pls:
-        return errs + [T("emb.placements")]
+    if not isinstance(pls, list) or not pls or len(pls) > MAX_PLACEMENTS:
+        return errs + [T("emb.placements", max=MAX_PLACEMENTS)]
     for i, p in enumerate(pls, 1):
         errs += _check_placement(i, p, keys, garments)
     return errs
 
 
 def _num(v, lo, hi):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and lo <= v <= hi
+    """A JSON number within lo..hi (an integer too large for a float is out of range, not an error)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    if isinstance(v, float) and not math.isfinite(v):
+        return False
+    return lo <= v <= hi
+
+
+def _text(v, n):
+    if not (isinstance(v, str) and 0 < len(v.strip()) and len(v) <= n and v.isprintable()):
+        return False
+    try:
+        v.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _show(v, n=40) -> str:
+    s = v if isinstance(v, str) else type(v).__name__ if isinstance(v, (dict, list)) else repr(v)
+    return s.encode("utf-8", "replace").decode("utf-8")[:n]
 
 
 def _pt(p, lim=2000.0):
@@ -120,50 +152,67 @@ def _check_element(k, i, e, threads):
     where = f"{k} {i}"
     if not isinstance(e, dict):
         return [T("emb.element", motif=k, n=i)]
-    errs = [T("emb.key", key=str(f), where=where)
+    errs = [T("emb.key", key=_show(f), where=where)
             for f in sorted(set(e) - {"kind", "pts", "thread", "stitch", "angle", "width", "region"})]
-    kind = e.get("kind")
+    kind = e.get("kind") if isinstance(e.get("kind"), str) else None
     pts = e.get("pts")
     need = {"fill": 3, "line": 2, "knot": 1}.get(kind)
     if need is None or not isinstance(pts, list) or len(pts) < need or not all(_pt(p) for p in pts):
         errs.append(T("emb.element", motif=k, n=i))
-    if e.get("thread") not in threads:
-        errs.append(T("emb.thread_missing", motif=k, n=i, thread=str(e.get("thread"))))
-    if e.get("stitch", "satin") not in STITCHES:
+    elif kind == "fill" and Polygon([tuple(p) for p in pts]).buffer(0).area < 0.01:
+        errs.append(T("emb.element", motif=k, n=i))            # a fill with no area (repeated or collinear points)
+    elif kind == "line" and LineString([tuple(p) for p in pts]).length < 0.1:
+        errs.append(T("emb.element", motif=k, n=i))
+    th = e.get("thread")
+    if not isinstance(th, str) or th not in threads:
+        errs.append(T("emb.thread_missing", motif=k, n=i, thread=_show(th)))
+    st = e.get("stitch", "satin")
+    if not isinstance(st, str) or st not in STITCHES:
         errs.append(T("emb.stitch", motif=k, n=i, stitches=", ".join(STITCHES)))
     if e.get("angle") is not None and not _num(e["angle"], -360.0, 360.0):
         errs.append(T("emb.value", motif=k, key="angle"))
     if "width" in e and not _num(e["width"], 0.1, 10.0):
         errs.append(T("emb.value", motif=k, key="width"))
-    if "region" in e and not (isinstance(e["region"], int) and not isinstance(e["region"], bool) and 0 <= e["region"] <= 999):
+    if "region" in e and not (type(e["region"]) is int and 0 <= e["region"] <= 999):
         errs.append(T("emb.value", motif=k, key="region"))
     return errs
 
 
 def _check_chart(k, ch, threads):
-    if not isinstance(ch, dict) or set(ch) - {"rows", "key", "cell_mm"}:
-        return [T("emb.chart", motif=k)]
-    rows, key = ch.get("rows"), ch.get("key")
-    if not _num(ch.get("cell_mm"), 0.5, 10.0) or not isinstance(rows, list) or not rows or len(rows) > 400 \
-            or not all(isinstance(r, str) and len(r) == len(rows[0]) and 0 < len(r) <= 2000 for r in rows) \
+    """(codes, number of stitched cells) of a chart."""
+    bad = ([T("emb.chart", motif=k)], 0)
+    if not isinstance(ch, dict) or set(ch) != {"rows", "key", "cell_mm"}:
+        return bad
+    rows, key = ch["rows"], ch["key"]
+    if not _num(ch["cell_mm"], 0.5, 10.0) or not isinstance(rows, list) or not rows or len(rows) > MAX_CHART_ROWS \
+            or not all(isinstance(r, str) and len(r) == len(rows[0]) and 0 < len(r) <= MAX_CHART_COLS for r in rows) \
             or not isinstance(key, dict):
-        return [T("emb.chart", motif=k)]
+        return bad
     errs = []
+    cells = sum(len(r) - r.count(".") for r in rows)
+    if cells == 0:
+        return bad
     for c in sorted({c for r in rows for c in r} - {"."}):
         if c not in key:
-            errs.append(T("emb.chart_cell", motif=k, cell=c))
+            errs.append(T("emb.chart_cell", motif=k, cell=_show(c)))
     for c, tk in key.items():
-        if len(str(c)) != 1 or c == "." or tk not in threads:
-            errs.append(T("emb.thread_missing", motif=k, n=0, thread=str(tk)))
-    return errs
+        if len(c) != 1 or c == "." or not isinstance(tk, str) or tk not in threads:
+            errs.append(T("emb.thread_missing", motif=k, n=0, thread=_show(tk)))
+    return errs, cells
 
 
-def _check_anchor(i, a, key="anchor"):
+def _check_anchor(i, a, key="anchor", cross=False):
+    """An anchor on an edge ({"edge", "at"}; a row's end may have "cross": true) or a point of the bounding box."""
     if not isinstance(a, dict):
         return [T("emb.anchor", n=i, key=key)]
-    if "edge" in a and set(a) <= {"edge", "at", "cross"} and isinstance(a["edge"], str) \
-            and (a.get("at", "start") in ANCHOR_AT or _num(a.get("at"), 0.0, 1.0)) and a.get("cross", False) in (True, False):
-        return []
+    if "edge" in a:
+        allowed = {"edge", "at", "cross"} if cross else {"edge", "at"}
+        at = a.get("at", "start")
+        ok_at = (isinstance(at, str) and at in ANCHOR_AT) or _num(at, 0.0, 1.0)
+        if set(a) <= allowed and isinstance(a["edge"], str) and KEYLIKE.fullmatch(a["edge"]) and ok_at \
+                and a.get("cross", False) in (True, False) and type(a.get("cross", False)) is bool:
+            return []
+        return [T("emb.anchor", n=i, key=key)]
     if set(a) == {"bbox"} and isinstance(a["bbox"], list) and len(a["bbox"]) == 2 and all(_num(c, 0.0, 1.0) for c in a["bbox"]):
         return []
     return [T("emb.anchor", n=i, key=key)]
@@ -172,44 +221,59 @@ def _check_anchor(i, a, key="anchor"):
 def _check_placement(i, p, keys, garments):
     if not isinstance(p, dict):
         return [T("emb.placement", n=i)]
+    where = f"placement {i}"
     allowed = {"motif", "piece", "layout", "anchor", "offset_mm", "to", "to_offset_mm", "align", "edges", "inset_mm",
                "scale", "mirror", "across", "ground", "note"}
-    errs = [T("emb.key", key=str(f), where=f"placement {i}") for f in sorted(set(p) - allowed)]
-    if p.get("motif") not in keys:
-        errs.append(T("emb.placement_motif", n=i, motif=str(p.get("motif"))))
-    piece = str(p.get("piece", ""))
-    if not PIECE.fullmatch(piece):
+    errs = [T("emb.key", key=_show(f), where=where) for f in sorted(set(p) - allowed)]
+    motif_key = p.get("motif")
+    if not isinstance(motif_key, str) or motif_key not in keys:
+        errs.append(T("emb.placement_motif", n=i, motif=_show(motif_key)))
+    piece = p.get("piece")
+    if not isinstance(piece, str) or not PIECE.fullmatch(piece):
+        errs.append(T("emb.placement_piece", n=i, piece=_show(piece)))
+    elif garments is not None and piece.split("-")[0] not in garments:
         errs.append(T("emb.placement_piece", n=i, piece=piece))
-    elif garments is not None and piece.split("-")[0] not in garments and piece not in garments:
-        errs.append(T("emb.placement_piece", n=i, piece=piece))
-    lay = p.get("layout")
+    lay = p.get("layout") if isinstance(p.get("layout"), str) else None
     if lay not in LAYOUTS:
         errs.append(T("emb.layout", n=i, layouts=", ".join(LAYOUTS)))
     if lay in ("single", "row"):
         errs += _check_anchor(i, p.get("anchor"))
     if lay == "row":
-        errs += _check_anchor(i, p.get("to"), "to")
+        errs += _check_anchor(i, p.get("to"), "to", cross=True)
         if p.get("align", "top") not in ("top", "centre"):
-            errs.append(T("emb.value", motif=f"placement {i}", key="align"))
+            errs.append(T("emb.value", motif=where, key="align"))
+    else:
+        for key in ("to", "to_offset_mm", "align"):
+            if key in p:
+                errs.append(T("emb.key", key=key, where=where))
     if lay == "between":
         ed = p.get("edges")
-        if not (isinstance(ed, list) and len(ed) == 2 and all(isinstance(x, str) for x in ed)):
-            errs.append(T("emb.value", motif=f"placement {i}", key="edges"))
+        if not (isinstance(ed, list) and len(ed) == 2 and all(isinstance(x, str) and KEYLIKE.fullmatch(x) for x in ed)
+                and ed[0] != ed[1]):
+            errs.append(T("emb.value", motif=where, key="edges"))
         if not _num(p.get("inset_mm", 0.0), 0.0, 100.0):
-            errs.append(T("emb.value", motif=f"placement {i}", key="inset_mm"))
+            errs.append(T("emb.value", motif=where, key="inset_mm"))
+        if "anchor" in p or "offset_mm" in p:
+            errs.append(T("emb.key", key="anchor", where=where))
+    else:
+        for key in ("edges", "inset_mm"):
+            if key in p:
+                errs.append(T("emb.key", key=key, where=where))
     for key in ("offset_mm", "to_offset_mm"):
         if key in p and not _pt(p[key], 2000.0):
-            errs.append(T("emb.value", motif=f"placement {i}", key=key))
-    if p.get("scale", "fixed") not in SCALES or (lay != "single" and p.get("scale", "fixed") != "fixed"):
+            errs.append(T("emb.value", motif=where, key=key))
+    scale = p.get("scale", "fixed")
+    if not isinstance(scale, str) or scale not in SCALES or (lay != "single" and scale != "fixed"):
         errs.append(T("emb.scale", n=i))
-    if p.get("mirror", False) not in (True, False):
-        errs.append(T("emb.value", motif=f"placement {i}", key="mirror"))
-    if not (isinstance(p.get("across", []), list) and all(isinstance(x, str) for x in p.get("across", []))):
-        errs.append(T("emb.value", motif=f"placement {i}", key="across"))
-    if not HEX.fullmatch(str(p.get("ground", ""))):
+    if type(p.get("mirror", False)) is not bool:
+        errs.append(T("emb.value", motif=where, key="mirror"))
+    across = p.get("across", [])
+    if not (isinstance(across, list) and len(across) <= 20 and all(isinstance(x, str) and KEYLIKE.fullmatch(x) for x in across)):
+        errs.append(T("emb.value", motif=where, key="across"))
+    if not isinstance(p.get("ground"), str) or not HEX.fullmatch(p["ground"]):
         errs.append(T("emb.ground", n=i))
-    if "note" in p and not (isinstance(p["note"], str) and len(p["note"]) <= 500):
-        errs.append(T("emb.value", motif=f"placement {i}", key="note"))
+    if "note" in p and not _text(p["note"], 500):
+        errs.append(T("emb.value", motif=where, key="note"))
     return errs
 
 
@@ -323,35 +387,81 @@ def _edge_x(piece, edge, y):
 
 
 def _region(piece, ctx, across):
-    """The area the work may cover: inside the seam line, less the margin at each edge (seam edges that join
-    another piece MARGIN_SEAM, finished edges MARGIN_FINISHED, folds and the edges the work crosses none)."""
+    """The area the work may cover, and the fold-line strips it must not cross (docs/embroidery.md, Checks):
+    inside the seam line, less MARGIN_SEAM at a seam that joins another piece, MARGIN_GATHER at the gathered side of
+    a gathered join, at a finished edge that joins none its turn-up (edge allowance) plus MARGIN_FINISHED (only
+    MARGIN_FINISHED on an applied band, whose turned edges are topstitched), nothing at a cut-on-fold edge or an edge
+    the work crosses; and around buttons, buttonholes, hooks, and the button stand they make, MARGIN_CLOSURE."""
     from .placement import _seam_poly
     reg = _seam_poly(piece)
     joined = {(c, e) for j in ctx.joins for c, e, _ in j.a + j.b}
+    gathered = {(c, e) for j in ctx.joins if j.kind == "gathered" for c, e, _ in j.a}
+    gd = ctx.garments.get(piece.code.split("-")[1])
+    band = gd is not None and gd.kind == "band"
     for e in piece.edges:
         if e.fold or e.name in across or len(e.pts) < 2:
             continue
-        m = MARGIN_SEAM if (piece.code, e.name) in joined else MARGIN_FINISHED
+        key = (piece.code, e.name)
+        if key in gathered:
+            m = MARGIN_GATHER
+        elif key in joined:
+            m = MARGIN_SEAM
+        else:
+            m = MARGIN_FINISHED + (0.0 if band else max(float(e.sa or 0.0), 0.0))
         reg = reg.difference(LineString(e.pts).buffer(m, cap_style=2))
-    return reg
+    closures = [m_[1] for m_ in piece.marks if m_[0] in ("button", "buttonhole", "hook")]
+    if len(closures) >= 3:                       # a button or hook line: the whole stand
+        reg = reg.difference(MultiPoint(closures).convex_hull.buffer(MARGIN_CLOSURE))
+    for p in closures:
+        reg = reg.difference(Point(p).buffer(MARGIN_CLOSURE))
+    folds = [LineString(q) for s, q in piece.lines if s == "fold" and len(q) >= 2]
+    return reg, folds
 
 
-def _fits(region, g):
-    return region.buffer(1e-4).contains(g)
+def _fits(region, folds, g, whole):
+    """The work lies inside the region and on one side of every fold line (MARGIN_FOLD clear of it), on the side
+    that holds most of the piece (the other side is a facing or the inside of a folded band)."""
+    if g.is_empty or g.area < 1e-6 or not region.buffer(1e-4).contains(g):
+        return False
+    for f in folds:
+        if g.distance(f) < MARGIN_FOLD - 1e-6:
+            return False
+        parts = whole.difference(f.buffer(1e-3))
+        sides = sorted(getattr(parts, "geoms", [parts]), key=lambda q: q.area, reverse=True)
+        if len(sides) >= 2 and sides[1].area < 0.35 * whole.area and sides[1].buffer(1e-3).intersects(g):
+            return False
+    return True
 
 
-def _fit_scale(shape, region, top_centre, s_max):
+def _fit_scale(shape, region, folds, whole, top_centre, s_max):
     from .placement import _place
     lo, hi = 0.3, s_max
-    if _fits(region, _place(shape, top_centre, hi)):
+    if _fits(region, folds, _place(shape, top_centre, hi), whole):
         return hi
     for _ in range(30):
         mid = (lo + hi) / 2
-        if _fits(region, _place(shape, top_centre, mid)):
+        if _fits(region, folds, _place(shape, top_centre, mid), whole):
             lo = mid
         else:
             hi = mid
     return lo
+
+
+def _hidden(piece, ctx, g) -> bool:
+    """True when the work lies below the waist of a blouse that is tucked into a skirt of the same outfit."""
+    gd = ctx.garments.get(piece.code.split("-")[1])
+    if gd is None or gd.kind != "blouse" or not any(o.kind == "skirt" for o in ctx.garments.values()):
+        return False
+    fr = gd.state.get("fr")
+    if fr is None or "CW" not in getattr(fr, "pts", {}):
+        return False
+    return g.bounds[3] > fr.pts["CW"][1] + 0.1
+
+
+def repeats(run_cm, period_cm):
+    """(whole repeats, gap at each end in cm) of a band run: whole repeats centred on the run."""
+    n = int(run_cm // period_cm) if period_cm > 0 else 0
+    return n, (run_cm - n * period_cm) / 2.0
 
 
 def place(emb: dict, ctx, design_id: str):
@@ -372,24 +482,28 @@ def place(emb: dict, ctx, design_id: str):
             continue
         sp = _seam_poly(piece)
         across = set(pl.get("across", []))
-        missing = [e for e in list(across) + list(pl.get("edges", [])) + _anchor_edges(pl) if e not in {q.name for q in piece.edges}]
+        names = {q.name for q in piece.edges}
+        missing = [e for e in list(across) + list(pl.get("edges", [])) + _anchor_edges(pl) if e not in names]
         if missing:
             out.append((None, [T("emb.edge_missing", n=i, piece=code, edge=missing[0])]))
             continue
-        region = _region(piece, ctx, across)
+        region, folds = _region(piece, ctx, across)
         codes = []
         lay = pl["layout"]
         w_mm, h_mm = size_mm(m)
         h = h_mm / 10.0
+        period = float(m.get("period_mm", w_mm)) / 10.0
         s = 1.0
+        name = m.get("name") or m["key"]
         if lay == "single":
             shp = shape_cm(m)
             tc = _anchor_point(piece, pl["anchor"], pl.get("offset_mm"), sp)
             s_want = ratio if pl.get("scale") == "chest" else 1.0
-            s = _fit_scale(shp, region, tc, s_want)
+            s = _fit_scale(shp, region, folds, sp, tc, s_want)
             g = _place(shp, tc, s)
-            fits = s >= 0.98 * min(s_want, 1.0)
-            anchor = T("place.fmt_single", motif=m.get("name") or m["key"], x=tc[0], y=tc[1])
+            fits = _fits(region, folds, g, sp) and s >= 0.98 * min(s_want, 1.0)
+            anchor = T("place.fmt_single", motif=name, x=tc[0], y=tc[1], w=(g.bounds[2] - g.bounds[0]),
+                       h=(g.bounds[3] - g.bounds[1]))
             repeat = ""
         elif lay == "row":
             x0, y = _anchor_point(piece, pl["anchor"], pl.get("offset_mm"), sp)
@@ -398,34 +512,89 @@ def place(emb: dict, ctx, design_id: str):
             if to.get("cross"):
                 xe = _edge_x(piece, to["edge"], top + h / 2)
                 if xe is None:
-                    out.append((None, [T("emb.edge_missing", n=i, piece=code, edge=to["edge"])]))
+                    out.append((None, [T("emb.row_end", n=i, piece=code, edge=to["edge"])]))
                     continue
                 dx, _ = pl.get("to_offset_mm") or (0.0, 0.0)
                 x1 = xe + dx / 10.0
             else:
                 x1, _ = _anchor_point(piece, to, pl.get("to_offset_mm"), sp)
+            run = abs(x1 - x0)
             g = box(min(x0, x1), top, max(x0, x1), top + h)
-            fits = _fits(region, g)
-            anchor = T("place.fmt_row", motif=m.get("name") or m["key"], x=min(x0, x1), y=top, l=abs(x1 - x0), h=h)
-            repeat = T("place.fmt_repeat", l=abs(x1 - x0), p=float(m.get("period_mm", w_mm)) / 10.0)
+            fits = _fits(region, folds, g, sp)
+            if run < period - 1e-6:
+                codes.append(T("emb.row_short", n=i, l=run, p=period))
+            n, gap = repeats(run, period)
+            anchor = T("place.fmt_row", motif=name, x=min(x0, x1), y=top, l=run, h=h)
+            repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
         else:   # between two edges
-            ea, eb = (piece.edge(n) for n in pl["edges"])
+            ea, eb = (piece.edge(n_) for n_ in pl["edges"])
             inset = float(pl.get("inset_mm", 0.0)) / 10.0
             g = sp
             if inset > 0:
                 g = g.difference(LineString(ea.pts).buffer(inset, cap_style=3)).difference(LineString(eb.pts).buffer(inset, cap_style=3))
             width = LineString(ea.pts).distance(LineString(eb.pts)) - 2 * inset
-            fits = _fits(region, g) and h <= width + 1e-6
-            mid = (polyline_len(ea.pts) + polyline_len(eb.pts)) / 2
-            anchor = T("place.fmt_between", motif=m.get("name") or m["key"], a=pl["edges"][0], b=pl["edges"][1], d=inset)
-            repeat = T("place.fmt_repeat", l=mid, p=float(m.get("period_mm", w_mm)) / 10.0)
+            fits = _fits(region, folds, g, sp) and h <= width + 1e-6
+            mid = _midline(ea.pts, eb.pts)
+            run = LineString(mid).length
+            n, gap = repeats(run, period)
+            anchor = T("place.fmt_between", motif=name, a=pl["edges"][0], b=pl["edges"][1], d=inset, h=h)
+            repeat = T("place.fmt_repeat", l=run, p=period, n=n, gap=gap)
         if not fits:
             codes.append(T("emb.fit", motif=m["key"], piece=code, size=sz.code))
+        if not g.is_empty and _hidden(piece, ctx, g):
+            codes.append(T("emb.hidden", motif=m["key"], piece=code))
         pobj = Placement(design_id, sz.code, code, m["key"], lay, g, round(s, 2), bool(pl.get("mirror", False)),
                          repeat=repeat, anchor=anchor, fits=fits, note=pl.get("note", ""))
         codes += satin_codes(m, s, sz.code)
         codes += contrast_codes(m, pl["ground"], i)
         out.append((pobj, codes))
+    return out
+
+
+def _midline(a, b):
+    """The line half-way between two edges of a band, from the start of edge a."""
+    la, lb = LineString(a), LineString(b)
+    if Point(a[0]).distance(Point(b[0])) > Point(a[0]).distance(Point(b[-1])):
+        lb = LineString(list(reversed(b)))
+    pts = []
+    for k in range(81):
+        t = k / 80
+        p, q = la.interpolate(t, normalized=True), lb.interpolate(t, normalized=True)
+        pts.append(((p.x + q.x) / 2, (p.y + q.y) / 2))
+    return pts
+
+
+def band_along(m: dict, piece, edges) -> E.Motif:
+    """A band motif laid along the strip between two edges of a piece, in the piece's frame (mm): whole repeats
+    stretched to the run, less 10 mm at each end (the curved transfer of a `between` placement)."""
+    mid = _midline(piece.edge(edges[0]).pts, piece.edge(edges[1]).pts)
+    path = LineString([(x * 10.0, y * 10.0) for x, y in mid])
+    unit = motif(m)
+    w, h = size_mm(m)
+    x0 = min(p[0] for e in unit.elements for p in e.pts)
+    y0 = min(p[1] for e in unit.elements for p in e.pts)
+    period = float(m.get("period_mm", w))
+    L = path.length - 20.0
+    n = max(1, round(L / period))
+    k = L / (n * period)
+    out = E.Motif(f"{m.get('name') or m['key']} along {piece.code} ({n} repeats)", source=m.get("source", ""))
+
+    def tf(x, y, r):
+        d = 10.0 + (r * period + (x - x0)) * k
+        d = min(max(d, 0.0), path.length)
+        p = path.interpolate(d)
+        q = path.interpolate(min(d + 0.5, path.length)) if d + 0.5 <= path.length else path.interpolate(d - 0.5)
+        tx, ty = q.x - p.x, q.y - p.y
+        if d + 0.5 > path.length:
+            tx, ty = -tx, -ty
+        ln = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / ln, tx / ln
+        v = (y - y0) - h / 2
+        return p.x + nx * v, p.y + ny * v
+
+    for r in range(n):
+        for e in unit.elements:
+            out.add(E.El(e.kind, [tf(x, y, r) for x, y in e.pts], e.thread, e.stitch, e.angle, e.width, e.region))
     return out
 
 
@@ -438,15 +607,18 @@ def _anchor_edges(pl):
 
 
 def satin_length_mm(e) -> float:
-    """Longest satin stitch of a fill element: its longest chord along the stitch direction (mm)."""
+    """Longest satin stitch of an element: a fill's longest chord along the stitch direction, or a satin line's
+    width (mm)."""
+    if e.kind == "line":
+        return float(e.width)
     ang = e.angle if e.angle is not None else E._auto_angle(e)
     q = rotate(Polygon(e.pts).buffer(0), -ang, origin=(0, 0))
     if q.is_empty:
         return 0.0
     x0, y0, x1, y1 = q.bounds
     best = 0.0
-    for k in range(1, 48):
-        y = y0 + (y1 - y0) * k / 48
+    for k in range(1, 96):
+        y = y0 + (y1 - y0) * k / 96
         hit = q.intersection(LineString([(x0 - 1, y), (x1 + 1, y)]))
         for g in getattr(hit, "geoms", [hit]):
             if g.geom_type == "LineString":
@@ -460,7 +632,7 @@ def satin_codes(m: dict, s: float, size: str) -> list:
     worst = 0.0
     n = 0
     for e in motif(m).elements:
-        if e.kind == "fill" and e.stitch == "satin":
+        if e.kind in ("fill", "line") and e.stitch == "satin":
             L = satin_length_mm(e) * s
             if L > SATIN_MAX_MM + 1e-6:
                 n += 1
@@ -490,7 +662,7 @@ def mark(emb: dict, ctx, design_id: str):
     """Draw each placement on its piece (outline + label), as designs._mark_placements does for the sets."""
     P = {p.code: p for p in ctx.pieces}
     for pl, _ in place(emb, ctx, design_id):
-        if pl is None:
+        if pl is None or pl.geom.is_empty:
             continue
         pc = P[pl.piece]
         for g in getattr(pl.geom, "geoms", [pl.geom]):
@@ -517,6 +689,6 @@ def check(spec: dict, sizes) -> list:
         ctx = SP.draft(spec, sz)
         for i, (pl, codes) in enumerate(place(emb, ctx, spec["id"]), 1):
             for c in codes:
-                sev = "error" if c.code in ("emb.fit", "emb.piece_missing", "emb.edge_missing") else "warning"
+                sev = "error" if c.code in ERRORS else "warning"
                 out.append(dict(size=sz.code, placement=i, severity=sev, text=c))
     return out

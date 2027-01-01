@@ -141,7 +141,16 @@ class Archive:
                 self.errors.append(T("pack.not_zip"))
                 return
             with z:
-                for info in z.infolist():
+                infos = z.infolist()
+                if len(infos) > MAX_FILES + 50:          # directories count too; refuse before reading anything
+                    self.errors.append(T("pack.too_many", max=MAX_FILES))
+                    return
+                names = [i.filename for i in infos]
+                for n in sorted({n for n in names if names.count(n) > 1}):
+                    self.errors.append(T("pack.duplicate", path=n))
+                if len(set(names)) != len(names):
+                    return
+                for info in infos:
                     if info.is_dir():
                         continue
                     if (info.external_attr >> 16) & 0o170000 == 0o120000:     # a symbolic link
@@ -150,6 +159,8 @@ class Archive:
                     self._add(info.filename, info.file_size, lambda i=info: z.read(i))
 
     def _add(self, path, size, read):
+        if any(e.code in ("pack.too_many", "pack.total_size") for e in self.errors):
+            return
         if len(self.files) >= MAX_FILES:
             if not any(e.code == "pack.too_many" for e in self.errors):
                 self.errors.append(T("pack.too_many", max=MAX_FILES))
@@ -170,7 +181,11 @@ class Archive:
         self.files[path] = data
 
     def json(self, path):
-        return json.loads(self.files[path].decode("utf-8"))
+        """The JSON of a file; raises ValueError for text that is not JSON, too deeply nested, or not UTF-8."""
+        try:
+            return json.loads(self.files[path].decode("utf-8"))
+        except (RecursionError, UnicodeDecodeError) as e:
+            raise ValueError(str(e)[:80])
 
 
 def sha256(b: bytes) -> str:
@@ -179,7 +194,7 @@ def sha256(b: bytes) -> str:
 
 def image_size(data: bytes):
     """(width, height) from a PNG or JPEG header, without decoding the image; None when the header is not one."""
-    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+    if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
         return struct.unpack(">II", data[16:24])
     if data[:2] == b"\xff\xd8":
         i = 2
@@ -190,7 +205,10 @@ def image_size(data: bytes):
             if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
                 h, w = struct.unpack(">HH", data[i + 5:i + 9])
                 return w, h
-            i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+            step = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if step < 2:
+                return None
+            i += 2 + step
     return None
 
 
@@ -215,7 +233,7 @@ def _layout_codes(arc: Archive, patterns) -> list:
                 text = data.decode("utf-8")
                 if ext == ".json":
                     json.loads(text)
-            except (UnicodeDecodeError, ValueError):
+            except (UnicodeDecodeError, ValueError, RecursionError):
                 errs.append(T("pack.text", path=p))
     return errs
 
@@ -312,22 +330,23 @@ def check_result(src, pack=None, grid=False) -> list:
     for p in ("brief.md", "references.md"):
         if p not in arc.files:
             errs.append(T("pack.missing", path=p))
-    ns = sorted({int(p.split("/")[1]) for p in arc.files if p.startswith("variants/")})
+    ns = sorted({int(p.split("/")[1]) for p in arc.files if re.match(r"variants/[1-3]/", p)})
     declared = sorted(v["n"] for v in man["variants"])
     if ns != declared or ns != list(range(1, len(ns) + 1)):
         errs.append(T("pack.variants", got=", ".join(map(str, ns)) or "none", declared=", ".join(map(str, declared))))
     limit = MAX_VARIANTS
     if pack is not None:
         parc = pack if isinstance(pack, Archive) else Archive(pack)
-        if "manifest.json" in parc.files:
-            pman = parc.json("manifest.json")
-            if man["pack_id"] != pman.get("pack_id"):
-                errs.append(T("pack.pack_id", got=man["pack_id"], want=str(pman.get("pack_id"))))
-            if man["pack_manifest_sha256"] != sha256(parc.files["manifest.json"]):
-                errs.append(T("pack.hash", path="pack manifest.json"))
-        if "request.json" in parc.files:
-            limit = min(limit, int(parc.json("request.json").get("variants", MAX_VARIANTS)))
-        if "brief.md" in parc.files and "brief.md" in arc.files:
+        p_errs = check_pack(parc)
+        if p_errs:
+            return errs + [T("pack.bad_pack", text=e) for e in p_errs]
+        pman = parc.json("manifest.json")
+        if man["pack_id"] != pman["pack_id"]:
+            errs.append(T("pack.pack_id", got=man["pack_id"], want=pman["pack_id"]))
+        if man["pack_manifest_sha256"] != sha256(parc.files["manifest.json"]):
+            errs.append(T("pack.hash", path="pack manifest.json"))
+        limit = min(limit, parc.json("request.json")["variants"])
+        if "brief.md" in arc.files:
             new = set(_client_lines(arc.files["brief.md"].decode("utf-8", "replace")))
             for ln in _client_lines(parc.files["brief.md"].decode("utf-8", "replace")):
                 if ln not in new:
@@ -362,6 +381,11 @@ def check_result(src, pack=None, grid=False) -> list:
     return errs
 
 
+def errors_only(codes) -> list:
+    """The codes that make a pack or result fail (pack.grid_warning codes are information for the user)."""
+    return [c for c in codes if not (c.code == "pack.variant" and c.values["text"].code == "pack.grid_warning")]
+
+
 def variant_spec(spec, emb):
     """A variant's spec with its embroidery file in `placements` (how the app and the engine draft a result)."""
     if emb is None or not isinstance(spec, dict):
@@ -389,7 +413,8 @@ def grid_problems(spec, sizes=GRID) -> list:
             if not t["ok"]:
                 out.append(T("pack.grid", size=s, text=api.render(t["text"])))
     for c in emb_check(spec, sizes):
-        out.append(T("pack.grid", size=c["size"], text=str(c["text"])))
+        code = "pack.grid" if c["severity"] == "error" else "pack.grid_warning"
+        out.append(T(code, size=c["size"], text=str(c["text"])))
     return out
 
 
@@ -414,7 +439,7 @@ def open_pack(src, slug, project_root=None) -> tuple:
     errs = check_pack(arc)
     if errs:
         return None, errs
-    if not re.fullmatch(NAME, slug):
+    if not isinstance(slug, str) or not re.fullmatch(NAME, slug):
         return None, [T("pack.slug", slug=slug)]
     out = os.path.join(project_root or PROJECT_ROOT, "designs", slug)
     if os.path.exists(out):
@@ -442,6 +467,9 @@ def write_result(folder, pack_src, agent, out_zip, engine_commit=None) -> list:
     if errs:
         return errs
     parc = Archive(pack_src)
+    p_errs = check_pack(parc)
+    if p_errs:
+        return [T("pack.bad_pack", text=e) for e in p_errs]
     pman = parc.json("manifest.json")
     files = []
     for p in sorted(arc.files):
@@ -462,7 +490,7 @@ def write_result(folder, pack_src, agent, out_zip, engine_commit=None) -> list:
         for p in sorted(arc.files):
             if p != "manifest.json":
                 z.writestr(p, arc.files[p])
-    return check_result(out_zip, parc)
+    return errors_only(check_result(out_zip, parc))
 
 
 def write_pack(folder, out_zip, pack_id, created, app_version, engine_commit) -> list:
@@ -513,10 +541,12 @@ def main(argv=None):
     r.add_argument("--pack", required=True)
     r.add_argument("--agent", required=True)
     r.add_argument("--out", required=True)
+    r.add_argument("--engine-commit", help="the engine commit used (default: the pack's)")
     a = ap.parse_args(argv)
     if a.cmd == "check":
-        errs = check(a.src, a.pack, a.grid)
-        for e in errs:
+        codes = check(a.src, a.pack, a.grid)
+        errs = errors_only(codes)
+        for e in codes:
             print(e)
         print("pass" if not errs else f"{len(errs)} problems")
         return 1 if errs else 0
@@ -538,7 +568,7 @@ def main(argv=None):
         flags = BR.check(b)
         print(BR.report(b, flags))
         return 1 if flags else 0
-    errs = write_result(a.folder, a.pack, a.agent, a.out)
+    errs = errors_only(write_result(a.folder, a.pack, a.agent, a.out, a.engine_commit))
     for e in errs:
         print(e)
     print(f"wrote {a.out}" + ("" if not errs else f" with {len(errs)} problems"))

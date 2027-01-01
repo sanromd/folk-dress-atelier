@@ -52,35 +52,56 @@ def validate(spec, strict=False) -> list:
         errs += strict_problems(spec)
     if isinstance(spec, dict) and spec.get("spec") == SPEC_VERSION:
         from . import notions as N
-        codes = {str(g.get("code")) for g in spec.get("garments") or [] if isinstance(g, dict)}
+        gs = spec.get("garments") if isinstance(spec.get("garments"), list) else []
+        codes = {g["code"] for g in gs if isinstance(g, dict) and isinstance(g.get("code"), str)}
         errs += N.validate(spec.get("notions"), codes, strict=strict)
     return errs
 
 
 def _validate(spec) -> list:
+    """Problems that stop a draft. Every value is type-checked first, so untrusted input gives codes, not an
+    exception."""
     errs = []
-    if not isinstance(spec, dict) or spec.get("spec") != SPEC_VERSION:
+    if not isinstance(spec, dict) or type(spec.get("spec")) is not int or spec.get("spec") != SPEC_VERSION:
         return [T("spec.version", v=SPEC_VERSION)]
-    if not re.fullmatch(r"[A-Z][A-Z0-9]{0,3}", str(spec.get("id", ""))):
+    if not isinstance(spec.get("id"), str) or not re.fullmatch(r"[A-Z][A-Z0-9]{0,3}", spec["id"]):
         errs.append(T("spec.id"))
-    if spec.get("length", "midi") not in LENGTHS:        # a draft cannot use another length (blocks.skirt_length)
-        errs.append(T("spec.choice", where="spec", key="length", value=str(spec["length"]), choices=", ".join(LENGTHS)))
-    codes = set()
-    for g in spec.get("garments") or []:
+    length = spec.get("length", "midi")
+    if not isinstance(length, str) or length not in LENGTHS:   # a draft cannot use another length (blocks.skirt_length)
+        errs.append(T("spec.choice", where="spec", key="length", value=_show(length), choices=", ".join(LENGTHS)))
+    garments = spec.get("garments")
+    if garments is not None and not isinstance(garments, list):
+        return errs + [T("spec.value", where="spec", key="garments")]
+    codes = {g["code"] for g in garments or [] if isinstance(g, dict) and isinstance(g.get("code"), str)}
+    seen = set()
+    for g in garments or []:
+        if not isinstance(g, dict):
+            errs.append(T("spec.value", where="spec", key="garments"))
+            continue
         kind = g.get("kind")
-        code = str(g.get("code", ""))
-        if not re.fullmatch(r"[A-Z][A-Z0-9]?", code) or code in codes:
-            errs.append(T("spec.garment_code", code=code))
-        codes.add(code)
-        if kind not in C.KINDS:
-            errs.append(T("spec.kind", kind=str(kind)))
+        code = g.get("code")
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z][A-Z0-9]?", code) or code in seen:
+            errs.append(T("spec.garment_code", code=_show(code)))
+        seen.add(code if isinstance(code, str) else None)
+        if not isinstance(kind, str) or kind not in C.KINDS:
+            errs.append(T("spec.kind", kind=_show(kind)))
+            continue
+        comps = g.get("components")
+        if comps is not None and not isinstance(comps, list):
+            errs.append(T("spec.value", where=f"garment {_show(code)}", key="components"))
             continue
         slots = {}
-        for c in g.get("components") or []:
-            key = (c.get("slot"), c.get("type"))
+        for c in comps or []:
+            if not isinstance(c, dict) or not isinstance(c.get("slot"), str) or not isinstance(c.get("type"), str):
+                errs.append(T("spec.value", where=f"garment {_show(code)}", key="components"))
+                continue
+            if "params" in c and not isinstance(c["params"], dict):
+                errs.append(T("spec.value", where=f"garment {_show(code)} {c['slot']} {c['type']}", key="params"))
+                continue
+            key = (c["slot"], c["type"])
             comp = C.REGISTRY.get(key)
             if comp is None or kind not in comp.kinds:
-                errs.append(T("spec.component", slot=str(key[0]), type=str(key[1]), kind=T(f"kind.{kind}")))
+                errs.append(T("spec.component", slot=_show(key[0]), type=_show(key[1]), kind=T(f"kind.{kind}")))
                 continue
             if key[0] in slots:
                 errs.append(T("spec.slot_twice", slot=T(f"slot.{key[0]}")))
@@ -90,16 +111,31 @@ def _validate(spec) -> list:
                 errs.append(T("spec.slot_missing", slot=T(f"slot.{s}"), kind=T(f"kind.{kind}")))
         errs += compatibility(slots)
         if kind == "band" and slots.get("band") == "ring_band":
-            over = next((c.get("params", {}).get("over") for c in g["components"] if c.get("slot") == "band"), None)
-            if over not in codes:
-                errs.append(T("spec.band_over", garment=str(over)))
+            over = next(((c.get("params") or {}).get("over") for c in comps if isinstance(c, dict) and c.get("slot") == "band"), None)
+            if not isinstance(over, str) or over not in codes or over == code:
+                errs.append(T("spec.band_over", garment=_show(over)))
+    from .seamstress import SEWING
+    for key in ("before", "after"):
+        v = spec.get(key, [])
+        if not isinstance(v, list) or not all(isinstance(x, str) and x in SEWING for x in v):
+            errs.append(T("spec.value", where="spec", key=key))
+    notes = spec.get("notes", [])
+    for n in notes if isinstance(notes, list) else [None]:
+        if not (isinstance(n, dict) and set(n) <= {"garment", "group", "phase"} and isinstance(n.get("garment"), str)
+                and n["garment"] in codes and isinstance(n.get("group"), str) and n["group"] in SEWING
+                and _number(n.get("phase")) and 0 <= n["phase"] <= 200):
+            errs.append(T("spec.value", where="spec", key="notes"))
+    fab = spec.get("fabrics", [])
+    if not isinstance(fab, list) or not all(isinstance(f, (list, tuple)) and len(f) == 2 and all(_text(x) for x in f) for f in fab):
+        errs.append(T("spec.value", where="spec", key="fabrics"))
     if not spec.get("garments"):
         errs.append(T("spec.no_garments"))
     pl = spec.get("placements")
     if isinstance(pl, dict):
         from . import embfmt
-        own = {str((c.get("params") or {}).get("code")) for g in spec.get("garments") or [] for c in g.get("components") or []
-               if isinstance(c, dict) and (c.get("params") or {}).get("code")}
+        own = {c["params"]["code"] for g in garments or [] if isinstance(g, dict) and isinstance(g.get("components"), list)
+               for c in g["components"] if isinstance(c, dict) and isinstance(c.get("params"), dict)
+               and isinstance(c["params"].get("code"), str)}
         errs += embfmt.validate(pl, codes | own)
     elif pl is not None and (pl not in EXAMPLES or pl != spec.get("id")):    # a set places on its own design's pieces
         errs.append(T("spec.placements", sets=", ".join(EXAMPLES)))
@@ -107,26 +143,48 @@ def _validate(spec) -> list:
 
 
 def _text(v, n=120):
-    return isinstance(v, str) and 0 < len(v) <= n and v.isprintable()
+    """Printable text of 1 to n characters that encodes as UTF-8 (no lone surrogate)."""
+    if not (isinstance(v, str) and 0 < len(v) <= n and v.isprintable()):
+        return False
+    try:
+        v.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
-def _number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+def _number(v, lim=1e9):
+    """A finite JSON number within +-lim (an integer too large for a float is not one)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    if isinstance(v, int):
+        return -lim <= v <= lim
+    return math.isfinite(v) and -lim <= v <= lim
+
+
+def _show(v, n=40) -> str:
+    """A short, printable rendering of an untrusted value for a text code."""
+    if isinstance(v, str):
+        s = v
+    elif isinstance(v, (dict, list)):
+        s = type(v).__name__
+    else:
+        s = repr(v)
+    return s.encode("utf-8", "replace").decode("utf-8")[:n]
 
 
 def strict_problems(spec: dict) -> list:
     """The strict checks of validate(strict=True) (structure of the spec is already valid enough to walk)."""
-    from .seamstress import SEWING
     from .sewing import SEAM_TYPES
-    errs = [T("spec.key", key=str(k), where="spec") for k in sorted(set(spec) - TOP_KEYS)]
+    errs = [T("spec.key", key=_show(k), where="spec") for k in sorted(set(spec) - TOP_KEYS)]
     if "title" in spec and not _text(spec["title"]):
         errs.append(T("spec.value", where="spec", key="title"))
     garments = [g for g in spec.get("garments") or [] if isinstance(g, dict)]
-    codes = {str(g.get("code")) for g in garments}
+    codes = {g["code"] for g in garments if isinstance(g.get("code"), str)}
     own = set()
     for g in garments:
         where = f"garment {g.get('code')}"
-        errs += [T("spec.key", key=str(k), where=where) for k in sorted(set(g) - GARMENT_KEYS)]
+        errs += [T("spec.key", key=_show(k), where=where) for k in sorted(set(g) - GARMENT_KEYS)]
         if "fabric" in g and not _text(g["fabric"]):
             errs.append(T("spec.value", where=where, key="fabric"))
         comps = g.get("components")
@@ -137,9 +195,11 @@ def strict_problems(spec: dict) -> list:
             if not isinstance(c, dict):
                 errs.append(T("spec.value", where=where, key="components"))
                 continue
-            comp = C.REGISTRY.get((c.get("slot"), c.get("type")))
-            cw = f"{where} {c.get('slot')} {c.get('type')}"
-            errs += [T("spec.key", key=str(k), where=cw) for k in sorted(set(c) - COMPONENT_KEYS)]
+            if not isinstance(c.get("slot"), str) or not isinstance(c.get("type"), str):
+                continue                      # reported by _validate
+            comp = C.REGISTRY.get((c["slot"], c["type"]))
+            cw = f"{where} {c['slot']} {c['type']}"
+            errs += [T("spec.key", key=_show(k), where=cw) for k in sorted(set(c) - COMPONENT_KEYS)]
             if comp is None:
                 continue
             params = c.get("params", {})
@@ -154,7 +214,7 @@ def strict_problems(spec: dict) -> list:
                 elif k in structs:
                     errs += _struct_problem(structs[k], v, cw, codes, own)
                 else:
-                    errs.append(T("spec.key", key=str(k), where=cw))
+                    errs.append(T("spec.key", key=_show(k), where=cw))
         seams = g.get("seams", {})
         if not isinstance(seams, dict):
             errs.append(T("spec.value", where=where, key="seams"))
@@ -164,17 +224,13 @@ def strict_problems(spec: dict) -> list:
                     errs.append(T("spec.value", where=where, key=f"seams {k}"))
                 if v not in SEAM_TYPES:
                     errs.append(T("spec.choice", where=where, key=f"seams {k}", value=str(v), choices=", ".join(SEAM_TYPES)))
-    for key in ("before", "after"):
-        v = spec.get(key, [])
-        if not isinstance(v, list) or any(x not in SEWING for x in v):
-            errs.append(T("spec.value", where="spec", key=key))
-    for n in spec.get("notes", []) if isinstance(spec.get("notes", []), list) else [None]:
-        if not (isinstance(n, dict) and set(n) <= {"garment", "group", "phase"} and n.get("garment") in codes
-                and n.get("group") in SEWING and _number(n.get("phase")) and 0 <= n["phase"] <= 200):
-            errs.append(T("spec.value", where="spec", key="notes"))
-    fab = spec.get("fabrics", [])
-    if not isinstance(fab, list) or not all(isinstance(f, list) and len(f) == 2 and all(_text(x) for x in f) for f in fab):
-        errs.append(T("spec.value", where="spec", key="fabrics"))
+    sid = spec.get("id") if isinstance(spec.get("id"), str) else ""
+    groups = [x for k in ("before", "after") for x in spec.get(k) or [] if isinstance(x, str)]
+    groups += [n["group"] for n in spec.get("notes") or [] if isinstance(n, dict) and isinstance(n.get("group"), str)]
+    for grp in dict.fromkeys(groups):   # an example design's own step groups, and the set transfer steps, belong to it
+        own = re.match(r"(d[1-4])_", grp)
+        if (own and own.group(1).upper() != sid) or (grp == "embroidery_transfer" and not isinstance(spec.get("placements"), str)):
+            errs.append(T("spec.group_own", group=grp))
     return errs
 
 
@@ -205,7 +261,7 @@ def _struct_problem(st, v, where, codes, own) -> list:
         own.add(v)
         return []
     if st.type == "garment":
-        return [] if v in codes else bad
+        return [] if isinstance(v, str) and v in codes else bad
     if st.type == "count":
         if not (isinstance(v, int) and not isinstance(v, bool)):
             return bad

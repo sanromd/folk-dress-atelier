@@ -15,7 +15,7 @@ The hand-off between atelier-studio and an agent that designs with the atelier (
 
 ## Design result (written by the agent)
 
-The layout and its rules are in `templates/pack/AGENT.md` (Result format). `python -m dressgen.pack result <folder> --pack pack.zip --agent <name> --out result.zip` writes the manifest: every file with its hash, and each variant's review status, which is done only when its `review.md` has at least one entry under `## seamstress-consultant` or `## design-critic`. In a result, `spec.json` holds no embroidery; the engine and the app put `embroidery.json` into the spec's `placements` before drafting.
+The layout and its rules are in `templates/pack/AGENT.md` (Result format). `python -m dressgen.pack result <folder> --pack pack.zip --agent <name> --out result.zip` writes the manifest: every file with its hash, and each variant's status per review. Each review counts as done only when `review.md` has at least one entry (a `- ` line) under its own heading: `## seamstress-consultant` for the seamstress review, `## design-critic` for the design review. In a result, `spec.json` holds no embroidery; the engine and the app put `embroidery.json` into the spec's `placements` before drafting.
 
 ## Checks
 

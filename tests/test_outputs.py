@@ -39,6 +39,12 @@ def renamed(did="D1"):
     sp["id"] = "X" + did[1]
     sp["title"] = "Test"
     sp.pop("placements", None)          # a placement set belongs to its example design
+    mine = lambda g: not (g == "embroidery_transfer" or g[:3] in ("d1_", "d2_", "d3_", "d4_"))
+    for k in ("before", "after"):       # so do its own step groups: a new design writes its own steps
+        if k in sp:
+            sp[k] = [g for g in sp[k] if mine(g)]
+    if "notes" in sp:
+        sp["notes"] = [n for n in sp["notes"] if mine(n.get("group", ""))]
     return sp
 
 
@@ -71,18 +77,31 @@ def test_write_all(tmp_path):
         assert os.path.getsize(files[k]) > 1000, k
     for m in ("poblana_band", "d1_skirt_band"):
         assert (out / "embroidery" / f"{m}_preview.png").exists()
-        assert (out / "embroidery" / f"{m}_transfer_122.pdf").exists()
+        tr = PdfReader(str(out / "embroidery" / f"{m}_transfer_122_A4.pdf"))
+        box = tr.pages[0].mediabox                                    # A4 portrait, 210 x 297 mm in points
+        assert abs(float(box.width) - 595.3) < 1 and abs(float(box.height) - 841.9) < 1
+        assert "100 mm" in tr.pages[-1].extract_text() or "100 mm" in tr.pages[0].extract_text()
+    assert (out / "embroidery" / "poblana_band_chart_A4.pdf").exists()                 # counted motif: symbol chart
+    along = PdfReader(files["along_d1_skirt_band_1"])                                   # curved transfer of the band
+    assert "100 mm" in along.pages[0].extract_text() and len(along.pages) >= 2
     rows = list(csv.DictReader(open(files["threads"], encoding="utf-8")))
     assert {r["motif"] for r in rows} == {"poblana_band", "d1_skirt_band"}
     assert all(r["code"].startswith("DMC ") and r["hex"].startswith("#") for r in rows)
+    assert all(r["strands"] in ("2", "3") and float(r["skeins_8m"]) > 0 for r in rows)
+    buy = list(csv.DictReader(open(files["threads_to_buy"], encoding="utf-8")))
+    assert len({r["thread"] for r in buy}) == len(buy) and all(int(r["skeins_8m"]) >= 1 for r in buy)
+    assert all(r["source"].startswith("inferred") for r in buy)
     pr = open(files["render_prompts"], encoding="utf-8").read()
     assert "exactly these pieces and nothing else" in pr
     assert "skin warm olive, eyes brown, hair brown" in pr and "#a4161a" in pr and "Also avoid: black" in pr
-    assert "Poblana bead band" in pr and "cotton lawn, ivory" in pr
+    assert "china poblana bead bands" in pr and "cotton lawn, ivory" in pr
     assert "122 cm tall" in pr
     pdf = PdfReader(files["booklet"])
     text = " ".join(p.extract_text() for p in pdf.pages)
     assert len(pdf.pages) >= 3 and "Assembly" in text and "Embroidery" in text
+    for words in ("Toile fitting checklist", "Finished measurements", "14-count", "Skeins", "open flames", "test square"):
+        assert words in text, words
+    assert " she " not in pr and " her " not in pr
 
 
 def test_write_all_refuses_a_spec_that_fails_strict(tmp_path):
@@ -99,4 +118,7 @@ def test_palette_colours_by_place():
         f.write(BRIEF)
     cols = O.palette_colours(renamed(), BR.parse(f.name))
     # by place (blouse A, skirt B), or by the colour name in the fabric (ivory linen band E, celeste/ivory sash S)
-    assert cols == {"A": "#f2ead8", "B": "#a4161a", "E": "#f2ead8", "S": "#f2ead8"}
+    assert {k: v for k, v in cols.items() if not k.startswith("fabric:")} == {"A": "#f2ead8", "B": "#a4161a", "E": "#f2ead8", "S": "#f2ead8"}
+    # by the colour's name as a whole word in each fabric, the bands and waistband included
+    assert cols["fabric:cotton-linen, cochineal"] == "#a4161a" and "fabric:cotton-linen, emerald" not in cols
+    assert cols["fabric:cotton stripe celeste/ivory"] == "#f2ead8"

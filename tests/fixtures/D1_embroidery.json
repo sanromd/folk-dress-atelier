@@ -3,9 +3,9 @@
  "motifs": [
   {
    "key": "poblana_band",
-   "name": "Poblana bead band",
+   "name": "Cross-stitch band in the style of china poblana bead bands (no beads)",
    "label": "new",
-   "source": "China poblana blouse bead bands (geometric + floral), recreated as counted work",
+   "source": "Original chart in the style of the geometric beadwork of china poblana blouses (en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch with no beads, for size 110",
    "threads": {
     "blue": {
      "hex": "#2f4fa3",
@@ -83,7 +83,7 @@
    "key": "d1_skirt_band",
    "name": "D1 skirt garland (one repeat)",
    "label": "new",
-   "source": "Original garland of dahlia, ceibo and cempasúchil on the conventions of Mexican and Argentine floral embroidery (docs/research/references.md); drawn for this design",
+   "source": "Original garland drawn for this design, not a documented folk motif: ceibo (national flower of Argentina, Decree 13.847, argentina.gob.ar), dahlia (national flower of Mexico, recalled), and cempasúchil; satin and long-and-short on the conventions of floral embroidery (docs/research/references.md)",
    "threads": {
     "garnet": {
      "hex": "#6e0f1a",

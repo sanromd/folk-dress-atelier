@@ -40,7 +40,7 @@ def run(ctx):
         out.append((2, clear >= HEM_CLEARANCE, T("check.hem_clearance", cm=clear, min=HEM_CLEARANCE)))
     out.append((4, all(t["free"] <= RIBBON_MAX + 1e-9 for t in ctx.ties), T("check.ribbons", max=RIBBON_MAX)))
     from .notions import checks as notion_checks
-    out += [(5, ok, t) for ok, t in notion_checks(ctx.spec.get("notions"), sz)]
+    out += [(5, ok, t) for ok, t in notion_checks(ctx.spec.get("notions"), sz, ctx)]
     out.sort(key=lambda c: c[0])
     return [(ok, t) for _, ok, t in out]
 

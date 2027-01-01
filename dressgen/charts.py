@@ -7,6 +7,7 @@ Grid symbols: each cell holds a palette key (one character). '.' = empty (ground
 from __future__ import annotations
 
 import math
+from xml.sax.saxutils import escape as _esc
 from typing import Dict, List
 
 import numpy as np
@@ -154,16 +155,21 @@ def randa_collar_chart() -> Dict:
 
 
 # --------------------------------------------------------------------------- renderers
-def chart_svg(ch: Dict, cell=3.0, title=None) -> str:
+def chart_svg(ch: Dict, cell=3.0, title=None, threads=None) -> str:
+    """A counted chart with symbols and a key. `threads`: the embroidery format's thread table (name -> {"hex",
+    "brand", "code"}); without it the threads are DMC from THREADS."""
+    from .embroidery import _thr
     grid = ch["grid"]
     H, W = len(grid), len(grid[0])
     key = ch["key"]
     pad = 10
     legend_h = 8 + 5 * len(key)
     Wpx, Hpx = W * cell + 2 * pad, H * cell + 2 * pad + legend_h + 10
+    if threads is not None:          # embroidery format: room for the key and the note
+        Wpx = max(Wpx, 160)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wpx}mm" height="{Hpx}mm" viewBox="0 0 {Wpx} {Hpx}">',
            f'<rect width="100%" height="100%" fill="white"/>',
-           f'<text x="{pad}" y="7" font-family="DejaVu Sans" font-size="4" font-weight="bold">{title or ch["name"]}</text>']
+           f'<text x="{pad}" y="7" font-family="DejaVu Sans" font-size="4" font-weight="bold">{_esc(title or ch["name"])}</text>']
     oy = 10
     filet = ch.get("filet", False)
     for y, row in enumerate(grid):
@@ -178,9 +184,10 @@ def chart_svg(ch: Dict, cell=3.0, title=None) -> str:
                         out.append(f'<circle cx="{X+cell/2}" cy="{Y+cell/2}" r="{cell*0.38}" fill="none" stroke="#444" stroke-width="0.5"/>'
                                    f'<path d="M{X},{Y} L{X+cell},{Y+cell} M{X+cell},{Y} L{X},{Y+cell}" stroke="#444" stroke-width="0.3"/>')
                 else:
-                    out.append(f'<rect x="{X}" y="{Y}" width="{cell}" height="{cell}" fill="{T(th)}"/>')
-                    sym = c
-                    lum = _lum(T(th))
+                    hx = _thr(threads, th)[0]
+                    out.append(f'<rect x="{X}" y="{Y}" width="{cell}" height="{cell}" fill="{hx}"/>')
+                    sym = _esc(c)
+                    lum = _lum(hx)
                     out.append(f'<text x="{X+cell/2}" y="{Y+cell*0.72}" font-family="DejaVu Sans Mono" font-size="{cell*0.62}" text-anchor="middle" fill="{"#000" if lum>0.5 else "#fff"}">{sym}</text>')
     for x in range(W + 1):
         w = 0.35 if x % 10 == 0 else 0.1
@@ -189,12 +196,13 @@ def chart_svg(ch: Dict, cell=3.0, title=None) -> str:
         w = 0.35 if y % 10 == 0 else 0.1
         out.append(f'<line x1="{pad}" y1="{oy+y*cell}" x2="{pad+W*cell}" y2="{oy+y*cell}" stroke="#555" stroke-width="{w}"/>')
     ly = oy + H * cell + 8
-    out.append(f'<text x="{pad}" y="{ly}" font-family="DejaVu Sans" font-size="3">{ch.get("note","")}</text>')
+    out.append(f'<text x="{pad}" y="{ly}" font-family="DejaVu Sans" font-size="3">{_esc(ch.get("note",""))}</text>')
     for i, (c, (th, st)) in enumerate(key.items()):
         y = ly + 5 * (i + 1)
-        out.append(f'<rect x="{pad}" y="{y-3}" width="4" height="4" fill="{T(th)}" stroke="#333" stroke-width="0.2"/>'
-                   f'<text x="{pad+6}" y="{y}" font-family="DejaVu Sans" font-size="3">{c} = DMC {THREADS[th][1]} ({th.replace("_"," ")}){" — filet fill" if filet else ""}</text>')
-    out.append(f'<text x="{pad}" y="{ly + 5*(len(key)+1) + 2}" font-family="DejaVu Sans" font-size="2.6">Source: {ch.get("source","")}. Thick grid lines every 10 stitches.</text>')
+        hx, lab = _thr(threads, th)
+        out.append(f'<rect x="{pad}" y="{y-3}" width="4" height="4" fill="{hx}" stroke="#333" stroke-width="0.2"/>'
+                   f'<text x="{pad+6}" y="{y}" font-family="DejaVu Sans" font-size="3">{_esc(c)} = {_esc(lab)} ({_esc(th.replace("_"," "))}){" — filet fill" if filet else ""}</text>')
+    out.append(f'<text x="{pad}" y="{ly + 5*(len(key)+1) + 2}" font-family="DejaVu Sans" font-size="2.6">Source: {_esc(ch.get("source",""))}. Thick grid lines every 10 stitches.</text>')
     out.append("</svg>")
     return "".join(out)
 

@@ -19,9 +19,15 @@ IVORY = "#f2ead8"   # ivory cotton lawn and ivory linen (embroidery.THREADS ivor
 def d1() -> dict:
     band = F.from_motif("d1_skirt_band", K.d1_skirt_band(120.0, 120.0), "new", period_mm=120.0,
                         name="D1 skirt garland (one repeat)",
-                        source="Original garland of dahlia, ceibo and cempasúchil on the conventions of Mexican and "
-                               "Argentine floral embroidery (docs/research/references.md); drawn for this design")
+                        source="Original garland drawn for this design, not a documented folk motif: ceibo (national flower "
+                               "of Argentina, Decree 13.847, argentina.gob.ar), dahlia (national flower of Mexico, recalled), "
+                               "and cempasúchil; satin and long-and-short on the conventions of floral embroidery "
+                               "(docs/research/references.md)")
     poblana = F.from_chart("poblana_band", C.poblana_band(2), "new", period_cells=24)
+    poblana.update(name="Cross-stitch band in the style of china poblana bead bands (no beads)",
+                   source="Original chart in the style of the geometric beadwork of china poblana blouses "
+                          "(en.wikipedia.org/wiki/China_poblana, docs/research/references.md); charted as cross stitch "
+                          "with no beads, for size 110")
     return {"embroidery": 1, "motifs": [poblana, band], "placements": [
         {"motif": "poblana_band", "piece": "A-1", "layout": "row", "anchor": {"edge": "cf", "at": "end"},
          "offset_mm": [0, 20], "to": {"edge": "armhole", "cross": True}, "to_offset_mm": [-20, 0], "align": "top",

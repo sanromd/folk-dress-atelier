@@ -17,6 +17,7 @@
 
 ## Traditions
 - [client] tradition: Mexico, china poblana blouse embroidered bands
+- [client] tradition: Argentina, ceibo flower and rebozo-style striped sash
 
 ## Inspiration
 - [client] image: brief/swatch-01.png, swatch, note: this red for the skirt

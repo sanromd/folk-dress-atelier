@@ -2,8 +2,11 @@
 
 - spec-1.json: a garment spec (docs/spec.md) with every component's parameters and structured values, their types
   and limits, and the notions as data. It matches spec.validate(strict=True) in structure; rules across fields (a
-  band's ratios adding up to 1, a code used twice, a component that does not fit the garment kind) stay in the engine.
-- embroidery-1.json: the embroidery format (docs/embroidery.md).
+  band's ratios adding up to 1, a code used twice, a component that does not fit the garment kind, an example
+  design's own step groups, a notion's garment that the spec does not have) stay in the engine.
+- embroidery-1.json: the embroidery format (docs/embroidery.md), with the limits and the keys each layout takes.
+  Rules across fields (a thread or motif that the motif or file does not define, a fill with no area, the total
+  number of elements, points, and chart cells) stay in embfmt.validate.
 - pack-1.json, pack-request-1.json, and result-1.json: the design pack and the design result (dressgen/pack.py).
 """
 from __future__ import annotations
@@ -57,60 +60,87 @@ def _struct(v):
 
 
 def notion_schema():
-    return {"type": "object", "additionalProperties": False, "required": ["kind", "name", "count", "hard", "use", "at"],
+    """A notion (notions.validate): a closure may leave its count to the draft, and names its garment and a closure
+    kind; a length (ribbon, tie, cord, elastic, lace, trim, bias tape) gives its free end (0 when sewn down)."""
+    return {"type": "object", "additionalProperties": False, "required": ["kind", "name", "hard", "use", "at"],
             "properties": {"kind": {"enum": list(N.KINDS)}, "name": TEXT,
                            "count": {"type": "integer", "minimum": 1, "maximum": 500}, "hard": {"type": "boolean"},
                            "use": {"enum": list(N.USES)}, "at": {"enum": list(N.PLACES)},
                            "size_mm": {"type": "number", "minimum": 0, "maximum": 2000},
                            "length_cm": {"type": "number", "minimum": 0, "maximum": 1000},
                            "free_end_cm": {"type": "number", "minimum": 0, "maximum": 1000},
-                           "garment": {"type": "string", "pattern": "^[A-Z][A-Z0-9]?$"}}}
+                           "garment": {"type": "string", "pattern": "^[A-Z][A-Z0-9]?$"}},
+            "allOf": [
+                {"if": {"properties": {"use": {"const": "closure"}}, "required": ["use"]},
+                 "then": {"required": ["garment"], "properties": {"kind": {"enum": list(N.CLOSURE_KINDS)}}},
+                 "else": {"required": ["count"]}},
+                {"if": {"properties": {"kind": {"enum": list(N.LENGTH_KINDS)}}, "required": ["kind"]},
+                 "then": {"required": ["free_end_cm"]}}]}
 
 
 def embroidery_schema():
-    anchor = {"oneOf": [
-        {"type": "object", "additionalProperties": False, "required": ["edge"],
-         "properties": {"edge": {"type": "string"}, "cross": {"type": "boolean"},
-                        "at": {"oneOf": [{"enum": list(F.ANCHOR_AT)}, {"type": "number", "minimum": 0, "maximum": 1}]}}},
-        {"type": "object", "additionalProperties": False, "required": ["bbox"],
-         "properties": {"bbox": {"type": "array", "minItems": 2, "maxItems": 2,
-                                 "items": {"type": "number", "minimum": 0, "maximum": 1}}}}]}
+    key = {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"}
+    text = lambda n: {"type": "string", "minLength": 1, "maxLength": n}      # noqa: E731
+    at = {"oneOf": [{"enum": list(F.ANCHOR_AT)}, {"type": "number", "minimum": 0, "maximum": 1}]}
+    bbox = {"type": "object", "additionalProperties": False, "required": ["bbox"],
+            "properties": {"bbox": {"type": "array", "minItems": 2, "maxItems": 2,
+                                    "items": {"type": "number", "minimum": 0, "maximum": 1}}}}
+    anchor = {"oneOf": [{"type": "object", "additionalProperties": False, "required": ["edge"],
+                         "properties": {"edge": key, "at": at}}, bbox]}
+    anchor_to = {"oneOf": [{"type": "object", "additionalProperties": False, "required": ["edge"],
+                            "properties": {"edge": key, "at": at, "cross": {"type": "boolean"}}}, bbox]}
+    pt = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -2000, "maximum": 2000}}
     element = {"type": "object", "additionalProperties": False, "required": ["kind", "pts", "thread"],
-               "properties": {"kind": {"enum": list(F.KINDS)}, "pts": {"type": "array", "minItems": 1, "items": PT},
-                              "thread": {"type": "string"}, "stitch": {"enum": list(F.STITCHES)},
+               "properties": {"kind": {"enum": list(F.KINDS)}, "pts": {"type": "array", "minItems": 1, "items": pt},
+                              "thread": key, "stitch": {"enum": list(F.STITCHES)},
                               "angle": {"type": ["number", "null"], "minimum": -360, "maximum": 360},
                               "width": {"type": "number", "minimum": 0.1, "maximum": 10},
-                              "region": {"type": "integer", "minimum": 0, "maximum": 999}}}
+                              "region": {"type": "integer", "minimum": 0, "maximum": 999}},
+               "allOf": [{"if": {"properties": {"kind": {"const": k}}, "required": ["kind"]},
+                          "then": {"properties": {"pts": {"minItems": n}}}} for k, n in (("fill", 3), ("line", 2), ("knot", 1))]}
     thread = {"type": "object", "additionalProperties": False, "required": ["hex", "brand", "code"],
-              "properties": {"hex": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "brand": {"type": "string"},
-                             "code": {"type": "string"}}}
+              "properties": {"hex": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}, "brand": text(40), "code": text(40)}}
     motif = {"type": "object", "additionalProperties": False, "required": ["key", "label", "source", "threads"],
              "oneOf": [{"required": ["elements"]}, {"required": ["chart"]}],
-             "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"}, "name": TEXT,
-                            "label": {"enum": list(F.LABELS)}, "source": {"type": "string", "minLength": 1},
-                            "threads": {"type": "object", "minProperties": 1, "additionalProperties": thread},
-                            "elements": {"type": "array", "minItems": 1, "items": element},
+             "properties": {"key": key, "name": TEXT, "label": {"enum": list(F.LABELS)}, "source": text(1000),
+                            "threads": {"type": "object", "minProperties": 1, "maxProperties": 64, "propertyNames": key,
+                                        "additionalProperties": thread},
+                            "elements": {"type": "array", "minItems": 1, "maxItems": F.MAX_ELEMENTS, "items": element},
                             "chart": {"type": "object", "additionalProperties": False, "required": ["rows", "key", "cell_mm"],
-                                      "properties": {"rows": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-                                                     "key": {"type": "object", "additionalProperties": {"type": "string"}},
+                                      "properties": {"rows": {"type": "array", "minItems": 1, "maxItems": F.MAX_CHART_ROWS,
+                                                              "items": {"type": "string", "minLength": 1,
+                                                                        "maxLength": F.MAX_CHART_COLS}},
+                                                     "key": {"type": "object", "propertyNames": {"pattern": "^[^.]$"},
+                                                             "additionalProperties": key},
                                                      "cell_mm": {"type": "number", "minimum": 0.5, "maximum": 10}}},
                             "period_mm": {"type": "number", "minimum": 1, "maximum": 1000}}}
+    fixed = {"enum": ["fixed"]}
+    layouts = [
+        {"if": {"properties": {"layout": {"const": "single"}}, "required": ["layout"]},
+         "then": {"required": ["anchor"], "not": {"anyOf": [{"required": [k]} for k in ("to", "to_offset_mm", "align", "edges", "inset_mm")]}}},
+        {"if": {"properties": {"layout": {"const": "row"}}, "required": ["layout"]},
+         "then": {"required": ["anchor", "to"], "properties": {"scale": fixed},
+                  "not": {"anyOf": [{"required": [k]} for k in ("edges", "inset_mm")]}}},
+        {"if": {"properties": {"layout": {"const": "between"}}, "required": ["layout"]},
+         "then": {"required": ["edges"], "properties": {"scale": fixed},
+                  "not": {"anyOf": [{"required": [k]} for k in ("anchor", "offset_mm", "to", "to_offset_mm", "align")]}}}]
     placement = {"type": "object", "additionalProperties": False, "required": ["motif", "piece", "layout", "ground"],
-                 "properties": {"motif": {"type": "string"}, "piece": {"type": "string", "pattern": "^[A-Z][A-Z0-9]?(-[0-9]{1,2})?$"},
-                                "layout": {"enum": list(F.LAYOUTS)}, "anchor": anchor, "to": anchor,
-                                "offset_mm": PT, "to_offset_mm": PT, "align": {"enum": ["top", "centre"]},
-                                "edges": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}},
+                 "properties": {"motif": key, "piece": {"type": "string", "pattern": "^[A-Z][A-Z0-9]?(-[0-9]{1,2})?$"},
+                                "layout": {"enum": list(F.LAYOUTS)}, "anchor": anchor, "to": anchor_to,
+                                "offset_mm": pt, "to_offset_mm": pt, "align": {"enum": ["top", "centre"]},
+                                "edges": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": True, "items": key},
                                 "inset_mm": {"type": "number", "minimum": 0, "maximum": 100},
                                 "scale": {"enum": list(F.SCALES)}, "mirror": {"type": "boolean"},
-                                "across": {"type": "array", "items": {"type": "string"}},
+                                "across": {"type": "array", "maxItems": 20, "items": key},
                                 "ground": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
-                                "note": {"type": "string", "maxLength": 500}}}
+                                "note": text(500)},
+                 "allOf": layouts}
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": BASE + "embroidery-1.json",
             "title": "Embroidery format 1 (docs/embroidery.md)", "type": "object", "additionalProperties": False,
             "required": ["embroidery", "motifs", "placements"],
-            "properties": {"embroidery": {"const": F.FORMAT},
+            "properties": {"embroidery": {"type": "integer", "const": F.FORMAT},
                            "motifs": {"type": "array", "minItems": 1, "maxItems": F.MAX_MOTIFS, "items": motif},
-                           "placements": {"type": "array", "minItems": 1, "items": placement}}}
+                           "placements": {"type": "array", "minItems": 1, "maxItems": F.MAX_PLACEMENTS, "items": placement}}}
 
 
 def spec_schema():
@@ -135,7 +165,7 @@ def spec_schema():
             "title": "Garment spec 1 (docs/spec.md)", "type": "object", "additionalProperties": False,
             "required": ["spec", "id", "garments"],
             "properties": {
-                "spec": {"const": SPEC_VERSION}, "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]{0,3}$"},
+                "spec": {"type": "integer", "const": SPEC_VERSION}, "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]{0,3}$"},
                 "title": TEXT, "length": {"enum": list(LENGTHS)},
                 "garments": {"type": "array", "minItems": 1, "items": garment},
                 "fabrics": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": TEXT}},

@@ -60,9 +60,21 @@ An element:
 
 | Code | Severity | Rule |
 |---|---|---|
-| `emb.fit` | error | The work lies inside the seam line less its margin: 1.2 cm at a seam that joins another piece, 0.5 cm at a finished edge that joins none (a turned-under band edge; inferred from the approved D1 band at 0.6 cm), none at a fold or an edge in `across`. A `between` band must also fit its strip. |
+| `emb.fit` | error | The work lies inside the seam line less its margin (table below), clear of fold lines inside the piece by 0.3 cm, and touches no side shorter than 35 % of the piece. A `between` band must also fit its strip. |
 | `emb.piece_missing`, `emb.edge_missing` | error | The piece or an edge the placement names is not in the draft. |
+| `emb.row_end`, `emb.row_short` | error | A row's end edge does not cross the row's line, or the row is shorter than one repeat. |
+| `emb.hidden` | warning | The work lies on a part of the piece that another garment covers when worn (a blouse tucked into a skirt). |
 | `emb.satin_long` | warning | A satin fill with stitches longer than 8 mm at that size (recalled practice: longer floats snag). Split the area or work it in long-and-short. |
 | `emb.contrast_low` | warning | The motif's strongest thread has a contrast ratio below 1.5 : 1 against the ground (WCAG formula; inferred threshold). |
+
+Margins of `emb.fit` (all inferred except the seam margin, a project rule):
+
+| Edge | Margin |
+|---|---|
+| Seam that joins another piece | 1.2 cm |
+| Gathered side of a gathered join | 3.0 cm (the gathers bunch the cloth) |
+| Finished edge that joins no piece | 0.5 cm beyond its turn-up (0.5 cm only on an applied band; the approved D1 band has 0.6 cm) |
+| Fold, or an edge in `across` | none |
+| Button, buttonhole, or hook, and the stand of three or more | 1.0 cm around them |
 
 Validation (`embfmt.validate`, also run by `spec.validate`) returns `emb.*` codes for a wrong structure, an unknown key, a missing label or source, a thread missing from the table, and values out of range.

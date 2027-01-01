@@ -100,3 +100,52 @@ def test_single_motif_checks():
     assert "emb.contrast_low" in codes(c)
     (pl, c), = F.place(_spray(offset=(0, 900)), ctx, "D1")
     assert not pl.fits and "emb.fit" in codes(c)
+
+
+def _emb_validator():
+    import jsonschema
+    from referencing import Registry, Resource
+    from dressgen.schema import all_schemas
+    S = all_schemas()
+    reg = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in S.values()])
+    return jsonschema.Draft202012Validator(S["embroidery-1.json"], registry=reg)
+
+
+def _broken_embroidery():
+    """Documents that embfmt.validate refuses and the schema refuses too (the checks both sides make)."""
+    def edit(f):
+        d = copy.deepcopy(D1_EMB)
+        f(d)
+        return d
+    pl = lambda d, n: d["placements"][n]          # noqa: E731
+    yield "version", edit(lambda d: d.update(embroidery=1.0 + 1))
+    yield "extra key", edit(lambda d: d.update(colour="red"))
+    yield "motif key", edit(lambda d: d["motifs"][0].update(key="Bad Key"))
+    yield "label", edit(lambda d: d["motifs"][0].update(label="traditional"))
+    yield "name too long", edit(lambda d: d["motifs"][0].update(name="x" * 121))
+    yield "thread hex", edit(lambda d: next(iter(d["motifs"][0]["threads"].values())).update(hex="red"))
+    yield "thread code too long", edit(lambda d: next(iter(d["motifs"][0]["threads"].values())).update(code="9" * 41))
+    yield "chart cell size", edit(lambda d: d["motifs"][0]["chart"].update(cell_mm=20))
+    yield "chart too many rows", edit(lambda d: d["motifs"][0]["chart"].update(rows=["." * 3 + "g"] * 401))
+    yield "fill with two points", edit(lambda d: d["motifs"][1]["elements"][0].update(kind="fill", pts=[[0, 0], [1, 1]]))
+    yield "point out of range", edit(lambda d: d["motifs"][1]["elements"][0]["pts"].__setitem__(0, [0, 1e6]))
+    yield "layout", edit(lambda d: pl(d, 0).update(layout="scatter"))
+    yield "row without to", edit(lambda d: pl(d, 0).pop("to"))
+    yield "cross on anchor", edit(lambda d: pl(d, 0)["anchor"].update(cross=True))
+    yield "row with edges", edit(lambda d: pl(d, 0).update(edges=["a", "b"]))
+    yield "row with chest scale", edit(lambda d: pl(d, 0).update(scale="chest"))
+    yield "between with anchor", edit(lambda d: pl(d, 2).update(anchor={"edge": "inner"}))
+    yield "between same edges", edit(lambda d: pl(d, 2).update(edges=["inner", "inner"]))
+    yield "mirror not bool", edit(lambda d: pl(d, 0).update(mirror="yes"))
+    yield "ground", edit(lambda d: pl(d, 0).update(ground="ivory"))
+    yield "piece", edit(lambda d: pl(d, 0).update(piece="A-1-2"))
+    yield "note too long", edit(lambda d: pl(d, 0).update(note="x" * 501))
+    yield "too many across", edit(lambda d: pl(d, 0).update(across=["a"] * 21))
+
+
+def test_schema_and_validator_agree():
+    v = _emb_validator()
+    assert F.validate(D1_EMB) == [] and list(v.iter_errors(D1_EMB)) == []
+    for name, doc in _broken_embroidery():
+        assert F.validate(doc), name
+        assert list(v.iter_errors(doc)), name

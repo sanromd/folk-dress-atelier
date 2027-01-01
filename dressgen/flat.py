@@ -51,13 +51,24 @@ class _Flat:
     def __init__(self):
         self.shapes = []
 
-    def add(self, garment, part, kind, pts, closed=False):
+    def add(self, garment, part, kind, pts, closed=False, fabric=None):
         if len(pts) >= 2:
-            self.shapes.append(dict(garment=garment, part=part, kind=kind, pts=_pts(pts), closed=closed))
+            sh = dict(garment=garment, part=part, kind=kind, pts=_pts(pts), closed=closed)
+            if fabric:
+                sh["fabric"] = fabric          # a piece in another fabric than its garment (band, ruffle, waistband)
+            self.shapes.append(sh)
 
-    def both(self, garment, part, kind, pts, closed=False):
+    def both(self, garment, part, kind, pts, closed=False, fabric=None):
         for q in _both(pts):
-            self.add(garment, part, kind, q, closed)
+            self.add(garment, part, kind, q, closed, fabric)
+
+
+def _hem_curve(half_top, k, top, y, n=16, scale=1.0):
+    """The skirt outline at level y, right to left: the half width grows with the fullness k and the curve dips at
+    the centre (the drawing rule of the hem)."""
+    hw = (half_top + (y - top) * k) * scale
+    dip = (y - top) * k * 0.12
+    return bezier((hw, y), (hw * 0.5, y + dip), (-hw * 0.5, y + dip), (-hw, y), n)
 
 
 def flat(ctx, view="front") -> dict:
@@ -69,6 +80,7 @@ def flat(ctx, view="front") -> dict:
                                                           "sash": 3, "band": 3, "vest": 4, "overblouse": 4}[g.kind])
     skirt_hem = {}
     knots = []               # sashes tied at the back: the knot and free ends lie over everything else
+    petticoats = []          # drawn last, under everything: the lace that shows below the lowest hem
     for g in order:
         if g.kind in ("blouse", "dress"):
             _top(F, ctx, g, waist_y, skirt_hem, back)
@@ -78,12 +90,7 @@ def flat(ctx, view="front") -> dict:
             if back:
                 _skirt_opening(F, ctx, g, waist_y)
         elif g.kind == "petticoat":
-            L = g.finished_length
-            hw0 = (sz.hip + 4.0) / 4.0
-            hw1 = hw0 + L * FULLNESS["petticoat"]
-            lace = g.comps["skirt"][1]["lace"]
-            y1 = waist_y + L
-            F.add(g.code, "lace", "lace", [(-hw1, y1 - lace), (hw1, y1 - lace), (hw1 * 1.01, y1), (-hw1 * 1.01, y1)], True)
+            petticoats.append(g)
         elif g.kind == "vest":
             _vest_back(F, g) if back else _vest(F, g)
         elif g.kind == "overblouse":
@@ -100,22 +107,31 @@ def flat(ctx, view="front") -> dict:
             r_join = math.hypot(*q.edge("join_out").pts[0])
             rw = math.hypot(*q.edge("waist").pts[0])
             depth = r_join - rw
-            y = waist_y + 3.0 + depth
             hem = skirt_hem.get(og.code)
             if hem:
-                hw0, hw1, L = hem
-                hw = hw0 + (hw1 - hw0) * depth / L
+                hw0, hw1, L, top = hem
+                k = (hw1 - hw0) / L
+                y = top + depth                  # the join lies `depth` below the waist seam of the skirt
                 w = g.comps["band"][1]["width"]
-                F.add(g.code, "band", "body", [(-hw, y - w / 2), (hw, y - w / 2), (hw * 1.02, y + w / 2), (-hw * 1.02, y + w / 2)], True)
+                upper = _hem_curve(hw0, k, top, y - w / 2)
+                lower = _hem_curve(hw0, k, top, y + w / 2)
+                F.add(g.code, "band", "body", upper + list(reversed(lower)), True)
     for g in knots:
         _sash_knot(F, ctx, g, waist_y)
-    # the petticoat lace lies under the skirt: never wider than the widest skirt hem over it
-    if skirt_hem:
-        cap = max(h[1] for h in skirt_hem.values())
-        for sh in F.shapes:
-            if sh["part"] == "lace" and sh["kind"] == "lace":
-                k = min(1.0, cap / max(abs(x) for x, _ in sh["pts"]))
-                sh["pts"] = [[_r(x * k), y] for x, y in sh["pts"]]
+    for g in petticoats:                     # the lace shows `show` cm below the lowest hem, following its curve
+        v = g.comps["skirt"][1]
+        show, lace = float(v.get("show", 0.0)), float(v.get("lace", 0.0))
+        if skirt_hem and show > 0 and lace > 0:
+            hw0, hw1, L, top = max(skirt_hem.values(), key=lambda h: h[3] + h[2])
+            k = (hw1 - hw0) / L
+            cap = lambda y: min(1.0, 0.99 * hw1 / (hw0 + (y - top) * k))    # noqa: E731 - never wider than the hem
+            ya, yb = top + L + show - lace, top + L + show
+            upper = _hem_curve(hw0, k, top, ya, scale=cap(ya))
+            lower = _hem_curve(hw0, k, top, yb, n=48, scale=cap(yb))
+            lower = [(x, y + 0.25 * abs(math.sin(i * math.pi / 3))) for i, (x, y) in enumerate(lower)]   # scallops
+            under = _Flat()
+            under.add(g.code, "lace", "lace", upper + list(reversed(lower)), True)
+            F.shapes[0:0] = under.shapes
     xs = [p[0] for s in F.shapes for p in s["pts"]]
     ys = [p[1] for s in F.shapes for p in s["pts"]]
     b = [_r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))] if xs else [0, 0, 0, 0]
@@ -142,9 +158,10 @@ def _top(F, ctx, g, waist_y, skirt_hem, back=False):
         body = _mirror_full(list(max(getattr(half, "geoms", [half]), key=lambda q: q.area).exterior.coords))
     else:
         body = _mirror_full(front.outline())
-    if g.kind == "blouse" and any(o.kind == "skirt" for o in ctx.garments.values()):
-        tucked = Polygon(body).intersection(box(-200, -50, 200, waist_y))   # tucked into the skirt
-        body = list(max(getattr(tucked, "geoms", [tucked]), key=lambda q: q.area).exterior.coords)
+    tucked = g.kind == "blouse" and any(o.kind == "skirt" for o in ctx.garments.values())
+    if tucked:
+        clip = Polygon(body).intersection(box(-200, -50, 200, waist_y))   # tucked into the skirt
+        body = list(max(getattr(clip, "geoms", [clip]), key=lambda q: q.area).exterior.coords)
     F.add(code, "bodice", "body", body, True)
     F.both(code, "bodice", "seam", fr.shoulder if not back else front.edge("shoulder").pts)
     if back:
@@ -153,7 +170,7 @@ def _top(F, ctx, g, waist_y, skirt_hem, back=False):
         cny = fr.pts["CN"][1]
         F.add(code, "keyhole", "edge", [(0.0, cny), (0.0, cny + st["neck"]["slit"])])
         F.add(code, "keyhole", "button", [(0.0, cny + 0.4), (0.0, cny + 0.4)])
-    if st.get("style") == "blouse" and not back:
+    if st.get("style") == "blouse" and not back and not tucked:
         F.add(code, "waist", "fold", [(-fr.pts["SW"][0], fr.pts["CW"][1]), (fr.pts["SW"][0], fr.pts["CW"][1])])
     # collar
     col = g.comps.get("collar")
@@ -290,26 +307,40 @@ def _skirt(F, ctx, g, waist_y, sk, half_top, top_y, band, skirt_hem, length=None
     hem_y = waist_y + length if g.kind == "skirt" else top_y + length
     top = top_y
     hw1 = half_top + (hem_y - top) * k
-    dip = (hem_y - top) * k * 0.12
-    hem = bezier((hw1, hem_y), (hw1 * 0.5, hem_y + dip), (-hw1 * 0.5, hem_y + dip), (-hw1, hem_y), 16)
+    hem = _hem_curve(half_top, k, top, hem_y)
     body = [(-half_top, top), (half_top, top)] + hem
     rf = g.comps.get("hem")
+    low = hem_y                  # where the skirt fabric ends (above a ruffle)
+    bands = g.comps["skirt"][1].get("bands") if typ == "circle" else None
     if rf and rf[0].type == "ruffle":
         hol = g.state["ruffle_depth"]
         yr = hem_y - hol
+        low = yr
         hwr = half_top + (yr - top) * k
         body = [(-half_top, top), (half_top, top), (hwr, yr), (-hwr, yr)]
-        F.add(code, "skirt", "body", body, True)
+        F.add(code, "skirt", "body", body, True, _band_fabric(bands, 0))
         wav = [(hwr * (1 - 2 * i / 30) * 1.02 + 0.0, yr + 0.0) for i in range(31)]
         bot = [((hw1 + 2.0) * (1 - 2 * i / 30), hem_y + 0.5 * math.sin(i * 1.3)) for i in range(31)]
-        F.add(code, "ruffle", "lace" if rf[1].get("edge") == "scalloped" else "body", wav + list(reversed(bot)), True)
+        F.add(code, "ruffle", "lace" if rf[1].get("edge") == "scalloped" else "body", wav + list(reversed(bot)), True,
+              rf[1].get("fabric"))
         for i in range(1, 10):
             x = hwr * (1 - 2 * i / 10)
             F.add(code, "ruffle", "gather", [(x, yr + 0.2), (x * 1.04, yr + 1.2)])
     else:
-        F.add(code, "skirt", "body", body, True)
+        F.add(code, "skirt", "body", body, True, _band_fabric(bands, 0))
+    if isinstance(bands, list) and len(bands) > 1:      # the lower bands of a banded circle skirt, in their fabrics
+        cum = 0.0
+        for i, b in enumerate(bands[:-1]):
+            cum += float(b.get("ratio", 0.0))
+            yb = top + (low - top) * cum
+            curve = _hem_curve(half_top, k, top, yb)
+            F.add(code, "skirt", "body", curve + list(reversed(_hem_curve(half_top, k, top, low))), True,
+                  _band_fabric(bands, i + 1))
+            F.add(code, "skirt", "seam", curve)
     if band:
-        F.add(code, "waistband", "body", [(-half_top, top_y - band), (half_top, top_y - band), (half_top, top_y), (-half_top, top_y)], True)
+        w = g.comps.get("waist")
+        F.add(code, "waistband", "body", [(-half_top, top_y - band), (half_top, top_y - band), (half_top, top_y), (-half_top, top_y)], True,
+              w[1].get("fabric") if w else None)
     if typ in ("gathered", "tiered", "petticoat"):
         for i in range(1, 12):
             x = half_top * (1 - 2 * i / 12)
@@ -328,15 +359,24 @@ def _skirt(F, ctx, g, waist_y, sk, half_top, top_y, band, skirt_hem, length=None
             t = i / folds
             xt = -half_top + 2 * half_top * t
             xb = -hw1 + 2 * hw1 * t
-            F.add(code, "skirt", "fold" if typ == "circle" else "seam", [(xt * 0.9, top + 2.0), (xb, hem_y - 0.5)])
-    skirt_hem[code] = (half_top, hw1, hem_y - top)
+            xl = xt * 0.9 + (xb - xt * 0.9) * (low - 0.5 - top - 2.0) / (hem_y - 0.5 - top - 2.0)
+            F.add(code, "skirt", "fold" if typ == "circle" else "seam", [(xt * 0.9, top + 2.0), (xl, low - 0.5)])
+    skirt_hem[code] = (half_top, hw1, hem_y - top, top)
+
+
+def _band_fabric(bands, i):
+    if isinstance(bands, list) and len(bands) > i and isinstance(bands[i], dict):
+        return bands[i].get("fabric")
+    return None
 
 
 def _sewn(a, b):
     """Two panels joined at a princess seam, as sewn: the union with the waist-suppression wedge between them closed
     (a wedge narrower than 1.4 cm; the seam takes it in)."""
     body = unary_union([Polygon(a.outline()).buffer(0), Polygon(b.outline()).buffer(0)])
-    body = body.buffer(0.7, join_style=2).buffer(-0.7, join_style=2)
+    closed = body.buffer(0.7, join_style=2).buffer(-0.7, join_style=2)
+    seam = LineString(a.edge("princess").pts).buffer(1.5)          # close gaps at the princess seam only
+    body = unary_union([body, closed.difference(body).intersection(seam)]).buffer(0.01).buffer(-0.01)
     return max(getattr(body, "geoms", [body]), key=lambda q: q.area)
 
 
@@ -355,7 +395,7 @@ def _vest(F, g):
         xmax = max(x for x, _ in side.edge("waist").pts)
         s = 2.5
         x = 0.0
-        while x < xmax:
+        while x + 2 * s <= xmax + 1e-6:              # whole tabs only, none past the side seam
             F.both(g.code, "peplum", "body", [(x, yw), (x + s * 2, yw), (x + s, yw + s * 1.2)], True)
             x += s
 
@@ -412,7 +452,7 @@ def _vest_back(F, g):
         xmax = max(x for x, _ in side.edge("waist").pts)
         s = 2.5
         x = 0.0
-        while x < xmax:
+        while x + 2 * s <= xmax + 1e-6:              # whole tabs only, none past the side seam
             F.both(g.code, "peplum", "body", [(x, yw), (x + s * 2, yw), (x + s, yw + s * 1.2)], True)
             x += s
 

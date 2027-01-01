@@ -60,6 +60,8 @@ def fixture_variant(did):
     sp = copy.deepcopy(SP.load(did))
     if did == "D1":
         sp.pop("placements")
+        for k in ("before", "after"):        # the set transfer steps belong to the placement set
+            sp[k] = [g for g in sp.get(k, []) if g != "embroidery_transfer"]
         return sp, copy.deepcopy(D1_EMB)
     return sp, None
 

@@ -61,16 +61,28 @@ An own piece code is 1 or 2 capital letters or digits that no garment and no oth
 | Field | Content |
 |---|---|
 | `kind` | `button`, `hook_eye`, `snap`, `zip`, `elastic`, `ribbon`, `tie`, `cord`, `drawstring`, `lace`, `trim`, `bias_tape`, `interfacing`, `thread`, `bead`, `sequin`, `bell`, `pompom`, `clip`, or `other`. |
-| `name`, `count` | Name (1 to 120 characters), and count (1 to 500). |
+| `name` | Name, 1 to 120 printable characters. |
+| `count` | 1 to 500. A closure may leave it out: the draft counts its closure marks. |
 | `size_mm` | Diameter or width (optional). |
-| `hard` | True for a hard part. Buttons, hooks and eyes, snaps, zips, beads, sequins, bells, and clips count as hard whatever this says. |
-| `use` | `closure` (only for a button, hook and eye, snap, or zip that closes the garment), `decorative`, `hair`, or `support`. |
+| `hard` | True for a hard part. Buttons, hooks and eyes, snaps, zips, beads, sequins, bells, clips, and pompoms count as hard or small parts whatever this says. |
+| `use` | `closure`, `decorative`, `hair`, or `support`. A closure is a button, hook and eye, snap, or zip, and names its `garment`. |
 | `at` | Where it sits: `neck`, `hood`, `shoulder`, `chest`, `front`, `back`, `waist`, `hip`, `sleeve`, `wrist`, `hem`, `hair`, or `other`. |
 | `length_cm` | Length to buy (optional). |
-| `free_end_cm` | Required for a ribbon, tie, cord, drawstring, or elastic: its longest end that hangs free when worn, measured untied from the tie point (0 when it is sewn down). |
-| `garment` | The garment code (optional). |
+| `free_end_cm` | Required for a ribbon, tie, cord, drawstring, elastic, lace, trim, or bias tape: its longest end that hangs free when worn, measured untied from the tie point (0 when it is sewn down). |
+| `garment` | The garment code (required for a closure). |
 
-Safety checks per size, in the draft's `checks[]`: `notion.hard_parts` (no hard part other than a closure below 122 cm, the engine's rule `sizes.hard_parts_ok`, which the D1 hair clip and the D4 covered buttons follow), `notion.free_end` (no free end longer than 35 cm), and `notion.neck_cord` (no cord, tie, ribbon, or drawstring with a free end at the neck or hood up to 134 cm: EN 14682 protects children up to 7 years; the 134 cm limit is recalled). A notion given as plain text still drafts without strict, with the flag `flag.notions_text`, because the checks cannot read it. The API returns the notions as English lines in `notions[]` and as data in `notion_items[]`.
+The draft adds the notions that its own pieces and steps need, with `"source": "draft"`: the buttons at the buttonhole marks (button = hole length less 2 mm), the hooks and eyes, the petticoat's casing elastic and hem lace, and the lace of sleeve bands with lace. A spec's notion of the same kind on the same garment replaces the drafted one; a closure without a count takes the draft's count.
+
+Safety checks per size, in the draft's `checks[]`:
+
+| Code | Rule |
+|---|---|
+| `notion.hard_parts` | No hard or small part below 122 cm (`sizes.hard_parts_ok`), except a closure that the draft has: a button, hook, snap, or zip on a garment with that closure. The D1 hair clip and the D4 covered buttons follow the same rule. |
+| `notion.free_end` | A sash, tie, or ribbon: at most 35 cm (project rule inside EN 14682's 36 cm, verified in the Danish Business Authority guidance). A cord, drawstring, or elastic: at most 14 cm (the guidance's limit for decorative cords at the waist; functional waist cords may have 20 cm, and the engine keeps the lower value). A hair ribbon: at most 14 cm up to 134 cm (inferred: the same limit as a cord near the head). Nothing hangs free at the hem, neck, hood, or shoulder, and no hard part sits on a free end. |
+| `notion.neck_cord` | No cord, drawstring, or tie at the neck, hood, or shoulder at any size. EN 14682 bars them up to 7 years (recalled; 134 cm); the engine applies the rule to every size. |
+| `notion.count` | A closure in the spec counts at least as many as the draft's marks. |
+
+A notion given as plain text still drafts without strict, with the flag `flag.notions_text`, because the checks cannot read it. The API returns the notions as English lines in `notions[]` and as data in `notion_items[]` (the spec's and the draft's, each with its source).
 
 ## Garment kinds and slots
 
@@ -96,7 +108,13 @@ Safety checks per size, in the draft's `checks[]`: `notion.hard_parts` (no hard 
 
 ## Outputs from a spec
 
-`python -m dressgen.outputs spec.json [--embroidery embroidery.json] [--brief brief.md] [--size 110] --out DIR` writes, for any spec with no `designs.py` entry: the front and back flats as sewn (SVG, PNG; coloured from the brief's palette lines whose place names the garment, with the embroidery outlines on the bodice, vest, and huipil pieces), per motif a colour preview and a 1:1 transfer at the placement's scale for that size, `embroidery/threads.csv`, `render_prompts.md` (`dressgen/render_prompt.py`: written from the spec, the embroidery, the palette, the wearer's height and colouring, and the brief's Must avoid items), and `booklet.pdf` (`dressgen/spec_booklet.py`: flats, garments, fabric, notions, embroidery, pieces, assembly steps, checks). The spec must pass strict validation. The pattern pieces print from atelier-studio. The example designs keep their own booklets, flats, and hand-written prompts.
+`python -m dressgen.outputs spec.json [--embroidery embroidery.json] [--brief brief.md] [--size 110] --out DIR` writes, for any spec with no `designs.py` entry:
+
+- the front and back flats as sewn (SVG, PNG): each piece in its fabric's colour from the brief's palette (a colour whose name is a whole word of the fabric, or whose place names the garment), stripes on a striped fabric, a legend of the fabrics, and the embroidery outlines on the bodice, vest, huipil, sleeve-band, and skirt-band pieces;
+- per motif a colour preview, a 1:1 transfer at the placement's scale for that size as SVG and as an A4 PDF with the 100 mm test square (tiled with 10 mm overlap when larger), the symbol chart of a counted motif, and the curved transfer of each band laid between two edges, with the piece's seam lines;
+- `embroidery/threads.csv` (thread, code, colour, stitch, strands, stitched area, and estimated skeins per motif) and `embroidery/threads_to_buy.csv` (skeins per thread for every placement and cut copy; inferred model in `seamstress.skeins`);
+- `render_prompts.md` (`dressgen/render_prompt.py`: written from the spec, the fabrics of the pieces, the embroidery with its size and place in body words, the palette, the wearer's height and colouring, the hem's height above the floor, the back view's closures and embroidery, the twirl view's rings from the centre out, and the brief's Must avoid items);
+- `booklet.pdf` (`dressgen/spec_booklet.py`: flats, garments, measurements with their source, finished measurements, a toile fitting checklist, fabric, notions with their source, embroidery with work notes, charts, strands, skeins, and placement notes, pieces, assembly steps, checks, care, and safety). The spec must pass strict validation. The pattern pieces print from atelier-studio. The example designs keep their own booklets, flats, and hand-written prompts.
 
 ## Regression
 

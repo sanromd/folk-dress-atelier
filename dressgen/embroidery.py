@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import List, Tuple, Optional
 
 import numpy as np
+from xml.sax.saxutils import escape as _esc
 
 Pt = Tuple[float, float]
 
@@ -480,15 +481,22 @@ def preview_svg(m: Motif, background="#f2ead8", fabric_texture=True, scale=1.0, 
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}"><defs>{"".join(defs)}</defs>{"".join(body)}</svg>')
 
 
-def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None) -> str:
-    """1:1 transfer drawing: outlines only with colour/stitch numbers and a key."""
+def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None, guides=None) -> str:
+    """1:1 transfer drawing: outlines only with colour/stitch numbers and a key. `guides`: polylines in mm (seam lines
+    of the piece) drawn in grey under the work."""
     x0, y0, x1, y1 = m.bounds()
+    for g in guides or ():
+        x0, y0 = min(x0, min(x for x, _ in g)), min(y0, min(y for _, y in g))
+        x1, y1 = max(x1, max(x for x, _ in g)), max(y1, max(y for _, y in g))
     keys = list(dict.fromkeys((e.thread, e.stitch) for e in m.elements))
-    key_h = 6 + 4.2 * len(keys)
-    x0 -= pad; y0 -= pad + 8; x1 += pad; y1 += pad + (0 if key_top else key_h)
+    fmt = threads is not None        # embroidery-format layout: scale bar under the title, the key note on two lines
+    key_h = 6 + 4.2 * len(keys) + (4.2 if fmt else 0)
+    x0 -= pad; y0 -= pad + (14 if fmt else 8); x1 += pad; y1 += pad + (0 if key_top else key_h)
     W, H = max(x1 - x0, 150), y1 - y0
     body = [f'<rect x="{x0}" y="{y0}" width="{W}" height="{H}" fill="white"/>',
-            f'<text x="{x0+3}" y="{y0+5}" font-family="DejaVu Sans" font-size="3.6" font-weight="bold">{title or m.name} — transfer at 100 %</text>']
+            f'<text x="{x0+3}" y="{y0+5}" font-family="DejaVu Sans" font-size="3.6" font-weight="bold">{_esc(title or m.name)} — transfer at 100 %</text>']
+    for g in guides or ():
+        body.append(f'<path d="{_d(g, False)}" fill="none" stroke="#888" stroke-width="0.35"/>')
     for e in m.elements:
         k = keys.index((e.thread, e.stitch)) + 1
         if e.kind == "fill":
@@ -507,17 +515,26 @@ def transfer_svg(m: Motif, title="", pad=6.0, key_top=False, threads=None) -> st
         else:
             for x, y in e.pts:
                 body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="0.6" fill="none" stroke="#222" stroke-width="0.2"/>')
-    ky = (y0 + 14) if key_top else (y1 - key_h + 4)
+    ky = (y0 + (17 if fmt else 14)) if key_top else (y1 - key_h + 4)
     key_note = ("DMC numbers recalled — confirm on a DMC card" if threads is None else
                 "thread codes as the design gives them — confirm on the maker's card")
-    body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch ({key_note}). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
-    body.append(f'<path d="M{x1-pad-10:.1f},{y0+5} l10,0 M{x1-pad-10:.1f},{y0+4} l0,2 M{x1-pad:.1f},{y0+4} l0,2" stroke="#111" stroke-width="0.3"/>'
-                f'<text x="{x1-pad-5:.1f}" y="{y0+3.4}" font-family="DejaVu Sans" font-size="2.4" text-anchor="middle">10 mm</text>')
+    if fmt:
+        notes = (["Blue dotted line = satin direction."] if any(st in ("satin", "longshort") for _, st in keys) else []) + \
+                (["Grey lines = seam lines of the piece."] if guides else [])
+        body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch. Check each code on the maker\'s card.</text>'
+                    + (f'<text x="{x0+3}" y="{ky+4.2}" font-family="DejaVu Sans" font-size="3">{" ".join(notes)}</text>' if notes else ""))
+        body.append(f'<path d="M{x0+3:.1f},{y0+10} l10,0 M{x0+3:.1f},{y0+9} l0,2 M{x0+13:.1f},{y0+9} l0,2" stroke="#111" stroke-width="0.3"/>'
+                    f'<text x="{x0+15:.1f}" y="{y0+10.9}" font-family="DejaVu Sans" font-size="2.4">10 mm scale bar: check it after printing</text>')
+        ky += 4.2 if notes else 0.0
+    else:
+        body.append(f'<text x="{x0+3}" y="{ky}" font-family="DejaVu Sans" font-size="3" font-weight="bold">Key: number = thread + stitch ({key_note}). Blue dotted line = satin direction; round flower bands: stitch towards the flower centre.</text>')
+        body.append(f'<path d="M{x1-pad-10:.1f},{y0+5} l10,0 M{x1-pad-10:.1f},{y0+4} l0,2 M{x1-pad:.1f},{y0+4} l0,2" stroke="#111" stroke-width="0.3"/>'
+                    f'<text x="{x1-pad-5:.1f}" y="{y0+3.4}" font-family="DejaVu Sans" font-size="2.4" text-anchor="middle">10 mm</text>')
     for i, (th, st) in enumerate(keys):
         y = ky + 4.2 * (i + 1)
         hx, lab = _thr(threads, th)
         body.append(f'<rect x="{x0+3}" y="{y-2.8}" width="6" height="3.2" fill="{hx}" stroke="#333" stroke-width="0.15"/>'
-                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {lab}  ({th.replace("_"," ")})  —  {STITCH_LABEL[st]}</text>')
+                    f'<text x="{x0+11}" y="{y}" font-family="DejaVu Sans" font-size="2.6">{i+1}  {_esc(str(lab))}  ({_esc(th.replace("_"," "))})  —  {STITCH_LABEL[st]}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
             f'viewBox="{x0:.2f} {y0:.2f} {W:.2f} {H:.2f}">{"".join(body)}</svg>')
 
