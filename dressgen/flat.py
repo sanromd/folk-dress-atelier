@@ -20,6 +20,7 @@ import math
 
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+from shapely import set_precision
 
 from .geom import bezier, polylen
 
@@ -381,11 +382,16 @@ def _band_fabric(bands, i):
 def _sewn(a, b):
     """Two panels joined at a princess seam, as sewn: the union with the waist-suppression wedge between them closed
     (a wedge narrower than 1.4 cm; the seam takes it in)."""
-    body = unary_union([Polygon(a.outline()).buffer(0), Polygon(b.outline()).buffer(0)])
+    # Inputs on a 0.001 cm grid and mitred joins only, so that the outline is the same on every machine (numpy's
+    # last-bit differences between CPUs would otherwise change the arcs and slivers of the union).
+    body = unary_union([set_precision(Polygon(p.outline()).buffer(0), 0.001) for p in (a, b)])
     closed = body.buffer(0.7, join_style=2).buffer(-0.7, join_style=2)
-    seam = LineString(a.edge("princess").pts).buffer(1.5)          # close gaps at the princess seam only
-    body = unary_union([body, closed.difference(body).intersection(seam)]).buffer(0.01).buffer(-0.01)
-    return max(getattr(body, "geoms", [body]), key=lambda q: q.area)
+    seam = set_precision(LineString(a.edge("princess").pts), 0.001).buffer(1.5, cap_style=2, join_style=2)
+    gaps = closed.difference(body).intersection(seam)              # close gaps at the princess seam only
+    gaps = [q for q in getattr(gaps, "geoms", [gaps]) if q.geom_type == "Polygon" and q.area > 0.01]
+    body = unary_union([body, *gaps]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)
+    body = max(getattr(body, "geoms", [body]), key=lambda q: q.area)
+    return set_precision(body.simplify(0.002), 0.001)
 
 
 def _vest(F, g):
