@@ -39,6 +39,7 @@ BUTTON_CLEAR = 1.5      # cm, lowest blouse button above the top of the skirt wa
 SASH_CLEAR = 2.0        # cm, a tied sash end stops this far above an embroidered skirt band (inferred)
 KNOT_TAKE = 12.0        # cm of each sash end used by a flat knot in a sash folded to SASH_BAND (inferred; tie a toile)
 SASH_BAND = 7.0         # cm, worn width of a sash folded lengthwise round the waistband (inferred)
+KNOT_X = 5.0            # cm, the sash knot sits this far beside the centre back, clear of the waistband button
 ZIP_SA = 1.5            # centre-back seam allowance for a zip (inferred, home-sewing practice)
 SKIRT_OPENING = OPENING  # opening below the waist seam (12 cm)
 REBOZO_FRINGE = 6.0     # cm, fringe pulled from each end of the rebozo sash, inside the cut length
@@ -718,15 +719,18 @@ def _bodice(ctx, style, p):
             # of the waistband, or of a sash worn over it (SASH_BAND wide, centred on the waistband), so no button is
             # hidden or pressed under it; else the lowest is 0.5 cm below the waist. Buttons at most BUTTON_SPACING
             # apart.
-            wbw = _skirt_waistband(ctx)
-            over = max(wbw, wbw / 2 + SASH_BAND / 2 if _has_sash(ctx) else 0.0) if wbw else None
-            span = bk.pts["CW"][1] - CNb[1] - (1.5 + over + BUTTON_CLEAR if over else 1.0)
+            w = skirt_waistband(ctx) or 0.0
+            over = max(w, w / 2 + SASH_BAND / 2 if has_sash(ctx) else 0.0)
+            span = max(bk.pts["CW"][1] - CNb[1] - (1.5 + over + BUTTON_CLEAR if over else 1.0), 2.0)
             n_btn = cb["buttons"] or max(n_btn, math.ceil(span / BUTTON_SPACING - 1e-9) + 1)
         else:
             # a dress: buttons at most BUTTON_SPACING apart over the back opening on the bodice, the first 1.5 cm
             # below the neck seam line, the last 1 cm above the waist seam line (clear of its allowance)
             n_btn = cb["buttons"] or max(4, math.ceil((low_yb - CNb[1]) / BUTTON_SPACING) + 1)
             span = low_yb - CNb[1] - 2.5
+        n_btn = max(int(n_btn), 2)
+        if span / (n_btn - 1) > BUTTON_SPACING + 1e-6:        # a count the user set, too far apart
+            ctx.checks.append((1, False, T("check.button_spacing", cm=span / (n_btn - 1), max=BUTTON_SPACING)))
         for i in range(n_btn):
             y = CNb[1] + 1.5 + i * span / (n_btn - 1)
             # horizontal buttonhole, 12 mm: from 0.3 cm past the CB line (in the extension) into the body, so the
@@ -1731,35 +1735,46 @@ def draft_petticoat(ctx, p):
     ctx.step("petticoat_casing", 80, pieces=[t1.code], values=dict(l=ctx.sz.waist - 4.0))
 
 
-def _skirt_waistband(ctx):
+def _spec_comps(ctx, kind=None):
+    """(garment, component) pairs of the spec that a draft can read: dicts only, of the garment kind if given."""
+    comps = ctx.spec.get("garments") if isinstance(ctx.spec, dict) else None
+    for g in comps if isinstance(comps, list) else []:
+        if isinstance(g, dict) and (kind is None or g.get("kind") == kind) and isinstance(g.get("components"), list):
+            for c in g["components"]:
+                if isinstance(c, dict) and (c.get("params") is None or isinstance(c.get("params"), dict)):
+                    yield g, c
+
+
+def _clamped(c, key):
+    """A component's parameter as the draft uses it: the default for a wrong type, clamped to its range."""
+    comp = REGISTRY.get((c.get("slot"), c.get("type")))
+    return comp.values(c.get("params"))[key] if comp else None
+
+
+def skirt_waistband(ctx):
     """Finished width of the waistband of the first skirt in the spec, or None (no skirt with a waistband)."""
-    for g in ctx.spec.get("garments") or []:
-        if isinstance(g, dict) and g.get("kind") == "skirt":
-            for c in g.get("components") or []:
-                if isinstance(c, dict) and c.get("slot") == "waist" and c.get("type") == "waistband":
-                    w = (c.get("params") or {}).get("width", 3.0)
-                    return float(w) if isinstance(w, (int, float)) and not isinstance(w, bool) else 3.0
-    return None
+    return next((_clamped(c, "width") for _, c in _spec_comps(ctx, "skirt")
+                 if c.get("slot") == "waist" and c.get("type") == "waistband"), None)
 
 
-def _has_sash(ctx):
+def has_sash(ctx):
     return any(isinstance(g, dict) and g.get("kind") == "sash" for g in ctx.spec.get("garments") or [])
 
 
-def _band_hang(ctx):
-    """How far a sash end may hang below its tie point before it reaches an embroidered ring band over a circle skirt:
-    from the tie point (the middle of the waistband) to SASH_CLEAR above the band's top edge; None without a band."""
-    wbw = _skirt_waistband(ctx) or 0.0
-    for g in ctx.spec.get("garments") or []:
-        comps = [c for c in (g.get("components") or []) if isinstance(c, dict)] if isinstance(g, dict) else []
-        rb = next((c for c in comps if c.get("type") == "ring_band"), None)
-        sk = ctx.garments.get((rb.get("params") or {}).get("over")) if rb else None
-        if sk is None or not sk.pieces or not any(e.name == "join_out" for e in sk.pieces[0].edges):
+def band_hang(ctx):
+    """How far a tied sash end may hang below its tie point before it reaches an embroidered ring band over a circle
+    skirt: from the tie point (the middle of the waistband) to SASH_CLEAR above the band's top edge; None without a
+    drafted band skirt (spec.validate puts the sash after that skirt)."""
+    wbw = skirt_waistband(ctx) or 0.0
+    for _, c in _spec_comps(ctx, "band"):
+        if c.get("type") != "ring_band":
+            continue
+        sk = ctx.garments.get(c["params"].get("over")) if c.get("params") else None
+        if sk is None or not sk.pieces or not {"join_out", "waist"} <= {e.name for e in sk.pieces[0].edges}:
             continue
         q = sk.pieces[0]
         depth = math.hypot(*q.edge("join_out").pts[0]) - math.hypot(*q.edge("waist").pts[0])
-        width = (rb.get("params") or {}).get("width", 5.0)
-        return depth - float(width) / 2 + wbw / 2 - SASH_CLEAR
+        return depth - _clamped(c, "width") / 2 + wbw / 2 - SASH_CLEAR
     return None
 
 
@@ -1773,8 +1788,13 @@ def draft_rebozo(ctx, p):
     end allowance)."""
     sz = ctx.sz
     girth = sz.waist + EASE["waistband_waist"]
-    hang = _band_hang(ctx)                  # tied, the ends stop above an embroidered skirt band, so the fringe never rubs it
-    free_end = min(p["free_end"], hang + KNOT_TAKE) if hang else p["free_end"]
+    hang = band_hang(ctx)                  # tied, the ends stop above an embroidered skirt band, so the fringe never rubs it
+    free_end = p["free_end"]
+    if hang is not None:
+        lo = next(q.min for q in REGISTRY[("sash", "rebozo")].params if q.key == "free_end")
+        if hang + KNOT_TAKE < lo:                       # too little room: keep a sash that ties, and say so
+            ctx.checks.append((4, False, T("check.sash_band", need=lo - KNOT_TAKE, hang=hang)))
+        free_end = max(min(free_end, hang + KNOT_TAKE), lo)
     L = float(math.floor(girth + 2 * free_end))   # whole cm, rounded down so the free ends stay within the limit
     w = p["width"] + (sz.height - 110) * 0.15
     free = (L - girth) / 2
@@ -1784,9 +1804,11 @@ def draft_rebozo(ctx, p):
         if e.name in ("left", "right"):     # the fringe is pulled from the cut length: no allowance at the ends
             e.sa = 0.0
     ctx.add(s)
-    ctx.ties.append(dict(piece=s.code, free=free))     # the free end includes the fringe
-    for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2), ("rebozo_tie", 99)):
+    ctx.ties.append(dict(piece=s.code, free=free, band=hang is not None and free_end < p["free_end"]))
+    wbw = skirt_waistband(ctx) or 3.0
+    for k, ph in (("rebozo_hem", 1), ("rebozo_fringe", 2)):
         ctx.step(k, ph, pieces=[s.code], figure=False)
+    ctx.step("rebozo_tie", 99, pieces=[s.code], figure=False, values=dict(w=wbw, chain=wbw + 2.0))
 
 
 @component("band", "ring_band", ("band",), [Param("width", "cm", 5.0, 3.0, 8.0, 0.5)], source="golden")

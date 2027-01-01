@@ -197,3 +197,18 @@ def test_size_limits_keep_outputs_small():
 def test_csv_cells_are_not_formulas(tmp_path):
     from dressgen import outputs as O
     assert O._cell("=HYPERLINK(1)") == "'=HYPERLINK(1)" and O._cell("DMC 321") == "DMC 321"
+
+
+def test_example_satin_stitches_within_limit_at_every_size():
+    """No satin stitch of the D1 to D4 transfers passes 8 mm at any chart size or custom height (the transfer is
+    enlarged for larger sizes)."""
+    import sys
+    from dressgen import designs as DZ, placement as PL, web
+    from dressgen.embroidery import SATIN_MAX_MM
+    sys.path.insert(0, "tools")
+    from freeze_golden import cases
+    worst = {k: max(F.satin_lengths(f().elements)) for k, f in web.MOTIFS.items() if callable(f)}
+    for did, s, sz in cases():
+        for p in PL.placements(did, s, DZ.pieces(did, sz), sz):
+            if p.key in worst:
+                assert worst[p.key] * p.scale <= SATIN_MAX_MM + 1e-6, (did, s, p.key, worst[p.key] * p.scale)

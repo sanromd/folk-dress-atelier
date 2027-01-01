@@ -33,9 +33,9 @@ An element:
 | `pts` | Points `[x, y]` in mm. |
 | `thread` | A key of the thread table. |
 | `stitch` | `satin` (default), `longshort`, `chain`, `stem`, `knot`, `cross`. |
-| `angle` | Stitch direction of a fill in degrees (0 = along x). Write it out: the engine's automatic direction is for its own motifs. |
+| `angle` | Stitch direction of a fill in degrees (0 = along x). Write it out: the engine's automatic direction is for its own motifs. Leave it out only for a band of a shaded flower (a fill whose centre a higher `region` covers): its stitches point to the centre. |
 | `width` | Line width in mm (0.1 to 10). |
-| `region` | Number of the area on the transfer drawing (0 to 999). |
+| `region` | Number of the area on the transfer drawing (0 to 999). A fill of a higher region is stitched over the fills of lower regions that it overlaps, so only their visible parts are worked. |
 
 ## Placements
 
@@ -65,7 +65,7 @@ An element:
 | `emb.row_end`, `emb.row_short` | error | A row's end edge does not cross the row's line, or the row is shorter than one repeat. |
 | `emb.along_large` | error | A band laid between two edges makes more than 20 000 elements or 400 000 points (repeats × the motif's elements, a chart counted as its runs of equal cells), so its outputs would be too large. |
 | `emb.hidden` | warning | The work lies on a part of the piece that another garment covers when worn (a blouse tucked into a skirt). |
-| `emb.satin_long` | warning | A satin fill with stitches longer than 8 mm at that size (recalled practice: longer floats snag). Only the visible part of a fill counts: a fill whose centre a higher `region` covers is a band of a shaded flower, with stitches pointing to the centre, so its stitch is its longest radial run. Split the area or work it in long-and-short. |
+| `emb.satin_long` | warning | A satin fill with stitches longer than 8 mm at that size (recalled practice: longer floats snag). Only the visible part of a fill counts: a fill with no `angle` whose centre a higher `region` covers is a band of a shaded flower, with stitches pointing to the centre, so its stitch is its longest radial run. Split the area or work it in long-and-short. |
 | `emb.contrast_low` | warning | The motif's strongest thread has a contrast ratio below 1.5 : 1 against the ground (WCAG formula; inferred threshold). |
 
 Repeats: a row lays whole repeats centred on its run; a mirrored row anchored on a fold edge starts with half a repeat on the fold and leaves its gap at the far end only; a `between` band with `across` edges fills its run with whole repeats, stretched, so the band continues over those seams.

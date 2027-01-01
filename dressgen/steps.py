@@ -157,7 +157,7 @@ STEPS = {
     "petticoat_casing": "Fold the top 3 cm to make a casing. Insert the 20 mm elastic (waist minus 4 cm). Overlap the ends 2 cm. Stitch a box. Close the casing.",
     "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
     "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
-    "rebozo_tie": "At each side seam, work a thread chain 5 cm long with doubled thread. Anchor its ends at the top and bottom edges of the waistband, 3 cm apart, so it stands away from the band. Fold the sash lengthwise into a soft band about 7 cm wide. Pass it through the loops. Tie it at the centre back in a flat knot. Do not tack the knot: untie it to open the skirt.",
+    "rebozo_tie": "At each side seam, work a thread loop: a chain {{chain, g}} cm long in doubled thread, with its ends anchored at the top and bottom edges of the waistband, {{w, g}} cm apart, so the loop stands away from the band. Fold the sash lengthwise into a soft band about 7 cm wide. Pass it through the thread loops. Tie it in a flat knot at the back, 5 cm to the right of the centre back (the wearer's right), clear of the waistband button. Do not tack the knot: untie it to open the skirt.",
     # ---- design steps that depend on the outfit
     "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
     # ---- groups and checks

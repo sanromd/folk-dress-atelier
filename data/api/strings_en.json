@@ -8,12 +8,14 @@
  },
  "check": {
   "band_match": "Curved band quarter {{band, f1}} cm matches the skirt join {{join, f1}} cm.",
+  "button_spacing": "Back buttons are {{cm, f1}} cm apart (at most {{max, f0}} cm, so no gap opens between them): add buttons.",
   "gorset_strap": "Gorset strap ends {{cm, f1}} cm inside the blouse shoulder point (at least 2 cm so the puff sleeve shows).",
   "hem_clearance": "Lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm so the wearer does not step on it).",
   "hem_wearer": "On the wearer ({{h, g}} cm tall), the lowest hem is {{cm, f1}} cm above the floor (at least {{min, f0}} cm).",
   "hem_wearer_tuck": "On the wearer ({{h, g}} cm tall), the lowest hem is {{cm, f1}} cm above the floor, less than {{min, f0}} cm. Take the hem up by at least {{up, f1}} cm for now with a growth tuck, and let it down as the wearer grows.",
   "huipil_neck": "Huipil neck opening {{perim, f1}} cm; head {{head, f1}} cm ({{source}}); needs head + 5 cm to pass over the head.",
   "ribbons": "Ribbons: each free end {{max, f0}} cm or shorter; nothing tied round the neck (EN 14682, recalled).",
+  "sash_band": "The sash ends reach the embroidered skirt band: a tied end needs {{need, f1}} cm, and the band starts {{hang, f1}} cm below the tie point. Lower the band or narrow the waistband.",
   "tier_opening": "The opening ({{cm, f0}} cm) ends at least 2 cm above the first tier seam ({{depth, f1}} cm below the waist)."
  },
  "choice": {
@@ -777,7 +779,7 @@
   "user": "your measurement"
  },
  "spec": {
-  "band_over": "The band must name the garment it goes over (code {{garment}} not found).",
+  "band_over": "The band must name a circle skirt listed before it, the garment it goes over (code {{garment}} is not one).",
   "bands_sum": "{{where}}: the band ratios must add up to 1.",
   "choice": "{{where}}: {{key}} = {{value}} is not one of {{choices}}.",
   "component": "{{slot}} {{type}} is not a component of a {{kind}}.",
@@ -792,6 +794,7 @@
   "own_code": "{{where}}: own piece code {{piece}} must be 1 or 2 capital letters or digits, and no garment or other piece may use it.",
   "placements": "placements must be an embroidery object (docs/embroidery.md), or the set of the example design with the same id ({{sets}}).",
   "range": "{{where}}: {{key}} = {{value, g}} is outside {{min, g}} to {{max, g}}.",
+  "sash_order": "List the sash after the skirt {{garment}} that carries the embroidered band, so its ends can be drafted to stop above the band.",
   "slot_missing": "A {{kind}} needs a component in the slot {{slot}}.",
   "slot_twice": "Slot {{slot}} is filled twice.",
   "value": "{{where}}: {{key}} has the wrong type or form.",
@@ -887,7 +890,7 @@
   "prep_toile": "Make a toile in calico of each fitted garment: {{garments}}. Fit it on the child (see Fitting).",
   "rebozo_fringe": "Sew a line of short straight stitches (1.5 mm) across each end, 6 cm from the end, before you pull the threads. Pull out the cross threads for 6 cm at each end. Knot the fringe in groups of 6 to 8 threads.",
   "rebozo_hem": "Hem the long edges 0.5 cm, double fold. Stop 6 cm from each end, where the fringe starts.",
-  "rebozo_tie": "At each side seam, work a thread chain 5 cm long with doubled thread. Anchor its ends at the top and bottom edges of the waistband, 3 cm apart, so it stands away from the band. Fold the sash lengthwise into a soft band about 7 cm wide. Pass it through the loops. Tie it at the centre back in a flat knot. Do not tack the knot: untie it to open the skirt.",
+  "rebozo_tie": "At each side seam, work a thread loop: a chain {{chain, g}} cm long in doubled thread, with its ends anchored at the top and bottom edges of the waistband, {{w, g}} cm apart, so the loop stands away from the band. Fold the sash lengthwise into a soft band about 7 cm wide. Pass it through the thread loops. Tie it in a flat knot at the back, 5 cm to the right of the centre back (the wearer's right), clear of the waistband button. Do not tack the knot: untie it to open the skirt.",
   "ruffle_attach": "Sew the ruffle to the hem of the skirt. Overlock the seam. Press the seam up, from the wrong side.",
   "ruffle_edge": "Embroider or buy the eyelet edge of the ruffle. Cut away the fabric outside the buttonhole-stitched scallops after washing out the stabiliser.",
   "ruffle_edge_hemmed": "Hem the lower edge of the ruffle with a narrow rolled hem.",

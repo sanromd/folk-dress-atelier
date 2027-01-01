@@ -5,6 +5,8 @@ For 122 and 152 scale the transfer by the factor printed in the booklet
 """
 from __future__ import annotations
 
+import copy
+import functools
 import math
 import numpy as np
 
@@ -16,7 +18,27 @@ def _leaf_pair(m, base, ang, L, W, dark="green_dk", light="green_md"):
     m.merge(E.shaded_leaf(base, ang, L, W, dark, light))
 
 
+# Largest enlargement each motif's placements use over the size range (placement.placements at 104 to 152 cm,
+# computed): the satin fills that would pass 8 mm at that scale are worked in long-and-short (embroidery.fit_satin).
+SCALE_MAX = {"d2_sleeve_spray": 1.3, "d2_gorset_spray": 1.3, "d3_huipil_field": 1.4, "d4_gorset_spray": 1.3}
+
+
+def _fitted(fn):
+    """The motif with fit_satin applied, measured once per argument set (callers get their own copy)."""
+    @functools.lru_cache(maxsize=32)
+    def fitted(*a):
+        return E.fit_satin(fn(*a), SCALE_MAX.get(fn.__name__, 1.0))
+
+    def wrap(*a, **k):
+        if k:
+            return E.fit_satin(fn(*a, **k), SCALE_MAX.get(fn.__name__, 1.0))
+        return copy.deepcopy(fitted(*a))
+    wrap.__name__, wrap.__doc__ = fn.__name__, fn.__doc__
+    return wrap
+
+
 # ------------------------------------------------------------------ D1 skirt garland
+@_fitted
 def d1_skirt_band(length=360.0, period=120.0) -> Motif:
     """Ivory linen band (50 mm) with ceibo, dahlia and cempasúchil on a running stem.
     `period` sets the repeat; flower sizes stay fixed, only their spacing changes."""
@@ -58,6 +80,7 @@ def warp_to_arc(m: Motif, r_mid_mm: float, start_deg=0.0) -> Motif:
 
 
 # ------------------------------------------------------------------ D2 Łowicz sprays
+@_fitted
 def d2_sleeve_spray() -> Motif:
     """Vertical Łowicz-style spray for the sleeve (about 60 x 95 mm): rose, ceibo, cornflower."""
     m = Motif("D2 sleeve spray — Łowicz rose, ceibo, cornflower",
@@ -75,6 +98,7 @@ def d2_sleeve_spray() -> Motif:
     return m
 
 
+@_fitted
 def d2_gorset_spray() -> Motif:
     """Gorset front panel spray, about 55 x 120 mm, mirrored on the other front."""
     m = Motif("D2 gorset spray — Łowicz roses, ceibo, cornflowers",
@@ -92,6 +116,7 @@ def d2_gorset_spray() -> Motif:
 
 
 # ------------------------------------------------------------------ D3 Tehuana field
+@_fitted
 def d3_huipil_field() -> Motif:
     """Front field of the huipil, about 170 x 190 mm: a large Tehuana rose with Polish
     poppies and cornflowers and Kraków-coloured roses, chain stitch on garnet velvet."""
@@ -120,6 +145,7 @@ def d3_huipil_field() -> Motif:
     return m
 
 
+@_fitted
 def d3_skirt_band(length=360.0) -> Motif:
     m = Motif("D3 skirt band — Tehuana roses and poppies", source="Tehuana enagua floral band")
     period = 90.0
@@ -137,6 +163,7 @@ def d3_skirt_band(length=360.0) -> Motif:
     return m
 
 
+@_fitted
 def d3_holan_edge(length=240.0) -> Motif:
     """Scalloped eyelet edge for the white holán (Kraków 'haft dziurkowy' / broderie):
     buttonhole-stitched scallops with eyelets and leaf cut-outs. Worked white on white."""
@@ -159,6 +186,7 @@ def d3_holan_edge(length=240.0) -> Motif:
 
 
 # ------------------------------------------------------------------ D4 three nations
+@_fitted
 def d4_gorset_spray() -> Motif:
     """Three-nation spray for each gorset front: poppy + cornflower (PL), dahlia +
     cempasúchil (MX), ceibo (AR). Narrow vine, about 32 x 112 mm, so it fits the side-front

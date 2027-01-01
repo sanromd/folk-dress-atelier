@@ -100,8 +100,11 @@ def flat(ctx, view="front") -> dict:
         elif g.kind == "overblouse":
             _huipil(F, g, back)
         elif g.kind == "sash":
+            from .components import SASH_BAND, skirt_waistband
             hw = (sz.waist + 2.0) / 4.0 + 0.6
-            F.add(g.code, "sash", "body", [(-hw, waist_y - 1.5), (hw, waist_y - 1.5), (hw, waist_y + 2.5), (-hw, waist_y + 2.5)], True)
+            yc = waist_y - (skirt_waistband(ctx) or 0.0) / 2          # folded to SASH_BAND, centred on the waistband
+            F.add(g.code, "sash", "body", [(-hw, yc - SASH_BAND / 2), (hw, yc - SASH_BAND / 2), (hw, yc + SASH_BAND / 2),
+                                           (-hw, yc + SASH_BAND / 2)], True)
             if back:
                 knots.append(g)
         elif g.kind == "band":
@@ -475,11 +478,15 @@ def _vest_back(F, g):
 
 
 def _sash_knot(F, ctx, g, waist_y):
-    """A sash tied at the centre back: the knot and two free ends of the drafted free length."""
+    """A sash tied at the back, KNOT_X beside the centre back (clear of the waistband button): the knot and two free
+    ends, each its drafted free length less the share the knot takes."""
+    from .components import KNOT_TAKE, KNOT_X, skirt_waistband
     free = max((t["free"] for t in ctx.ties if t["piece"].startswith(g.prefix)), default=20.0)
-    F.add(g.code, "knot", "body", [(-2.5, waist_y - 2.5), (2.5, waist_y - 2.5), (2.5, waist_y + 3.0), (-2.5, waist_y + 3.0)], True)
-    from .components import KNOT_TAKE, _skirt_waistband
-    end = waist_y - (_skirt_waistband(ctx) or 0.0) / 2 + max(free - KNOT_TAKE, 3.0)   # tied: the knot takes its share
+    yc = waist_y - (skirt_waistband(ctx) or 0.0) / 2                       # the tie point
+    x = KNOT_X
+    F.add(g.code, "knot", "body", [(x - 2.5, yc - 3.0), (x + 2.5, yc - 3.0), (x + 2.5, yc + 3.0), (x - 2.5, yc + 3.0)], True)
+    top = yc + 2.5
+    end = max(yc + max(free - KNOT_TAKE, 3.0), top + 3.0)                  # tied: the knot takes its share
     for sgn in (-1.0, 1.0):
-        top = waist_y + 2.5
-        F.add(g.code, "tail", "body", [(sgn * 1.0, top), (sgn * 4.0, top), (sgn * 5.5, end), (sgn * 2.0, end)], True)
+        F.add(g.code, "tail", "body", [(x + sgn * 1.0, top), (x + sgn * 4.0, top), (x + sgn * 5.5, end),
+                                       (x + sgn * 2.0, end)], True)

@@ -84,6 +84,19 @@ class El:
     region: int = 0           # numbered area on the transfer drawing
 
 
+SATIN_MAX_MM = 8.0       # longest satin stitch; longer floats snag (hand-embroidery practice, recalled)
+
+
+def fit_satin(m: "Motif", scale: float = 1.0) -> "Motif":
+    """Work in long-and-short every satin fill whose stitch, at the largest enlargement `scale` that its placements
+    use, would pass SATIN_MAX_MM, so one transfer serves every size."""
+    from .embfmt import satin_lengths
+    for e, L in zip(m.elements, satin_lengths(m.elements)):
+        if e.kind == "fill" and e.stitch == "satin" and L * scale > SATIN_MAX_MM + 1e-6:
+            e.stitch = "longshort"
+    return m
+
+
 @dataclass
 class Motif:
     name: str

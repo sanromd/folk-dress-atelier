@@ -52,7 +52,7 @@ EDGE_WORDS = {"cf": "centre front", "cb": "centre back", "inner": "inner (upper)
 def edge_words(name: str) -> str:
     """Plain words for an edge name of a piece."""
     return EDGE_WORDS.get(name, name.replace("_", " "))
-SATIN_MAX_MM = 8.0       # longest satin stitch; longer floats snag (hand-embroidery practice, recalled)
+SATIN_MAX_MM = E.SATIN_MAX_MM
 CONTRAST_MIN = 1.5       # lowest contrast ratio (WCAG formula) of the motif's strongest thread against the ground (inferred)
 MAX_MOTIFS, MAX_ELEMENTS, MAX_POINTS = 64, 4000, 200000     # size limits for untrusted input (inferred)
 MAX_CELLS, MAX_CHART_ROWS, MAX_CHART_COLS, MAX_PLACEMENTS = 20000, 400, 2000, 200
@@ -327,13 +327,14 @@ def size_mm(m: dict):
 
 
 def from_motif(key, mo: E.Motif, label, source=None, name=None, period_mm=None) -> dict:
-    """A format motif from an embroidery.Motif (the auto satin angle is written out, so the data stands alone)."""
+    """A format motif from an embroidery.Motif (the auto satin angle is written out, so the data stands alone; a band
+    of a shaded flower, with no angle and a region, keeps no angle: its stitches point to the centre)."""
     used = sorted({e.thread for e in mo.elements})
     els = []
     for e in mo.elements:
         d = dict(kind=e.kind, pts=[[round(x, 3), round(y, 3)] for x, y in e.pts], thread=e.thread, stitch=e.stitch)
-        if e.kind == "fill":
-            ang = E._auto_angle(e) if e.stitch in ("satin", "longshort") else (e.angle or 0.0)
+        if e.kind == "fill" and not (e.angle is None and e.region):     # a shaded band keeps "towards the centre"
+            ang = E._auto_angle(e) if e.stitch in ("satin", "longshort") and e.angle is None else (e.angle or 0.0)
             d["angle"] = round(float(ang), 2)
         if e.kind == "line":
             d["width"] = round(float(e.width), 3)
@@ -487,6 +488,7 @@ def place(emb: dict, ctx, design_id: str):
     ratio = sz.chest / SIZES["110"].chest
     P = {p.code: p for p in ctx.pieces}
     M = {m["key"]: m for m in emb["motifs"]}
+    satin = {}
     out = []
     for i, pl in enumerate(emb["placements"], 1):
         m = M[pl["motif"]]
@@ -576,7 +578,7 @@ def place(emb: dict, ctx, design_id: str):
             codes.append(T("emb.hidden", motif=m["key"], piece=code))
         pobj = Placement(design_id, sz.code, code, m["key"], lay, g, round(s, 2), bool(pl.get("mirror", False)),
                          repeat=repeat, anchor=anchor, fits=fits, note=pl.get("note", ""))
-        codes += satin_codes(m, s, sz.code)
+        codes += satin_codes(m, s, sz.code, satin)
         codes += contrast_codes(m, pl["ground"], i)
         out.append((pobj, codes))
     return out
@@ -641,70 +643,73 @@ def _anchor_edges(pl):
     return [a["edge"] for a in (pl.get("anchor"), pl.get("to")) if isinstance(a, dict) and "edge" in a]
 
 
-def _visible(e, others):
-    """The part of a fill that shows, and whether it is a band: its outline minus the fills of higher regions
-    stitched over it. A band is a fill whose centre is covered (the inner bands of a shaded flower are full shapes
-    laid on top of the outer ones); its stitches point to the centre (Łowicz convention, docs/embroidery.md)."""
-    q = Polygon(e.pts).buffer(0)
-    if e.region is None:
-        return q, False
-    over = [Polygon(o.pts).buffer(0) for o in others if o is not e and o.kind == "fill" and o.region is not None
-            and o.region > e.region and len(o.pts) >= 3]
-    over = [o for o in over if o.intersects(q)]
-    if not over:
-        return q, False
-    top = unary_union(over)
-    return q.difference(top), top.contains(q.centroid)
+def satin_lengths(elements) -> list:
+    """Longest satin stitch of each element in mm (0 for other stitches): a satin line's width; for a fill, the
+    longest chord of its visible part (its outline minus the fills of higher regions stitched over it) along its
+    stitch direction. A fill with no set angle whose centre a higher region covers is a band of a shaded flower
+    (Łowicz convention): its stitches point to the centre, so its stitch is its longest radial run."""
+    from shapely.strtree import STRtree
+    polys = [Polygon(e.pts).buffer(0) if e.kind == "fill" and len(e.pts) >= 3 else None for e in elements]
+    upper = [i for i, e in enumerate(elements) if polys[i] is not None and e.region is not None]
+    tree = STRtree([polys[i] for i in upper]) if upper else None
+    out = []
+    for i, e in enumerate(elements):
+        if e.stitch != "satin" or e.kind not in ("fill", "line"):
+            out.append(0.0)
+        elif e.kind == "line":
+            out.append(float(e.width))
+        elif polys[i] is None or polys[i].is_empty:
+            out.append(0.0)
+        else:
+            q = polys[i]
+            over = []
+            if tree is not None and e.region is not None:
+                over = [polys[upper[j]] for j in tree.query(q) if upper[j] != i
+                        and elements[upper[j]].region > e.region and polys[upper[j]].intersects(q)]
+            top = unary_union(over) if over else None
+            vis = q.difference(top) if top is not None else q
+            band = top is not None and e.angle is None and top.contains(q.centroid)
+            out.append(_radial(vis, q) if band else _chord(vis, e.angle if e.angle is not None else E._auto_angle(e)))
+    return out
 
 
-def satin_length_mm(e, others=()) -> float:
-    """Longest satin stitch of an element (mm): a satin line's width; for a band of a shaded flower (stitches point to
-    the flower centre) the longest radial run through its visible part; else the longest chord of the visible part
-    along the stitch direction."""
-    if e.kind == "line":
-        return float(e.width)
-    vis, band = _visible(e, others)
-    if vis.is_empty:
-        return 0.0
-    best = 0.0
-    if band:                                  # a band of a shaded flower: stitches point to the centre
-        c = Polygon(e.pts).buffer(0).centroid
-        x0, y0, x1, y1 = Polygon(e.pts).bounds
-        R = math.hypot(x1 - x0, y1 - y0) + 1.0
-        for k in range(72):
-            a = 2 * math.pi * k / 72
-            hit = vis.intersection(LineString([(c.x, c.y), (c.x + R * math.cos(a), c.y + R * math.sin(a))]))
-            for g in getattr(hit, "geoms", [hit]):
-                if g.geom_type == "LineString":
-                    best = max(best, g.length)
-        return best
-    ang = e.angle if e.angle is not None else E._auto_angle(e)
+def _runs(shape, line) -> float:
+    hit = shape.intersection(line)
+    return max((g.length for g in getattr(hit, "geoms", [hit]) if g.geom_type == "LineString"), default=0.0)
+
+
+def _radial(vis, whole) -> float:
+    c = whole.centroid
+    x0, y0, x1, y1 = whole.bounds
+    R = math.hypot(x1 - x0, y1 - y0) + 1.0
+    return max(_runs(vis, LineString([(c.x, c.y), (c.x + R * math.cos(a), c.y + R * math.sin(a))]))
+               for a in (2 * math.pi * k / 72 for k in range(72))) if not vis.is_empty else 0.0
+
+
+def _chord(vis, ang) -> float:
     q = rotate(vis, -ang, origin=(0, 0))
     if q.is_empty:
         return 0.0
     x0, y0, x1, y1 = q.bounds
-    for k in range(1, 96):
-        y = y0 + (y1 - y0) * k / 96
-        hit = q.intersection(LineString([(x0 - 1, y), (x1 + 1, y)]))
-        for g in getattr(hit, "geoms", [hit]):
-            if g.geom_type == "LineString":
-                best = max(best, g.length)
-    return best
+    return max(_runs(q, LineString([(x0 - 1, y0 + (y1 - y0) * k / 96), (x1 + 1, y0 + (y1 - y0) * k / 96)]))
+               for k in range(1, 96))
 
 
-def satin_codes(m: dict, s: float, size: str) -> list:
+def satin_codes(m: dict, s: float, size: str, cache=None) -> list:
     if "chart" in m:
         return []
-    worst = 0.0
-    n = 0
-    els = motif(m).elements
-    for e in els:
-        if e.kind in ("fill", "line") and e.stitch == "satin":
-            L = satin_length_mm(e, els) * s
-            if L > SATIN_MAX_MM + 1e-6:
-                n += 1
-                worst = max(worst, L)
-    return [T("emb.satin_long", motif=m["key"], n=n, mm=worst, max=SATIN_MAX_MM, size=size)] if n else []
+    key = m["key"]
+    if cache is None or key not in cache:                # the lengths scale with s: measure each motif once
+        L = satin_lengths(motif(m).elements)
+        worst = max(L, default=0.0)
+        val = (worst, sorted(L))
+        if cache is not None:
+            cache[key] = val
+    else:
+        val = cache[key]
+    worst, L = val
+    n = sum(1 for x in L if x * s > SATIN_MAX_MM + 1e-6)
+    return [T("emb.satin_long", motif=key, n=n, mm=worst * s, max=SATIN_MAX_MM, size=size)] if n else []
 
 
 def _lum(hx):

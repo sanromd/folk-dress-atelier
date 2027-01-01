@@ -119,8 +119,13 @@ def _validate(spec) -> list:
         errs += compatibility(slots)
         if kind == "band" and slots.get("band") == "ring_band":
             over = next(((c.get("params") or {}).get("over") for c in comps if isinstance(c, dict) and c.get("slot") == "band"), None)
-            if not isinstance(over, str) or over not in codes or over == code:
+            og = next((x for x in garments if isinstance(x, dict) and x.get("code") == over), None) if isinstance(over, str) else None
+            circle = og is not None and og.get("kind") == "skirt" and any(
+                isinstance(c, dict) and c.get("slot") == "skirt" and c.get("type") == "circle" for c in og.get("components") or [])
+            if not isinstance(over, str) or over not in codes or over == code or over not in seen or not circle:
                 errs.append(T("spec.band_over", garment=_show(over)))
+            elif any(isinstance(x, dict) and x.get("kind") == "sash" for x in garments[:garments.index(og)]):
+                errs.append(T("spec.sash_order", garment=_show(over)))
     from .seamstress import SEWING
     for key in ("before", "after"):
         v = spec.get(key, [])
