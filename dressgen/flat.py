@@ -39,7 +39,7 @@ def _pts(pts):
 def _mirror_full(half):
     """A half outline with x >= 0 (CF at x = 0) as the full outline."""
     pg = Polygon(half).buffer(0)
-    full = unary_union([pg, Polygon([(-x, y) for x, y in pg.exterior.coords])]).buffer(0.01).buffer(-0.01)
+    full = unary_union([pg, Polygon([(-x, y) for x, y in pg.exterior.coords])]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)
     g = max(getattr(full, "geoms", [full]), key=lambda q: q.area)
     return list(g.exterior.coords)
 
@@ -54,7 +54,10 @@ class _Flat:
 
     def add(self, garment, part, kind, pts, closed=False, fabric=None):
         if len(pts) >= 2:
-            sh = dict(garment=garment, part=part, kind=kind, pts=_pts(pts), closed=closed)
+            q = _pts(pts)
+            if closed:                          # an outline drops points that rounding made repeat the one before
+                q = [p for i, p in enumerate(q) if i == 0 or p != q[i - 1]]
+            sh = dict(garment=garment, part=part, kind=kind, pts=q, closed=closed)
             if fabric:
                 sh["fabric"] = fabric          # a piece in another fabric than its garment (band, ruffle, waistband)
             self.shapes.append(sh)
@@ -390,8 +393,8 @@ def _sewn(a, b):
     gaps = closed.difference(body).intersection(seam)              # close gaps at the princess seam only
     gaps = [q for q in getattr(gaps, "geoms", [gaps]) if q.geom_type == "Polygon" and q.area > 0.01]
     body = unary_union([body, *gaps]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)
-    body = max(getattr(body, "geoms", [body]), key=lambda q: q.area)
-    return set_precision(body.simplify(0.002), 0.001)
+    body = set_precision(body.simplify(0.002), 0.001)
+    return max(getattr(body, "geoms", [body]), key=lambda q: q.area)
 
 
 def _vest(F, g):

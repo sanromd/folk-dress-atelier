@@ -1,5 +1,5 @@
 numpy
-shapely>=2.0
+shapely==2.2.0
 cairosvg
 pypdf
 reportlab

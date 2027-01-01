@@ -158,9 +158,10 @@ def test_every_skirt_has_placket_and_notches():
 
 
 def _same_api_value(a, b, tol=1.5e-3):
-    """Equal JSON values; numbers may differ by one step of the 3-decimal export rounding (CPU-specific numpy paths)."""
+    """Equal JSON values; numbers may differ by 1.5e-3 (CPU-specific numpy paths in the 3-decimal exports; flat
+    shapes are rounded to 2 decimals from inputs snapped to a 0.001 cm grid where they feed unions)."""
     if isinstance(a, bool) or isinstance(b, bool):
-        return a == b
+        return type(a) is type(b) and a == b
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return abs(a - b) <= tol
     if isinstance(a, dict) and isinstance(b, dict):
