@@ -975,6 +975,8 @@
   "steps.py",
   "tolerance.py",
   "flat.py",
+  "notions.py",
+  "embfmt.py",
   "api.py",
   "web.py",
   "specs/D1.json",
