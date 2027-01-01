@@ -127,7 +127,7 @@ ILLUSTRATION_DIFFS = {
     "D1": ["The skirt is a circle skirt: smooth at the waist, bias folds at the hem."],
     "D2": ["The wreath ribbons hang down the back only."],
     "D3": ["The wreath ribbons hang down the back only."],
-    "D4": ["The flower sprays sit on the side-front panels.", "The flag tips hang 6 cm above the hem."],
+    "D4": ["The flag tips hang 6 cm above the hem.", "The skirt is a circle skirt: smooth at the waist, bias folds at the hem."],
 }
 
 
