@@ -125,8 +125,11 @@ def _dark(h):
 
 ILLUSTRATION_DIFFS = {
     "D1": ["The skirt is a circle skirt: smooth at the waist, bias folds at the hem.",
-           "Back: the sash is a 7 cm band.",
-           "Back: the petticoat lace shows 2 cm below the skirt hem."],
+           "The ivory band is 5 cm wide, centred on the red and green join, 55 % of the way down the skirt.",
+           "The sash is folded to a 7 cm band.",
+           "Back: tied, the sash ends stop 2 cm above the ivory band.",
+           "Back: the petticoat lace shows 2 cm below the skirt hem all round.",
+           "Back: the bow ribbon is 25 mm wide, with two tails of about 7 cm."],
     "D2": ["The wreath ribbons hang down the back only."],
     "D3": ["The wreath ribbons hang down the back only."],
     "D4": ["The flag tips hang 6 cm above the hem.", "The skirt is a circle skirt: smooth at the waist, bias folds at the hem.",
@@ -292,7 +295,7 @@ def build(did):
                           title=f"{did} {D['title']} — seamstress booklet", author="Multicultural dress designs")
     frame = Frame(M, 14 * mm, W - 2 * M, H - 31 * mm, id="f", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     cframe = Frame(M, 14 * mm, W - 2 * M, H - 20 * mm, id="c", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-    doc.addPageTemplates([PageTemplate("cover", [cframe], onPage=cover), PageTemplate("body", [frame], onPage=header)])
+    doc.addPageTemplates([PageTemplate("cover", [cframe], onPage=cover), PageTemplate("body", [frame], onPageEnd=header)])
     R = lambda v: os.path.join(base, "renders", f"{did}_{v}.png")
     SK = lambda n: os.path.join(base, "sketches", n)
     EMB = lambda n: os.path.join(base, "embroidery", n)
