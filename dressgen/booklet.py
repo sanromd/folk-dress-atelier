@@ -125,8 +125,8 @@ def _dark(h):
 
 ILLUSTRATION_DIFFS = {
     "D1": ["The skirt is a circle skirt: smooth at the waist, bias folds at the hem.",
-           "Back: the sash knot sits 5 cm to the wearer's right of the centre back, clear of the waistband button.",
-           "Back: the blouse has 4 buttons; the lowest sits 1.5 cm above the sash."],
+           "Back: the sash is a 7 cm band.",
+           "Back: the petticoat lace shows 2 cm below the skirt hem."],
     "D2": ["The wreath ribbons hang down the back only."],
     "D3": ["The wreath ribbons hang down the back only."],
     "D4": ["The flag tips hang 6 cm above the hem.", "The skirt is a circle skirt: smooth at the waist, bias folds at the hem.",
