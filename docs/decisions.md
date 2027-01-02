@@ -28,7 +28,7 @@ Judgement calls behind the engine defaults and the four example designs (D1 to D
 
 - Tehuana huipils are densely embroidered front and back; the huipil has the same field on both sides, scaled to fit between neck and hem.
 - Kraków eyelet (haft dziurkowy) on the holán is drawn from memory of the technique, not from a dated museum piece. Ready-made cotton broderie anglaise is an acceptable substitute.
-- The huipil is cut with +10 cm ease and ends at the waist; Isthmus huipils vary in length and are often boxier. The square neck opening is at least head + 5 cm after the worst-case tolerances of tracing and stitching the neck edge (dressgen/tolerance.py), so at small sizes it is about 0.5 cm larger than head + 5 cm.
+- The huipil is cut with +10 cm ease and ends at the waist; Isthmus huipils vary in length and are often boxier. The square neck opening is at least head + 5 cm after the worst-case tolerances of tracing and stitching the neck edge (dressgen/tolerance.py), so at small sizes it is about 0.5 cm larger than head + 5 cm. At 110 the opening is 58.5 cm round (about 18.2 cm wide and 11 cm front to back) for a 51 cm head; the owner confirmed it.
 
 ## D4
 
